@@ -251,7 +251,7 @@ Guide | Responsible group | Business outcome
 
 ## Business scope
 
-The [workflow register](enterprise/WORKFLOWS.md) describes 85 outcomes. The [offline explorer](enterprise/index.html) lets a reviewer select a pilot and export its requirements. Each row below points to a local test or implementation. A customer still needs to verify its own variants and exception paths.
+The [workflow register](enterprise/WORKFLOWS.md) describes 97 outcomes. The [offline explorer](enterprise/index.html) lets a reviewer select a pilot and export its requirements. Each row below points to a local test or implementation. A customer still needs to verify its own variants and exception paths.
 
 ### Cross-company journeys
 
@@ -262,6 +262,7 @@ X02 | Resolve a customer escalation caused by a shared outage | Support lead | P
 X03 | Make a new hire productive on day one | Hiring manager | Partial | [tests/hiring.test.ts](../tests/hiring.test.ts)
 X04 | Collect and recognize a subscription sale | Revenue controller | Partial | [tests/company-finance.test.ts](../tests/company-finance.test.ts)
 X05 | Replenish stock and settle the supplier | Procurement lead | Partial | [tests/company-finance.test.ts](../tests/company-finance.test.ts)
+X06 | Turn a delivery delay into a published decision | Service desk lead | Partial | [tests/team.test.ts](../tests/team.test.ts)
 
 ### Platform, agents and migration
 
@@ -276,6 +277,9 @@ P06 | Land a restartable snapshot with its relationships | Migration engineer | 
 P07 | Keep sources in sync through cutover and failback | Integration owner | Partial | [tests/handoff.test.ts](../tests/handoff.test.ts)
 P08 | Reconcile metrics across roles and periods | Report owner | Partial | [tests/analysis.test.ts](../tests/analysis.test.ts)
 P09 | Hand an agent conversation to a person | Service desk lead | Partial | [tests/response.test.ts](../tests/response.test.ts)
+P10 | Explore a disposable company as different roles | Demo facilitator | Partial | [tests/harbor.mjs](../tests/harbor.mjs)
+P11 | Request and review a limited AI trial | Beta administrator | Partial | [tests/trials.test.ts](../tests/trials.test.ts)
+P12 | Estimate monthly hosting and AI costs | Installation administrator | Partial | [tests/costs.test.ts](../tests/costs.test.ts)
 
 ### Service delivery and technology
 
@@ -363,8 +367,21 @@ G03 | Assess a third party and approve an exception | Vendor risk lead | Partial
 G04 | Exercise and recover a business service | Continuity manager | Partial | [tests/response.test.ts](../tests/response.test.ts)
 G05 | Coordinate a restricted security response | Incident coordinator | Partial | [shared/catalog.ts](../shared/catalog.ts)
 G06 | Negotiate and sign a contract | Legal operations | Partial | [shared/catalog.ts](../shared/catalog.ts)
-G07 | Plan and resolve a sprint | Delivery lead | Partial | [shared/catalog.ts](../shared/catalog.ts)
+G07 | Plan and resolve a sprint | Delivery lead | Partial | [tests/team.test.ts](../tests/team.test.ts)
 G08 | Promote a release through protected environments | Release manager | Partial | [shared/guides.ts](../shared/guides.ts)
+
+### Team collaboration and reporting
+
+ID | Workflow | Reviewer | Coverage | Evidence
+--- | --- | --- | --- | ---
+T01 | Follow a discussion and control guest access | Channel owner | Partial | [tests/team.test.ts](../tests/team.test.ts)
+T02 | Bring an open backlog onto the board | Channel owner | Partial | [tests/team.test.ts](../tests/team.test.ts)
+T03 | Revise a shared page and recover earlier text | Document owner | Partial | [tests/team-shared.ts](../tests/team-shared.ts)
+T04 | Model a budget and check a workbook round trip | Budget owner | Partial | [tests/team-browser.mjs](../tests/team-browser.mjs)
+T05 | Receive and acknowledge internal mail | Mailbox delegate | Partial | [tests/team-mail.test.ts](../tests/team-mail.test.ts)
+T06 | Reschedule an occurrence and export the calendar | Meeting organizer | Partial | [tests/team.test.ts](../tests/team.test.ts)
+T07 | Sign off a monthly result and present the board | Report owner | Partial | [tests/customer.test.ts](../tests/customer.test.ts)
+T08 | Export an authorized copy of team work | Workspace owner | Partial | [tests/team-browser.mjs](../tests/team-browser.mjs)
 
 ### Other suites and industry workflows
 

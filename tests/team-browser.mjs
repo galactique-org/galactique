@@ -199,5 +199,25 @@ export async function teamScenarios(page) {
   const ics = (await file('Calendar file')).toString()
   assert.equal(ics.match(/BEGIN:VEVENT/g)?.length, 4)
   await layout()
-  console.log('Team discussion, sprint, decision history, budget, calendar, ZIP and PowerPoint passed.')
+  // Finish the role guide in the same tab so the private discussion still exists.
+  await main.getByRole('link', { name: 'Channels', exact: true }).click()
+  await see('Delayed arrival')
+  const admin = page.getByRole('region', { name: 'Public demo' })
+  await admin.getByRole('button', { name: 'Impersonate user' }).click()
+  await page.locator('.pickerRows').getByText('demo.sam', { exact: true }).click()
+  const banner = page.getByRole('region', { name: 'Impersonation' })
+  await banner.getByText('demo.sam', { exact: true }).waitFor()
+  await page.getByRole('link', { name: 'Team space', exact: true }).click()
+  await see('Dock 4 pickup hours')
+  await see('Guest')
+  assert.doesNotMatch(
+    await main.innerText(),
+    /Delayed arrival|Private packing details|Dispatch confirmed/,
+  )
+  for (const name of ['Board', 'Budget', 'Reports']) assert.equal(await btn(name).count(), 0)
+  await banner.getByRole('button', { name: 'Return to admin' }).click()
+  await admin.waitFor()
+  console.log(
+    'Team discussion, sprint, decision history, budget, calendar, ZIP, PowerPoint and guest view passed.',
+  )
 }

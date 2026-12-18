@@ -23,6 +23,7 @@
     "inventory": "node docs/inventory.ts",
     "enterprise": "node docs/enterprise/render.ts",
     "features": "node docs/product/render.ts",
+    "docs": "npm run enterprise && npm run inventory && npm run features && node --test tests/enterprise-register.test.ts tests/product-guide.test.ts",
     "assess:incidents": "node scripts/assess-incidents.ts",
     "rehearse:incidents": "node scripts/rehearse-incidents.ts",
     "rehearse:company": "node scripts/rehearse-company.ts",

@@ -1,10 +1,46 @@
-# Support, operations and planning in Galactique 0.5
+# Galactique workflow guide
 
 [Feature guide](FEATURES.md) · [Start the demo](../README.md) · [Product participants](PARTICIPATION.md) · [Coverage ledger](COVERAGE.md) · [Verification](STATUS.md)
 
-Workspace links open the [public demo](BETA.md) through galactique.org. Use the same menu names in the [offline demo](../Galactique.html).
+Start in the [public demo](https://beta.galactique.org/) as admin with fictional data. Keep one tab open for each walkthrough. Switching roles preserves edits in that tab. Reloading resets them. The [signed-in workspace](BETA.md) saves changes.
 
 The sample accounts below work in the local demo and portable HTML. Customer installations start empty. Use [directory provisioning](DEPLOYMENT.md#product-duties-and-external-participants) for real assignments. Each duty grants staff access to a set of record types. Specialized workflows check all required grants again on the server. A named agent specialist adds no permissions.
+
+## Choose a workflow
+
+Use [the feature guide](FEATURES.md#find-a-use-case) for the full menu. The [workflow register](enterprise/WORKFLOWS.md) pairs each business outcome with a proposed acceptance test. Search by the ID below in the [offline explorer](enterprise/index.html). The [Workflow library](#follow-a-guided-workflow) in the app covers staged record forms. Team space has its own views.
+
+| What you want to do | Where to start | What to check |
+| --- | --- | --- |
+| P10 · Switch roles | [Public demo](BETA-DEMO.md#open-two-roles) → **Impersonate user** | Try a request as demo.sam and the response as demo.james. Use **Return to admin** between roles. Reload to reset. |
+| T01 · Check a guest’s view | [Dock rollout](enterprise/TEAM.md#check-the-same-work-as-a-guest) → **Discussion** | Post a team-only message. As demo.sam, check that the shared pickup hours appear and the internal thread stays private. |
+| X06 · Turn a delay into a decision | [Discussion → Create task](#from-a-message-to-a-decision) | The desk sees the task title. A team editor reviews and publishes the decision. |
+| G07 · Plan a sprint | [Board](enterprise/TEAM.md#from-a-delivery-delay-to-a-monthly-report) → **Start sprint** | Complete one of two committed tasks. Close the sprint and check that the remaining open task carries forward. |
+| T02 · Bring in open issues | [Board → Import backlog](enterprise/TEAM.md#import-an-open-backlog) | Import the sample CSV. Review it again for two matches and no new tasks. Check the prerequisite and download the issue map. |
+| T03 · Restore a shared page | [Pages](enterprise/TEAM.md#access-and-collaboration) → **Shift handoff checklist** | Restore an older revision as a new one. Try a Word draft or review an edit from a second account on a managed installation. |
+| T04 · Check a budget | [Budget](enterprise/TEAM.md#what-comes-out-of-the-workspace) | Multiply 8 by 12.25 and save. Reload the Excel or JSON export to check the formula. The CSV shows 98.00. |
+| T05 · Acknowledge shared mail | [Mail & calendar → Inbox](enterprise/TEAM.md#shared-mail-and-calendar) | Confirm receipt, load a plain email draft and move the internal message to Archive. No external delivery occurs. |
+| T06 · Change a weekly meeting | [Calendar](enterprise/TEAM.md#shared-mail-and-calendar) | Respond to the series, move one occurrence and cancel another. Verify the remaining dates in the calendar file. |
+| T07 · Review a month | [Reports](enterprise/TEAM.md#what-comes-out-of-the-workspace) | Sign off a UTC result, compare saved and current tasks and check the JSON. PowerPoint shows the current board and saved budget. |
+| T08 · Take a review copy | [Team space → Export](enterprise/TEAM.md#what-comes-out-of-the-workspace) | Inspect the ZIP for visible files and revisions. Use a database backup for recovery. |
+| P11 · Request live AI | [Trial access](#try-ai-and-check-monthly-costs) | The signed-in administrator verifies the request before issuing an employee account. |
+| P12 · Estimate costs | [Agent studio → Monthly costs](#try-ai-and-check-monthly-costs) | Download an estimate with hosting, storage and reported AI usage. Check the missing counts. |
+
+## From a message to a decision
+
+1. Start in [Dock rollout](https://beta.galactique.org/#team?kind=channels&code=DOCK) as admin. In **Discussion**, choose **New message**. Post “Delayed arrival” with “The next truck arrives at 11” and keep **Team only**. Reply with a pickup time.
+2. Choose **Create task** on the post. Enter “Confirm delivery date”. A task may reach someone outside this space. Leave private details in the thread.
+3. Open **Board → Start sprint**, enter a name and choose **Begin sprint**. Add the task to the sprint, then **Start work → Complete task**. Check the progress against committed tasks.
+4. Choose **Write decision → Draft from task**. Enter “Delivery policy” as the page title, edit the draft and choose **Publish decision**. Find the page under **Pages** and the completion under **Reports**. This path works with local commands.
+5. Return to **Discussion**. Impersonate **demo.sam** and reopen **Team space**. This guest can see “Dock 4 pickup hours”. The team-only message, its replies and the board stay private. Return to admin to continue.
+
+The [Team space walkthrough](enterprise/TEAM.md) covers two-editor conflicts, imports, revisions, exports and reporting limits. For [Company workspace](enterprise/COMPANY.md), try the review queue, map a CSV or follow a manufacturing order across roles. The [portable practice company](enterprise/PRACTICE.md) also covers hiring, time, expenses, forecasts, payments and ledger corrections.
+
+## Try AI and check monthly costs
+
+- The public demo and impersonated sessions use local commands. To try live AI, [request access](https://beta.galactique.org/access) with an email and a fictional example. A signed-in administrator uses [AI access requests](BETA.md#review-requests) to verify the requester, make a decision and deliver an approved employee key privately. There is no automatic email.
+- [Sign in](https://beta.galactique.org/workspace#agent) with that key. Each approved account has **five AI turns total**. The whole beta shares **25 turns and 75 provider requests per UTC month**. Failed attempts can count. Use local commands when a limit is reached. Check [what goes to the provider](BETA.md#agent-on-the-beta) before enabling live AI.
+- As demo admin, open [Agent studio](https://beta.galactique.org/#specialists) → **Monthly costs**. Enter 7.50 for hosting and 0.03 for storage. Choose **Download estimate** and check for $7.53 with zero provider usage. On a managed installation, review [model rates and missing counts](enterprise/CHECKS.md#estimate-an-installations-cost) before comparing the estimate with an invoice.
 
 ## Start with the work that needs you
 
@@ -28,7 +64,7 @@ Other local questions include “How many open incidents by group in the last 7 
 
 3. Enter the circuit identifier and review the failing throughput check. Follow the displayed stages and enter an escalation reference before completing the failed test. Measurements come from the operator. The workflow never probes a network.
 
-The [37 guides](COVERAGE.md#guided-workflows) include release promotions, audit evidence, price and agreement review, partner deals and site readiness. Stages enforce the same checks for API clients. Managed deployments require a separate eligible reviewer for gated records. For multi-step apps, administrators can open **Playbook launch policy** and record a reason to pause or resume starts. A pause applies across revisions. Existing runs continue. Replaying a successful launch with the same token returns the original run.
+The [guided workflows](COVERAGE.md#guided-workflows) include release promotions, audit evidence, price and agreement review, partner deals and site readiness. Stages enforce the same checks for API clients. Managed deployments require a separate eligible reviewer for gated records. For multi-step apps, administrators can open **Playbook launch policy** and record a reason to pause or resume starts. A pause applies across revisions. Existing runs continue. Replaying a successful launch with the same token returns the original run.
 
 ## Verify business outcomes
 

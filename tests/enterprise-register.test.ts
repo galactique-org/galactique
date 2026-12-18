@@ -17,7 +17,7 @@ test('The offline workflow register matches the reviewed scope and local evidenc
   assert.ok(json)
   const { entries, pilot } = JSON.parse(json)
   const reviewed = workflowEntries()
-  assert.ok(reviewed.length >= 85)
+  assert.ok(reviewed.length >= 97, 'Check for removed outcomes before changing the register baseline')
   assert.deepEqual(entries, reviewed)
   assert.doesNotMatch(html, /https?:\/\//i)
   assert.match(html, /id="area"/)

@@ -10,7 +10,7 @@ The long-term goal is one place to run the company. An employee can ask for help
 
 ## What we know
 
-The [register](WORKFLOWS.md) tracks **85 business outcomes** across eight areas. Each has a partial implementation and a proposed test. No outcome has customer approval for a production switch. The [coverage ledger](../COVERAGE.md) connects those outcomes to local tests and code. The [Company guide](COMPANY.md) explains how to try the current examples.
+The [register](WORKFLOWS.md) tracks business outcomes across the company, including [Team space](TEAM.md), [AI trials](../BETA.md#agent-on-the-beta) and [monthly costs](CHECKS.md#estimate-an-installations-cost). Each has a partial implementation and a proposed test. No outcome has customer approval for a production switch. The [coverage ledger](../COVERAGE.md) connects those outcomes to local tests and code. The [Company guide](COMPANY.md) explains how to try the current examples.
 
 | Evidence from 0.5 | What to reuse | What blocks replacement |
 | --- | --- | --- |
@@ -114,4 +114,4 @@ Next research batches should cover enterprise resource planning beyond finance, 
 
 Measure progress against **each customer's mandatory variants**. Track passed variants, production volume on the new writer, unresolved reconciliations, time to first successful rehearsal, human mapping effort, rollback time, support effort and realized spend retired. A rare required exception can block a product exit regardless of volume. Publish the denominator and missing evidence with each result.
 
-Edit [WORKFLOWS.md](WORKFLOWS.md) and run `npm run enterprise` and `npm run inventory` from the project root. The [renderer](render.ts) checks IDs, required fields and local evidence paths. Run the linked exercises separately to verify their behavior.
+Edit [WORKFLOWS.md](WORKFLOWS.md), map each new ID in the [feature catalog](../product/catalog.ts) and run `npm run docs` from the project root. The [renderer](render.ts) checks IDs, required fields and local evidence paths. Run the linked exercises separately to verify their behavior.
