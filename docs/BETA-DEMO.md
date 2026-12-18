@@ -2,6 +2,10 @@
 
 The [public beta](https://beta.galactique.org) contains Harbor, a fictional company with 31 roles and 460 records across 106 record types. No login is needed. Use synthetic data only. Each tab has a separate database. Reloading starts over.
 
+## Test a rule with two roles
+
+In a fresh build, choose **Impersonate user → demo.sam → Automations → Add a private HR task**. Choose **Test rule → Submit for review**. Return to admin in the same tab and open **Automations → Rules → Review**. Test the onboarding and offboarding cases. Only onboarding should add a task. Choose **Return to author** with a reason or activate it and create a journey. The [rule walkthrough](AUTOMATIONS.md) covers the results. Reloading removes demo rules.
+
 ## Try a personal mailbox
 
 Choose **[Mail](https://beta.galactique.org/#mail)** as admin. Open “Morning dispatch notes” and choose **Reply**. Type “Meet at 11” and select **Simulate send**. Check the reply in Sent. Reloading resets this fictional mailbox. The [mail guide](MAIL.md) covers private connections on dedicated installations.

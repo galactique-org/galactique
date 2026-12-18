@@ -801,6 +801,13 @@ export const areas: Area[] = [
         'specialists',
         'P12',
       ),
+      preview(
+        'Run a rule when work changes',
+        'Describe a rule or use a form. Compare examples, then have an administrator test and activate it. Incidents, onboarding, purchase orders and invoices can start follow-up work without another prompt.',
+        'Automations → Build',
+        'automations',
+        'P13',
+      ),
       core(
         'Find today’s work',
         'See assignments, decisions and requests waiting for your reply. Staff can also check team priorities.',
@@ -865,7 +872,7 @@ export const areas: Area[] = [
       ),
       core(
         'Connect a reporting client',
-        'Preview a read-only MCP tool or inspect the reporting API. Clients can query the data their account is allowed to see.',
+        'Preview a read-only search or inspect the reporting API. MCP clients can discover permitted record types, list supported events and preview a rule without activating it.',
         'MCP tools',
         'tools',
       ),

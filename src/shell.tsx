@@ -1,3 +1,5 @@
+import { Automations } from './automations'
+import { Zap } from 'lucide-react'
 import { PersonalMail } from './mail'
 import { Mail } from 'lucide-react'
 import { labelFor } from './locale'
@@ -97,6 +99,7 @@ const labels: Record<string, string> = {
   practice: 'Practice company',
   team: 'Team space',
   mail: 'Mail',
+  automations: 'Automations',
   company: 'Company workspace',
   ledger: 'General ledger',
   staffing: 'People & leave',
@@ -237,6 +240,12 @@ export function Shell({ route }: { route: string }) {
             <Sparkles />
             {labelFor('Agent')}
           </a>
+          {!outside && (
+            <a href="#automations" className={key === 'automations' ? 'selected' : ''}>
+              <Zap />
+              Automations
+            </a>
+          )}
           {user.external?.kind !== 'supplier' && (
             <a href="#support" className={key === 'support' ? 'selected' : ''}>
               <MessagesSquare />
@@ -542,6 +551,8 @@ export function Shell({ route }: { route: string }) {
             <ProductHome section={key} />
           ) : key === 'learn' ? (
             <Learning />
+          ) : key === 'automations' ? (
+            <Automations key={user.name + '-' + params} params={params || ''} />
           ) : key === 'mail' && personalMail ? (
             <PersonalMail key={user.name} />
           ) : key === 'team' ? (

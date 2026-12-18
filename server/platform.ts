@@ -1,3 +1,5 @@
+import { runRules } from './automations.ts'
+import type { LiveRule } from '../shared/automations.ts'
 import { guideBlocker } from '../shared/guides.ts'
 import { utc } from '../shared/response.ts'
 import {
@@ -146,6 +148,7 @@ export class Platform {
   originalRequesters = new Map<string, string>()
   changed = new Set<string>()
   flows: Flow[] = []
+  automations: LiveRule[] = []
   settings: Settings = { favorites: [], read: 0, views: [] }
   constructor(q: Query, user: Person) {
     this.q = q
@@ -228,12 +231,13 @@ export class Platform {
   async load() {
     this.schemas = [...base]
     const config = await this.q<{ id: string; doc: any }>(
-      "SELECT * FROM galactique_config WHERE id LIKE 'schema:%' OR id LIKE 'flow:%' OR id=$1 ORDER BY id",
+      "SELECT * FROM galactique_config WHERE id LIKE 'schema:%' OR id LIKE 'flow:%' OR (id LIKE 'auto:%' AND doc->'live'->>'active'='true') OR id=$1 ORDER BY id",
       ['prefs:' + this.user.name],
     )
     for (const { id, doc } of config) {
       if (id.startsWith('schema:')) this.schemas.push(doc)
       if (id.startsWith('flow:')) this.flows.push(doc)
+      if (id.startsWith('auto:')) this.automations.push(doc.live)
       if (id === 'prefs:' + this.user.name) this.settings = doc
     }
 
@@ -785,6 +789,7 @@ export class Platform {
       }
       await this.log(r.id, 'Flow', flow.name, true)
     }
+    if (this.automations.length) await runRules(this, r, when)
   }
   async create(key: string, input: unknown, system = false): Promise<Item> {
     const s = this.schema(key),
@@ -1011,6 +1016,7 @@ export class Platform {
     this.validate(s, r, preserved)
     this.items.push(r)
     if (!system || key === 'request' || key === 'request_item') await this.automate(r, 'created')
+    else if (this.automations.length) await runRules(this, r, 'created')
     await this.context(s, r)
     this.validate(s, r, preserved)
     if (s.kind === 'task') r.due = now + (s.sla || [0, 4, 24, 72, 168][r.priority]) * hour

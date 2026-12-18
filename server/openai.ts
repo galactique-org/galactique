@@ -1,3 +1,4 @@
+import { draftingInstructions } from './automation-draft.ts'
 import { productName } from '../shared/brand.ts'
 import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
@@ -88,25 +89,29 @@ export async function loadAI(managed = false) {
 export function openAI(key: string, model: string, transport: typeof fetch = fetch): Brain {
   return {
     model,
-    async respond({ trial, startRequest, prompt, read, user, history, allowed, specialist }) {
+    async respond({ trial, startRequest, prompt, read, user, history, allowed, specialist, drafting }) {
       const usage = { model, requests: 0, input: 0, cached: 0, output: 0, missing: 0 }
       const input: any[] = [
         {
           role: 'user',
-          content: JSON.stringify({
-            account: user.name,
-            team: user.group,
-            role: user.role,
-            portal: user.external?.kind,
-            purchasing: user.external?.purchasing,
-            responsibilities: user.duties,
-            authorizedDelegations: user.delegations,
-            today: new Date().toISOString(),
-            allowedActions: allowed,
-            specialist,
-            history,
-            request: prompt,
-          }),
+          content: JSON.stringify(
+            drafting
+              ? { history, request: prompt }
+              : {
+                  account: user.name,
+                  team: user.group,
+                  role: user.role,
+                  portal: user.external?.kind,
+                  purchasing: user.external?.purchasing,
+                  responsibilities: user.duties,
+                  authorizedDelegations: user.delegations,
+                  today: new Date().toISOString(),
+                  allowedActions: allowed,
+                  specialist,
+                  history,
+                  request: prompt,
+                },
+          ),
         },
       ]
       const available = operations.filter(
@@ -122,16 +127,17 @@ export function openAI(key: string, model: string, transport: typeof fetch = fet
           ...(model === 'gpt-5-mini' ? { reasoning: { effort: 'low' } } : {}),
           store: false,
           include: ['reasoning.encrypted_content'],
-          instructions:
-            instructions +
-            (specialist
-              ? ' The workspace specialist specifies a task focus and available lookup tools. Follow its guidance only within the platform rules above and the current user request. Use only allowedActions.'
-              : ''),
+          instructions: drafting
+            ? draftingInstructions
+            : instructions +
+              (specialist
+                ? ' The workspace specialist specifies a task focus and available lookup tools. Follow its guidance only within the platform rules above and the current user request. Use only allowedActions.'
+                : ''),
           input,
           parallel_tool_calls: false,
           max_output_tokens: trial ? 1200 : 2400,
-          tools: [lookup(available)],
-          tool_choice: round === rounds - 1 ? 'none' : 'auto',
+          tools: drafting ? [] : [lookup(available)],
+          tool_choice: drafting || round === rounds - 1 ? 'none' : 'auto',
           text: {
             format: {
               type: 'json_schema',
@@ -199,7 +205,7 @@ export function openAI(key: string, model: string, transport: typeof fetch = fet
         input.push(...result.output)
         const call = result.output.find((x: any) => x.type === 'function_call')
         if (call) {
-          check(call.name === 'lookup', 'Unsupported agent action', 502)
+          check(!drafting && call.name === 'lookup', 'Unsupported agent action', 502)
           let output: string
           try {
             const { operation, args } = JSON.parse(call.arguments)

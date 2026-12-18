@@ -75,7 +75,7 @@ test('Team space, demo and hosting workflows are discoverable from the role guid
     assert.ok(f.outcomes.length, f.name)
     for (const id of f.outcomes) assert.ok(rows.includes(id), 'Add a walkthrough for ' + id)
   }
-  for (const id of ['P10', 'P11', 'P12']) assert.ok(rows.includes(id), id)
+  for (const id of ['P10', 'P11', 'P12', 'P13']) assert.ok(rows.includes(id), id)
   for (const id of rows)
     assert.ok(
       tasks.some((f) => f.outcomes.includes(id)),

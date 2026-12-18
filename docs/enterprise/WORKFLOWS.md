@@ -206,6 +206,17 @@ Wave 4 · Partial · Installation administrator
 
 **Local evidence** [tests/costs.test.ts](../../tests/costs.test.ts)
 
+### P13 · Run recurring work after an event
+
+Wave 1 · Partial · Business process owner
+
+- **Today** Internal users draft and refine a rule. Administrators test fictional examples and publish or return submissions. Six events support incident routing, linked tasks and internal activity. Each rule runs once per source and event type. Administrators can inspect outcomes, pause a rule and publish an earlier version again.
+- **Test** Reconcile a customer event sample against expected actions across concurrent writers, outages and changes in authority. Check interactions with existing flows.
+- **Agent** Explain which procedure clauses are covered and which still need people. Compare two revisions against approved historical examples.
+- **Carry over** Rule revisions, reviewers, approvals, event identities, effective dates, links to results and history of exceptions.
+
+**Local evidence** [tests/automations.test.ts](../../tests/automations.test.ts)
+
 ## Service delivery and technology
 
 ### S01 · Restore service and verify the fix

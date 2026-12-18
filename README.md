@@ -42,6 +42,7 @@ Open the generated `Galactique.html` in Chrome or Edge as Alex Morgan. Choose **
 
 ## Try this release
 
+* Open [Automations](docs/AUTOMATIONS.md) in the local build. Describe an incident rule, test a critical and a moderate incident, then activate it as administrator. Create a new critical incident and check the routing and follow-up task. Future events run without another prompt or an AI provider.
 * In the rebuilt [local demo](#quick-start), use Alex Morgan and ask **Assess an incident migration**, or open **Platform studio → Migration**. [Review the synthetic example](docs/enterprise/INCIDENT-REVIEW.md), correct its choice mappings and compare the source clocks without importing any records. Administrators can also open [Migration](https://beta.galactique.org/#studio/migration) and [Staging](https://beta.galactique.org/#studio/staging) on the beta. In the public demo, staged data disappears on reload. Use fictional data only.
 * Ask the [Agent](https://beta.galactique.org/#agent) “what are my top priority work to do today”. An old conversation can retry the saved question. The local answer uses the signed-in account’s current assignments, review authority and requested replies.
 * Try the [37 guided workflows](docs/WORKFLOWS.md#follow-a-guided-workflow), [task transfers and field visits](docs/WORKFLOWS.md#transfer-tasks-and-complete-field-work) and [one-hour sandbox](docs/WORKFLOWS.md#build-in-an-isolated-sandbox). Use fictional data throughout.

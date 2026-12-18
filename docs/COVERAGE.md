@@ -251,7 +251,7 @@ Guide | Responsible group | Business outcome
 
 ## Business scope
 
-The [workflow register](enterprise/WORKFLOWS.md) describes 99 outcomes. The [offline explorer](enterprise/index.html) lets a reviewer select a pilot and export its requirements. Each row below points to a local test or implementation. A customer still needs to verify its own variants and exception paths.
+The [workflow register](enterprise/WORKFLOWS.md) describes 100 outcomes. The [offline explorer](enterprise/index.html) lets a reviewer select a pilot and export its requirements. Each row below points to a local test or implementation. A customer still needs to verify its own variants and exception paths.
 
 ## What each workflow cites
 
@@ -260,7 +260,7 @@ The register links one primary source per outcome. A browser scenario exercises 
 Area | Outcomes | Browser scenarios | Logic tests | Implementation only
 --- | --- | --- | --- | ---
 Cross-company journeys | 6 | — | X01, X02, X03, X04, X05, X06 | —
-Platform, agents and migration | 12 | P10 | P01, P02, P03, P04, P05, P06, P07, P08, P09, P11, P12 | —
+Platform, agents and migration | 13 | P10 | P01, P02, P03, P04, P05, P06, P07, P08, P09, P11, P12, P13 | —
 Service delivery and technology | 12 | — | S01, S02, S03, S04, S05, S06, S07, S08, S09, S10, S11, S12 | —
 Customer, sales and marketing | 14 | — | C01, C02, C03, C04, C05, C06, C07, C08, C09, C10, C11, C12, C13, C14 | —
 People and workforce | 16 | H12 | H01, H02, H03, H04, H05, H06, H07, H08, H09, H10, H11, H13, H14, H15, H16 | —
@@ -298,6 +298,7 @@ P09 | Hand an agent conversation to a person | Service desk lead | Partial | [te
 P10 | Explore a disposable company as different roles | Demo facilitator | Partial | [tests/harbor.mjs](../tests/harbor.mjs)
 P11 | Request and operate an isolated company instance | Hosting owner | Partial | [tests/hosting.test.ts](../tests/hosting.test.ts)
 P12 | Estimate monthly hosting and AI costs | Installation administrator | Partial | [tests/costs.test.ts](../tests/costs.test.ts)
+P13 | Run recurring work after an event | Business process owner | Partial | [tests/automations.test.ts](../tests/automations.test.ts)
 
 ### Service delivery and technology
 
@@ -421,6 +422,7 @@ These checks cover selected paths in the beta. Treat the remaining conditions as
 
 Workflow | Current exercise | Still to verify | Test file
 --- | --- | --- | ---
+Recurring automations | Review and activate a rule, create qualifying records, verify the linked work and repeat a resolution without duplicating tasks. | Replay representative procedures with concurrent writers and policy changes. Verify failures and recovery against expected outcomes. | [automations.test.ts](../tests/automations.test.ts)
 Personal mail | A fictional provider exercises sign-in, inbox, reply and disconnect. A separate loopback check verifies IMAP and SMTP over TLS. | Verify consent, folder mapping, delivery, retention and offboarding with the intended mail service. | [mail-browser.ts](../tests/mail-browser.ts)
 Calendar handoff | Review an event and download it from a scheduled record. | Confirm the intended destination received one event and verify consent before a later update. | [workspace-browser.ts](../tests/workspace-browser.ts)
 Task reassignment | The Agent suggests a colleague using open work counts. An operator reviews the transfer. | Revoke the proposed assignee’s access between review and execution and recover the outstanding work. | [agent.test.ts](../tests/agent.test.ts)

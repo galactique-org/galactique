@@ -88,6 +88,54 @@ A proposal includes up to six steps and expires after 15 minutes. The server exe
 
 The [workflow guide](WORKFLOWS.md#api-quick-reference) describes support chat, availability, operations, planning, reporting, decision summaries, access analysis and specialist administration. The same customer-mode session and write requirements apply. A new conversation may specify a specialist ID and revision. A specialist can narrow the proposal types and lookups available within the user's permissions. A draft demand for an application requires a version check and a review before creation.
 
+## Recurring automations
+
+Use an internal account. The [walkthrough](AUTOMATIONS.md) covers supported outcomes and role differences. An event rule is a validated data structure. The server checks authorization again for each request.
+
+| Method and path | Result |
+| --- | --- |
+| GET `/api/capabilities?q=incident` | Record types the caller can work on, including fields, states, review gates, matching events and record API paths. Optional search up to 100 characters. Metadata grants no additional access. |
+| GET `/api/automations/catalog` | Six trigger keys, filters, teams, priorities, actions, limits and examples. Internal employees can propose rules even without access to the underlying records. |
+| POST `/api/agent` | Supply `prompt`, `local:true` and `automation:{}`. Use `automation.draft` for an edited rule. The last message contains a question or a proposed `automation` with an empty execution plan. Continue on `/api/agent/:id` with the current thread version. |
+| GET `/api/automations` | The author's rules. Administrators also see submitted, returned and published items and the latest 80 run receipts. |
+| GET `/api/automations/:id/versions` | Administrator view of published snapshots, newest first. |
+| POST `/api/automations` | Send a UUID `id`, current `version` (zero for a new rule), `action` and the parameters below. A successful mutation returns the updated rule and increments its version. |
+
+Example test request for a new rule follows. Generate a different UUID for each new rule.
+
+```json
+{
+  "action": "test",
+  "id": "cb85f4ff-7939-4933-a6ca-32c8246f9401",
+  "version": 0,
+  "spec": {
+    "name": "Check customer impact",
+    "event": "incident.created",
+    "priority": 1,
+    "amount": null,
+    "comparison": "over",
+    "route": "Infrastructure",
+    "tasks": [{"team": "Service Desk", "title": "Check customer impact"}],
+    "notice": ""
+  }
+}
+```
+
+- `save` stores the author's private `spec`. `test` returns `cases`, `warnings`, `executed` and a consistency `stamp` without saving the rule. Administrators run isolated example events inside a database savepoint. Other users receive simulated outputs.
+- `submit` sends the tested `spec` and `stamp` for review. An administrator can `return` a submission with a nonempty `reason` of up to 300 characters.
+- `activate` requires an administrator, the exact `spec` and the administrator's test stamp. The server repeats the test. A changed submission, stale stamp or overlapping assignment can produce a 409. Read the current rule, resolve conflicts and test again. `pause` needs only the administrator, action, ID and current version. A later activation creates a new published revision.
+- Priority 0 means any priority. Financial totals use USD with up to two decimals and `over` or `at least`. Use null for no threshold. An empty route keeps the current team. An empty notice skips the activity message. At least one action is required. [Rule schema](../server/automation-draft.ts) and [event execution](../server/automations.ts) define the supported combinations.
+
+The offline CLI uses the built-in catalog and synthetic examples. It requires no workspace credential. The preview accepts a description or a JSON object with `prompt` and optional `draft` on standard input. It exits with status 1 when no complete rule can be proposed.
+
+```sh
+node scripts/automations.ts inventory incident
+node scripts/automations.ts catalog
+echo 'When a critical incident is opened, route it to Infrastructure.' | node scripts/automations.ts preview
+```
+
+The read-only MCP bridge also lists `work_capabilities` (optional `q`), `automation_catalog` (no arguments) and `preview_automation` (required `prompt`). The bridge checks its workspace account. The last two tools use the local build's definitions and never read company records or publish changes. Use the workspace catalog and test endpoint to check the installed version before publication.
+
 ## Workspace operations
 
 All paths here are under `/api/`. The client must recheck the current record and account after a conflict.

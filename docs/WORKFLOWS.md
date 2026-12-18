@@ -27,6 +27,7 @@ Use [the feature guide](FEATURES.md#find-a-use-case) for the full menu. The [wor
 | T08 · Take a review copy | [Team space → Export](enterprise/TEAM.md#what-comes-out-of-the-workspace) | Inspect the ZIP for visible files and revisions. Use a database backup for recovery. |
 | P11 · Request a company instance | [Hosting guide](HOSTING.md) | The owner signs in with an email and passkey, verifies the request and queues a separate installation. The first company administrator invites team members to sign in at their company address. The demo remains anonymous. |
 | P12 · Estimate costs | [Agent studio → Monthly costs](#try-ai-and-check-monthly-costs) | Download an estimate with hosting, storage and reported AI usage. Check the missing counts. |
+| P13 · Run recurring work | [Automations → Build](AUTOMATIONS.md) | Revise a rule, check which examples run, get administrator review and open the resulting work in Activity. |
 
 Press **Command K** or **Ctrl K** in the workspace to open search. Try “Calendar”, “Sheets”, “Pages”, “Team inbox” or the name of a guided workflow. Choose the matching destination. Internal accounts see Team space shortcuts. Guided forms depend on your model permissions.
 

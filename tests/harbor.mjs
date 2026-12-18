@@ -155,6 +155,7 @@ try {
   else if (!live) {
     await (await import('./team-browser.mjs')).teamScenarios(page)
     await (await import('./mail-browser.ts')).sampleMailbox(page)
+    await (await import('./automations-browser.ts')).automationScenario(page)
   }
   assert.deepEqual(failures, [])
   console.log(

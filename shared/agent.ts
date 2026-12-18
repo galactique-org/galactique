@@ -26,6 +26,8 @@ export type Operations = {
   actions: { actor: string; verb: string; at: number }[]
 }
 export type Message = {
+  automation?: import('./automations.ts').Rule
+  designing?: boolean
   handoff?:
     | { kind: 'calendar' | 'transfer'; id: string }
     | { kind: 'migration' }

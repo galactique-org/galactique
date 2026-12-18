@@ -1,3 +1,4 @@
+import { ruleSchema, eventRequest, localDraft, suggestion, draftContext } from './automation-draft.ts'
 import { allowance, reserveCall } from './ai-limit.ts'
 import { productName } from '../shared/brand.ts'
 import { draftWorkflow, workflowExample } from '../shared/draft-workflow.ts'
@@ -29,6 +30,7 @@ export type Brain = {
     user: Person
     prompt: string
     history: string
+    drafting?: boolean
     read: (operation: string, args: Record<string, string>) => Promise<unknown>
     allowed: string[]
     specialist?: { name: string; instructions: string; tools: string[] }
@@ -42,13 +44,14 @@ export async function agentEnabled(q: Query) {
 }
 async function configuration(q: Query) {
   const [row] = await q<{ stamp: string }>(
-    `SELECT md5(coalesce(string_agg(id||doc::text,',' ORDER BY id),'')) stamp FROM galactique_config WHERE id LIKE 'schema:%' OR id LIKE 'flow:%' OR id='service-calendar'`,
+    `SELECT md5(coalesce(string_agg(id||doc::text,',' ORDER BY id),'')) stamp FROM galactique_config WHERE id LIKE 'schema:%' OR id LIKE 'flow:%' OR id='service-calendar' OR (id LIKE 'auto:%' AND doc->'live'->>'active'='true')`,
   )
   return row.stamp
 }
 const input = z
   .object({
     prompt: z.string().trim().min(1).max(4000),
+    automation: z.strictObject({ draft: ruleSchema.optional() }).optional(),
     zone: z.string().max(80).optional(),
     context: z.string().max(64).optional(),
     specialist: z.object({ id: z.uuid(), version: z.number().int().positive() }).strict().optional(),
@@ -791,7 +794,15 @@ export async function agent(
       return save(q, current, t, action, actor)
     })
   }
-  const { prompt, context, version, zone, local: offline, specialist: requested } = input.parse(body)
+  const {
+    prompt,
+    context,
+    version,
+    zone,
+    local: offline,
+    specialist: requested,
+    automation,
+  } = input.parse(body)
   check(!id || !requested, 'Start a new conversation to change specialists')
   const t: Thread = id
     ? await db.transaction(async (q) => {
@@ -998,7 +1009,18 @@ export async function agent(
         throw new Fault('Unsupported lookup', 422)
     }
   }
-  const business = businessIntent(prompt)
+  const designing =
+    !!automation ||
+    !!t.messages.at(-1)?.designing ||
+    (!profile && !context && !t.context && !isExternal(user) && eventRequest(prompt))
+  if (designing)
+    check(
+      !isExternal(user) && !profile && !t.context && !context,
+      'Start a separate automation conversation.',
+      403,
+    )
+  const prior = automation?.draft ?? t.messages.findLast((m) => m.automation)?.automation
+  const business = !designing && businessIntent(prompt)
   check(!business || !profile, 'Use the general agent for this request', 403)
   const live = brain && !offline && !business && !migrationRequest(prompt) ? brain : null
   if (live)
@@ -1022,18 +1044,26 @@ export async function agent(
     })
   const focus = context || t.context
   const contextData = focus ? await read('record', { id: focus }) : null
-  const history = JSON.stringify({
-    context: contextData,
-    previous: t.messages
-      .filter((m) => !businessIntent(m.prompt))
-      .slice(-4)
-      .map((m) => ({
-        prompt: m.prompt,
-        answer: m.answer.slice(0, 1500),
-        status: m.status,
-        results: m.results,
-      })),
-  })
+  const history = designing
+    ? JSON.stringify({
+        draft: draftContext(prior),
+        previous: t.messages
+          .filter((m) => m.designing)
+          .slice(-2)
+          .map((m) => ({ request: m.prompt, reply: m.answer.slice(0, 500) })),
+      })
+    : JSON.stringify({
+        context: contextData,
+        previous: t.messages
+          .filter((m) => !businessIntent(m.prompt))
+          .slice(-4)
+          .map((m) => ({
+            prompt: m.prompt,
+            answer: m.answer.slice(0, 1500),
+            status: m.status,
+            results: m.results,
+          })),
+      })
   const result = live
     ? await live.respond({
         trial,
@@ -1065,18 +1095,40 @@ export async function agent(
         user,
         history,
         prompt,
-        read,
-        allowed: grants,
+        drafting: designing,
+        read: designing
+          ? async () => {
+              throw new Fault('Record access is disabled while drafting', 403)
+            }
+          : read,
+        allowed: designing ? ['draftAutomation'] : grants,
         specialist: profile && {
           name: profile.name,
           instructions: profile.instructions,
           tools: profile.tools,
         },
       })
-    : business
-      ? await businessReply(prompt, user, get, sources, tools)
-      : await local(prompt, user, read)
-  const plan = steps.parse(result.plan)
+    : designing
+      ? localDraft(prompt, prior)
+      : business
+        ? await businessReply(prompt, user, get, sources, tools)
+        : await local(prompt, user, read)
+  // A drafting turn cannot reach perform(), even if a provider emits a write.
+  const candidate =
+    designing && live
+      ? z
+          .array(
+            z.strictObject({
+              action: z.literal('draftAutomation'),
+              target: z.literal(''),
+              data: ruleSchema,
+            }),
+          )
+          .max(1)
+          .parse(result.plan)[0]?.data
+      : undefined
+  const draft = candidate ? suggestion(candidate) : undefined
+  const plan = designing ? [] : steps.parse(result.plan)
   check(
     business ||
       !plan.some(
@@ -1114,7 +1166,17 @@ export async function agent(
     prompt,
     at: Date.now(),
     provider: live ? 'OpenAI' : 'Local',
-    answer: result.answer.slice(0, 8000),
+    ...(designing
+      ? {
+          designing: true,
+          automation:
+            draft?.automation ??
+            (!live && 'automation' in result
+              ? ruleSchema.optional().parse(result.automation)
+              : undefined),
+        }
+      : {}),
+    answer: (draft?.answer ?? result.answer).slice(0, 8000),
     tools,
     sources: [...sources.values()],
     status: plan.length ? 'proposed' : 'answered',

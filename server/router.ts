@@ -1,3 +1,5 @@
+import { inventory as capabilityInventory } from '../shared/capabilities.ts'
+import { automations } from './automations.ts'
 import { revenue } from './revenue.ts'
 import { staffing } from './staffing.ts'
 import { ledger } from './ledger.ts'
@@ -98,6 +100,15 @@ export async function dispatch(
           403,
         )
       }
+      if (route === 'capabilities' && method === 'GET' && !id) {
+        const { q: term } = z
+          .strictObject({ q: z.string().max(100).default('') })
+          .parse(Object.fromEntries(url.searchParams))
+        const models = read.schemas().filter((s) => mayWork(s, user))
+        check(models.length, 'Staff access required', 403)
+        return capabilityInventory(models, term)
+      }
+      if (route === 'automations') return automations(app, method, url.pathname, body)
       if (route === 'staging' && !part && (method === 'GET' || (!id && method === 'POST')))
         return staging(app, write, body, id)
       if (route === 'service-calendar' && !id && ['GET', 'POST'].includes(method))

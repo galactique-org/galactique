@@ -161,10 +161,10 @@ export const tour = [
     name: 'Agent',
     icon: Sparkles,
     route: 'agent?replay=1',
-    title: 'Give AI a clear role.',
-    copy: 'Watch the Agent draft a workflow or flag a risky change in four recorded examples. When you use live AI, Galactique checks permissions and record versions again before applying a proposal.',
+    title: 'Set up recurring work once.',
+    copy: 'Describe how to handle a critical incident. Check the proposed routing and tasks against examples. Once an administrator activates the rule, each new matching incident starts the work automatically.',
     features: [
-      'Review proposed changes before applying them',
+      'Watch four recorded AI examples or build a rule in Automations',
       'Use built-in commands without an AI provider',
     ],
     alt: 'Galactique Agent with local commands and example questions',

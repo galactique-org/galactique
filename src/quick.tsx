@@ -79,6 +79,7 @@ export function Quick({ panel }: { panel: Panel }) {
     !term || isExternal(user)
       ? []
       : [
+          ['Automations', 'automations', 'agent event rules automate recurring tasks workflow'],
           ['Team space', 'team', 'channels discussion chat team messages'],
           ...(mailEnabled || window.harbor || window.portable
             ? [['Mail', 'mail', 'inbox email gmail microsoft 365 imap sent']]

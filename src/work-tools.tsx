@@ -18,6 +18,16 @@ export function WorkTools({ tools }: { tools: WorkTool[] }) {
         title="MCP tools"
         sub="Preview read-only results under your current account. Each client uses its own configured account."
       />
+      <details className="card pad">
+        <summary>Model and automation discovery</summary>
+        <p>
+          The bridge also offers work_capabilities for permitted record types, automation_catalog for
+          events and preview_automation for local sample outcomes. These tools cannot activate rules.
+        </p>
+        <a className="link" href="#automations">
+          Open Automations
+        </a>
+      </details>
       <div className="toolbar">
         <Select
           label="Tool"

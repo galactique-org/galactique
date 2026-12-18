@@ -19,6 +19,7 @@ test('MCP discovery and execution recheck the current role, prevent arbitrary fi
     })
     const handler = bridge({
       list: () => get('work-tools'),
+      inventory: (q) => get('capabilities?' + new URLSearchParams({ q })),
       call: (name, query) => get('work-tools/' + name + '?' + query),
     })
     const invoke = async (method: string, params?: object, id: number | undefined = 1) =>
@@ -34,8 +35,20 @@ test('MCP discovery and execution recheck the current role, prevent arbitrary fi
     assert.equal(handshake.result.serverInfo.name, 'galactique')
     await handler(JSON.stringify({ jsonrpc: '2.0', method: 'notifications/initialized' }))
     const tools = (await invoke('tools/list')).result.tools
-    assert.equal(tools.length, 5)
-    for (const tool of tools) {
+    assert.equal(tools.length, 8)
+    const registry = async (q = '') =>
+      JSON.parse((await call('work_capabilities', { q })).result.content[0].text)
+    assert.equal((await registry()).length, 106)
+    assert.ok((await registry('Incidents')).some((r: any) => r.events.includes('incident.created')))
+    assert.equal((await call('work_capabilities', { models: 'contract' })).error.code, -32602)
+    const catalog = JSON.parse((await call('automation_catalog')).result.content[0].text)
+    assert.equal(catalog.events.length, 6)
+    const draft = JSON.parse(
+      (await call('preview_automation', { prompt: catalog.events[0].example })).result.content[0].text,
+    )
+    assert.equal(draft.draft.route, 'Infrastructure')
+    assert.equal((await call('preview_automation', { prompt: 'a', activate: true })).error.code, -32602)
+    for (const tool of tools.filter((t: any) => t.name.startsWith('search_'))) {
       const response = await call(tool.name, { limit: 2 })
       assert.equal(response.result.content[0].type, 'text')
       assert.doesNotMatch(JSON.stringify(response), /Private paragraph|Private terms/)
@@ -50,6 +63,10 @@ test('MCP discovery and execution recheck the current role, prevent arbitrary fi
       ['search_portfolio'],
     )
     assert.ok((await call('search_contracts')).error)
+    assert.equal(
+      (await registry('contract')).some((r: any) => r.key === 'contract'),
+      false,
+    )
     await assert.rejects(get('work-tools/search_contracts'), /unavailable/)
     user = people[8]
     await assert.rejects(get('work-tools'), /Staff/)

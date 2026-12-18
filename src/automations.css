@@ -1,0 +1,325 @@
+.au {
+  container: automations / inline-size;
+  max-width: 1180px;
+  margin: auto;
+  overflow-wrap: anywhere;
+}
+.au .stack {
+  gap: 15px;
+  min-width: 0;
+}
+.auNav {
+  border-bottom: 1px solid #dce3ee;
+  margin-bottom: 23px;
+  padding-bottom: 0;
+  gap: 4px;
+}
+.auNav > .row {
+  gap: 18px;
+}
+.auNav > .row button {
+  padding: 0 4px 12px;
+  color: #63738a;
+  font-size: 14px;
+  font-weight: 550;
+  border-bottom: 2px solid transparent;
+}
+.auNav > .row button[aria-pressed='true'] {
+  border-color: var(--blue);
+  color: var(--blue);
+}
+.auNav span {
+  padding: 2px 6px;
+  margin-left: 5px;
+  background: #e7efff;
+  border-radius: 8px;
+  font-size: 12px;
+}
+.auNav small,
+.auNav > .link {
+  padding-bottom: 10px;
+}
+.auGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr);
+  gap: 22px;
+  align-items: start;
+}
+.auBox {
+  border-radius: 15px;
+  background: white;
+  border: 1px solid #dfe5ef;
+  box-shadow: 0 3px 10px #28427304;
+  padding: 23px;
+  min-width: 0;
+}
+.auBox p,
+.au p {
+  font-size: 13px;
+  line-height: 1.6;
+  color: #50627e;
+}
+.au small {
+  font-size: 12px;
+  line-height: 1.5;
+  color: #60708a;
+}
+.au h2 {
+  font-size: 17px;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.auLogo,
+.auPlan span,
+.auExamples span {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  flex: none;
+  border-radius: 11px;
+  background: #eaf0ff;
+  color: #3255d5;
+}
+.auLogo {
+  background: #324fe4;
+  color: #fff;
+}
+.auLogo svg,
+.auPlan svg,
+.auExamples span svg {
+  width: 19px;
+  height: 19px;
+}
+.au .auBox textarea {
+  font-size: 14px;
+  line-height: 1.6;
+  padding: 14px;
+}
+.auExamples.stack {
+  gap: 9px;
+}
+.auExamples h3 {
+  margin: 8px 0 3px;
+}
+.auExamples button {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 14px 17px;
+  border: 1px solid #dfe5ef;
+  background: #fff;
+  border-radius: 12px;
+  text-align: left;
+  color: #273751;
+}
+.auExamples button:hover {
+  border-color: #91aaf8;
+  background: #fafbff;
+}
+.auExamples small,
+.auPlan small {
+  display: block;
+  margin-top: 3px;
+}
+.auExamples button:nth-of-type(2) span {
+  background: #efebff;
+  color: #734abb;
+}
+.auExamples button:nth-of-type(3) span {
+  background: #e1f7ef;
+  color: #137357;
+}
+.auPlan > div {
+  display: flex;
+  gap: 15px;
+  align-items: center;
+  position: relative;
+  padding: 13px 0;
+}
+.auPlan > div > div {
+  min-width: 0;
+  line-height: 1.5;
+}
+.auPlan > div:not(:last-child):after {
+  content: '';
+  position: absolute;
+  left: 18px;
+  top: calc(50% + 19px);
+  height: calc(100% - 38px);
+  width: 2px;
+  background: #e4eaf6;
+}
+.auPlan > div:first-child span {
+  color: #995811;
+  background: #fff3de;
+}
+.auPlan > div:nth-child(2) span {
+  color: #784bb5;
+  background: #f2ecff;
+}
+.auPlan small {
+  font-weight: 550;
+  margin: 0 0 3px;
+}
+.auPlan b,
+.auExamples b {
+  font-size: 14px;
+  font-weight: 580;
+}
+.auOutcome,
+.auWarn,
+.auQuote,
+.auAnswer,
+.auTask {
+  border-radius: 10px;
+  padding: 14px 16px;
+  background: #f0f5ff;
+  color: #29416f;
+}
+.au .auQuote {
+  max-height: 150px;
+  overflow: auto;
+  background: #f4f6fa;
+  color: #253c60;
+  white-space: pre-line;
+}
+.au .auWarn {
+  background: #fff4dc;
+  color: #885112;
+}
+.au > .auWarn {
+  margin: 0 0 15px;
+}
+.au .auAnswer,
+.auTask {
+  background: #f6f8fd;
+}
+.auTask {
+  border: 1px solid #e1e7f1;
+}
+.au .auContext {
+  border-top: 1px solid #e0e6f1;
+  padding-top: 13px;
+}
+.au summary {
+  cursor: pointer;
+  color: #3054cd;
+  font-size: 13px;
+  font-weight: 550;
+}
+.auOptions {
+  display: grid;
+  gap: 12px;
+  margin-top: 15px;
+}
+.auOptions .link {
+  white-space: normal;
+  text-align: left;
+}
+.au fieldset {
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+  border: 0;
+}
+.au select {
+  color: #233855;
+  min-width: 0;
+  width: 100%;
+  font-size: 13px;
+  background: white;
+  border: 1px solid #d9e1ed;
+  border-radius: 8px;
+  height: 38px;
+  padding: 0 8px;
+}
+.auFields label.grow {
+  min-width: 130px;
+}
+.auGood {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #12745a;
+  background: #e7f7f1;
+  font-size: 12px;
+  border-radius: 7px;
+  font-weight: 600;
+  padding: 5px 9px;
+}
+.auTests {
+  border: 1px solid #dce4ee;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.auTests button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 13px 14px;
+  text-align: left;
+  font-size: 13px;
+}
+.auTests button + button {
+  border-top: 1px solid #e7ecf5;
+}
+.auTests button[aria-pressed='true'] {
+  background: #eff4ff;
+  color: #274ab5;
+}
+.auTests b {
+  margin-left: auto;
+  color: #677891;
+  font-size: 12px;
+}
+.auTests .auYes {
+  color: #06725a;
+}
+.auOutcome p {
+  margin-top: 5px;
+}
+.auList .grow {
+  flex-basis: 275px;
+  gap: 6px;
+}
+.auBusy {
+  position: fixed;
+  bottom: 20px;
+  right: 24px;
+  background: white;
+  box-shadow: 0 3px 20px #20354f19;
+  padding: 10px 20px;
+  border-radius: 12px;
+}
+@container automations (max-width:760px) {
+  .auGrid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .auNav {
+    margin-bottom: 15px;
+  }
+  .auBox {
+    padding: 16px;
+  }
+  .auNav > small {
+    display: none;
+  }
+  .auNav > .row {
+    gap: 10px;
+  }
+  .auPlan > div {
+    padding: 9px 0;
+  }
+  .au .heading .row {
+    gap: 5px;
+  }
+  .auGrid > .stack {
+    gap: 14px;
+  }
+  .auNav .link {
+    font-size: 12px;
+  }
+}

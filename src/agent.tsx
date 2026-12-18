@@ -474,6 +474,11 @@ export function Agent({
         title={t?.title || 'New conversation'}
         sub={'Working as ' + user.name + ' · ' + user.role}
       >
+        {!user.external && (
+          <a className="btn" href="#automations">
+            Build an automation
+          </a>
+        )}
         <a href="#agent" className="btn">
           <Plus />
           New chat
@@ -488,6 +493,11 @@ export function Agent({
               {t?.messages.map((m, i) => (
                 <Turn key={i} message={m} act={(a) => submit('', a)} />
               ))}
+              {t?.messages.at(-1)?.designing && (
+                <a className="btn primary" href={'#automations?thread=' + t.id}>
+                  Review and test rule <ChevronRight />
+                </a>
+              )}
               {!live &&
                 t &&
                 t.messages.length < 20 &&

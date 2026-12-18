@@ -2,6 +2,12 @@
 // column names the evidence a deployment still needs before relying on it.
 export const acceptance = [
   [
+    'Recurring automations',
+    'Review and activate a rule, create qualifying records, verify the linked work and repeat a resolution without duplicating tasks.',
+    'Replay representative procedures with concurrent writers and policy changes. Verify failures and recovery against expected outcomes.',
+    'automations.test.ts',
+  ],
+  [
     'Personal mail',
     'A fictional provider exercises sign-in, inbox, reply and disconnect. A separate loopback check verifies IMAP and SMTP over TLS.',
     'Verify consent, folder mapping, delivery, retention and offboarding with the intended mail service.',

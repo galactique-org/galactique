@@ -4,6 +4,12 @@
 
 The beta uses fictional data. The checks below cover particular workflows and failure cases. A screen opening successfully does not prove every button, permission combination, file format or operational limit.
 
+## Recurring workflow checks
+
+The local build passed 434 Node tests and the browser suite. The homepage check covered 10 tour screens and 164 catalog entries at both widths. The navigation sweep covered 132 public destinations at both widths and 1,118 combinations of screens, roles and widths. In a separate offline check, a published rule survived closing the portable app. A fresh incident from the ordinary creation form routed to Security. After reopening the app again, the linked task was still available in Activity.
+
+Follow [P13](../AUTOMATIONS.md) in one tab. Run `node --test tests/automations.test.ts tests/tools.test.ts` for rule validation, a simulated model, role checks in the managed HTTP handler, all six events, financial boundaries, transaction rollback and a database restart. Run `npm run demo` then `node tests/harbor.mjs` for [desktop and mobile interactions](../../tests/automations-browser.ts), including submission by an employee and return by an administrator. Run `node tests/harbor.mjs --coverage` separately for the navigation sweep. These tests use fictional data. Live provider quality and concurrent production workloads need separate acceptance.
+
 ## Personal mail checks
 
 The local build with Mail passed 426 Node tests and the full browser suite. The homepage test checked 10 tour screens and 163 catalog entries at both widths. The navigation sweep covered 131 distinct public destinations at both widths, with 1,089 screen, account and width combinations overall. The standalone demo also completed a mobile reply with an attachment while network access was blocked.
