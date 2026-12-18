@@ -6,7 +6,7 @@
 
 ## December 17 collaboration and operating checks
 
-The public checkout passed 404 automated tests. The [verification guide](enterprise/CHECKS.md) separates the 762 browser navigation checks from transaction walkthroughs, restore tests and known gaps. [Team space](enterprise/TEAM.md) adds open backlog import, linked pages and prerequisite checks, local Office and plain mail drafts, and monthly report catch-up. Agent studio includes an installation-level cost estimate. The service does not collect payments.
+The public checkout passed 405 automated tests. The [verification guide](enterprise/CHECKS.md) separates the 762 browser navigation checks from transaction walkthroughs, restore tests and known gaps. [Team space](enterprise/TEAM.md) adds open backlog import, linked pages and prerequisite checks, local Office and plain mail drafts, and monthly report catch-up. Agent studio includes an installation-level cost estimate. The service does not collect payments.
 
 ## December 17 public demo and AI trials
 

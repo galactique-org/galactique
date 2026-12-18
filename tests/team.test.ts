@@ -263,3 +263,46 @@ test('An empty sprint can be canceled without a fabricated completion', async (t
   assert.equal((await get()).active, undefined)
   assert.deepEqual((await get()).reviews, [])
 })
+
+test('Concurrent replies and retried commands in a full 250-message import retain each accepted reply once', async (t) => {
+  const { get, send } = await fixture(t)
+  const archive = Array.from({ length: 250 }, (_, i) => ({
+    id: 'POST-' + i,
+    type: 'Message',
+    title: 'Topic ' + i,
+    audience: i % 4 ? 'Team' : 'Guests',
+    history: [{ author: 'Test', date: '2027-04-29', text: 'Notes ' + i }],
+  }))
+  await send(alex, 'import', { manifest: btoa(JSON.stringify(archive)) })
+  for (const name of [ada, other, sam])
+    await send(alex, 'delegate', { name, role: name === sam ? 'Guest' : 'Delegate' })
+  let version = (await get()).version
+  for (let i = 0; i < 50; i++) {
+    const pair = [ada, other].map((name, j) => ({
+      name,
+      token: crypto.randomUUID(),
+      values: { item: 'POST-0', text: 'Internal ' + (2 * i + j) },
+    }))
+    const attempt = (p: (typeof pair)[number]) => send(p.name, 'reply', p.values, version, p.token)
+    const results = await Promise.allSettled(pair.map(attempt))
+    const conflict = results.findIndex((r) => r.status === 'rejected')
+    assert.equal(results.filter((r) => r.status === 'fulfilled').length, 1)
+    const error = results[conflict]
+    assert.ok(error.status === 'rejected' && /Work changed/.test(error.reason.message))
+    version++
+    const accepted = await attempt(pair[conflict])
+    assert.equal(accepted.version, version + 1)
+    assert.deepEqual(await attempt(pair[conflict]), accepted)
+    version++
+  }
+  const current = await get()
+  assert.equal(current.items.length, 250)
+  assert.equal(current.items[0].replies.length, 100)
+  assert.equal(new Set(current.items[0].replies.map((r) => r.text)).size, 100)
+  assert.equal(current.items[0].unread, 100)
+  const guest = await get(sam)
+  assert.equal(guest.items.length, 63)
+  assert.doesNotMatch(JSON.stringify(guest), /Internal/)
+  await send(alex, 'revoke', { name: ada })
+  await assert.rejects(get(ada), /unavailable/)
+})
