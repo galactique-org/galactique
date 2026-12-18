@@ -168,9 +168,10 @@ export class Sessions {
       return q<{ subject: string }>(
         `SELECT s.subject FROM st_sessions s JOIN st_logins l ON s.subject=l.subject AND l.digest=s.credential JOIN st_principals p ON s.subject=p.subject
       WHERE s.digest=$1 AND expires>$2 AND p.active
-        AND (NOT $3::boolean OR EXISTS(SELECT 1 FROM st_passkeys k WHERE k.subject=s.subject AND k.id=s.passkey_id AND k.binding=l.digest))
+        AND (NOT $3::boolean OR EXISTS(SELECT 1 FROM st_passkeys k WHERE k.subject=s.subject AND k.id=s.passkey_id AND k.binding=l.digest
+          AND (NOT $5::boolean OR k.internal_tester OR (p.account='admin' AND p.role='admin' AND NOT p.ui_managed))))
         AND (NOT $4::boolean OR (p.account='admin' AND p.role='admin' AND NOT p.ui_managed))`,
-        [this.cookie(req), Date.now(), this.passkeys, this.operator],
+        [this.cookie(req), Date.now(), this.passkeys, this.operator, !!this.owner],
       )
     })
     check(row, 'Sign in to your workspace', 401)

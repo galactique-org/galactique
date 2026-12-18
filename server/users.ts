@@ -1,3 +1,4 @@
+import { betaDomain } from '../shared/brand.ts'
 import { z } from 'zod'
 import { invite } from './passkeys.ts'
 import { digest, secret } from './access.ts'
@@ -117,11 +118,21 @@ export async function users(
   const me = await resolveIdentity(q, actor)
   check(me.role === 'admin', 'Administrator required', 403)
   check(!actor.impersonation, 'End impersonation to manage accounts', 403)
+  const internal = passkeyOrigin === 'https://' + betaDomain
+  const canManage =
+    !internal ||
+    (me.name === 'admin' &&
+      !!(
+        await q(
+          "SELECT 1 FROM st_principals WHERE subject=$1 AND account='admin' AND NOT ui_managed AND active AND role='admin'",
+          [actor.subject],
+        )
+      ).length)
   if (body === undefined) {
     return q<Account>(
       `SELECT account,team AS "group",role,active,revision,
-      ${passkeyOrigin ? 'CASE WHEN ui_managed THEN coalesce((SELECT email FROM st_passkeys k WHERE k.subject=st_principals.subject),(SELECT email FROM st_passkey_invites i WHERE i.subject=st_principals.subject)) END AS email,' : ''}
-      ui_managed AND subject<>$1 AS editable,coalesce(models,'{}') AS models,
+      ${passkeyOrigin && canManage ? 'CASE WHEN ui_managed THEN coalesce((SELECT email FROM st_passkeys k WHERE k.subject=st_principals.subject),(SELECT email FROM st_passkey_invites i WHERE i.subject=st_principals.subject)) END AS email,' : ''}
+      ui_managed AND subject<>$1 AND $2::boolean AS editable,coalesce(models,'{}') AS models,
       coalesce(profile->'duties','[]'::jsonb) AS duties,
       coalesce(work.assignments,'{}'::jsonb) AS assignments
       FROM st_principals LEFT JOIN (
@@ -130,9 +141,10 @@ export async function users(
           WHERE ended=0 AND assignee<>'' GROUP BY assignee,entity
         ) counts GROUP BY assignee
       ) work ON work.assignee=account ORDER BY active DESC,account`,
-      [actor.subject],
+      [actor.subject, canManage],
     )
   }
+  check(canManage, 'Only the hosting owner can manage internal testers', 403)
   const { action, account, profile, revision, email } = change.parse(body)
   check(account !== me.name, 'You cannot change your own access', 403)
   check((action === 'create') === (revision === 0), 'Invalid revision')

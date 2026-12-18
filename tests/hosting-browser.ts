@@ -22,7 +22,23 @@ export async function hostingBrowser(page: Page) {
       return route.fulfill(result)
     })
     await page.setViewportSize({ width: 390, height: 850 })
+    const old = await app.send({
+      method: 'GET',
+      url: 'https://beta.galactique.org/workspace',
+      headers: {},
+    })
+    assert.equal(old.status, 302)
+    assert.equal(old.headers.Location, '/#overview')
+    const internal = await app.send({
+      method: 'GET',
+      url: 'https://beta.galactique.org/internal',
+      headers: {},
+    })
+    assert.equal(internal.status, 200)
+    assert.equal(internal.headers['X-Robots-Tag'], 'noindex, nofollow')
+    const staffLink = page.getByRole('link', { name: 'Internal testing' })
     await page.goto('https://beta.galactique.org/request')
+    assert.equal(await staffLink.count(), 0)
     await page.getByLabel('Company name').fill('North Works')
     await page.getByLabel('Work email').fill('owner@example.org')
     const address = page.getByLabel('Preferred address')
@@ -52,6 +68,7 @@ export async function hostingBrowser(page: Page) {
       await click(create ? 'Create passkey' : 'Continue with passkey')
     }
     await page.goto('https://admin.galactique.org/#enroll=' + token)
+    assert.equal(await staffLink.count(), 0)
     await login('wrong@example.org', true)
     await page.getByRole('alert').waitFor()
     assert.equal(page.url(), 'https://admin.galactique.org/')
@@ -66,6 +83,7 @@ export async function hostingBrowser(page: Page) {
             el.querySelector('h1')!.getBoundingClientRect().top,
         ),
     )
+    assert.equal(await staffLink.getAttribute('href'), 'https://beta.galactique.org/internal')
     await click('Review approval')
     const accept = page.getByRole('checkbox')
     await page.getByText(/Estimated base cost/).waitFor()
@@ -94,19 +112,21 @@ export async function hostingBrowser(page: Page) {
     await page.getByText('North Works', { exact: true }).waitFor()
     await click('Sign out')
     await addressField.waitFor()
-    await page.goto('https://beta.galactique.org/workspace')
+    await page.goto('https://beta.galactique.org/internal')
+    await page.getByRole('heading', { name: 'Internal testing' }).waitFor()
     await login('owner@example.org')
     await page.getByTitle('My account').waitFor()
+    await page.getByRole('region', { name: 'Internal testing' }).waitFor()
     const user = await page.evaluate(async () => (await (await fetch('/api/workspace')).json()).user)
     assert.equal(user.role, 'admin')
     assert.equal(user.name, 'admin')
-    await page.goto('https://beta.galactique.org/workspace#users')
+    await page.goto('https://beta.galactique.org/internal#users')
     await click('Add user')
     await page.getByLabel('Account name').fill('test-staff')
     await page.getByLabel('Sign-in email').fill('employee@example.org')
     await click('Create user')
     const link = await page.getByLabel('Private setup link').inputValue()
-    assert.ok(link.startsWith('https://beta.galactique.org/workspace#enroll='))
+    assert.ok(link.startsWith('https://beta.galactique.org/internal#enroll='))
     await click('Done')
     const adminCookies = await page.context().cookies()
     await page.context().clearCookies()
@@ -130,7 +150,7 @@ export async function hostingBrowser(page: Page) {
     const staffCookies = await page.context().cookies()
     await page.context().clearCookies()
     await page.context().addCookies(adminCookies)
-    await page.goto('https://beta.galactique.org/workspace#users')
+    await page.goto('https://beta.galactique.org/internal#users')
     await page.reload()
     await click('Manage test-staff')
     await click('Reset passkey')
@@ -144,7 +164,7 @@ export async function hostingBrowser(page: Page) {
     await login('employee@example.org', true)
     await page.getByRole('alert').waitFor()
     await page.goto('about:blank')
-    await page.goto('https://beta.galactique.org/workspace')
+    await page.goto('https://beta.galactique.org/internal')
     await login('employee@example.org')
     await page.getByRole('alert').waitFor()
     assert.deepEqual(errors, [])

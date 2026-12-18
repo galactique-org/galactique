@@ -95,7 +95,8 @@ function AssignmentLink({ person }: { person: Account }) {
 }
 
 export function UsersPage({ id, params }: { id?: string; params: URLSearchParams }) {
-  const { user, reload, canImpersonate, open, workspace } = useApp()
+  const { user, reload, canImpersonate, open, internalTesting } = useApp()
+  const canManage = !internalTesting || user.name === 'admin'
   const state = useResource<Account[]>('users')
   const [term, search] = useState('')
   const [status, filter] = useState('')
@@ -221,7 +222,7 @@ export function UsersPage({ id, params }: { id?: string; params: URLSearchParams
         <button className="btn" onClick={() => showHistory(true)}>
           Account activity
         </button>
-        {workspace === 'beta' && canImpersonate && !window.harbor && (
+        {internalTesting && canManage && canImpersonate && !window.harbor && (
           <a className="btn" href="https://admin.galactique.org/">
             Hosting administration
           </a>
@@ -232,13 +233,20 @@ export function UsersPage({ id, params }: { id?: string; params: URLSearchParams
             Impersonate user
           </button>
         )}
-        {!window.harbor && (
+        {!window.harbor && canManage && (
           <button className="btn primary" onClick={() => edit('new')}>
             <UserPlus />
             Add user
           </button>
         )}
       </Heading>
+      {internalTesting && (
+        <p>
+          {canManage
+            ? 'Invite internal testers only. For customer access, approve a separate company instance.'
+            : 'Only the hosting owner can manage internal testers.'}
+        </p>
+      )}
       <section className="card">
         <div className="toolbar userTools">
           <Filter hint="Search by account, role or group" value={term} change={search} />

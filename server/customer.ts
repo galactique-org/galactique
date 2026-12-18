@@ -181,8 +181,17 @@ export async function customer({
         check(['GET', 'POST', 'PATCH'].includes(method), 'Unsupported method', 405)
         if (!path.startsWith('/api/')) {
           check(method === 'GET', 'Unsupported method', 405)
+          if (beta && !operator && ['/workspace', '/workspace/', '/index.html'].includes(path)) {
+            // Discard old hash routes and enrollment fragments at the demo boundary.
+            res.statusCode = 302
+            res.setHeader('Location', '/#overview')
+            res.end('')
+            return
+          }
+          if (beta && (operator || path === '/internal'))
+            res.setHeader('X-Robots-Tag', 'noindex, nofollow')
           const file =
-            path === '/' || (beta && !operator && ['/workspace', '/access', '/request'].includes(path))
+            path === '/' || (beta && !operator && ['/internal', '/access', '/request'].includes(path))
               ? '/index.html'
               : path
           const type = types[extname(file)]
@@ -474,6 +483,7 @@ export async function customer({
                 model: false,
                 externalLogin: !!external,
                 passkeys: sessions.passkeys,
+                internalTesting: beta,
                 canImpersonate: enabled && !acting && value.user.role === 'admin',
                 impersonatedBy: actor.impersonation?.administrator,
                 canRecover:

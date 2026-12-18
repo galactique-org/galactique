@@ -146,6 +146,45 @@ test('An approved company has a unique address and a fenced operator-only job, n
         403,
       )
     }
+    // A prior beta administrator and an unclaimed invitation have no implicit
+    // access. A tester with an admin role still cannot grant more test access.
+    const pending = secret()
+    await db.transaction((q) =>
+      q(
+        `INSERT INTO st_passkey_invites(subject,email,binding,ticket,origin,expires)
+      SELECT subject,'another@example.org',digest,$1,$2,$3 FROM st_logins WHERE subject='another'`,
+        [digest(pending), origin, Date.now() + 60000],
+      ),
+    )
+    assert.equal(
+      (await send(beta, 'passkeys/options', { email: 'another@example.org', invite: pending })).status,
+      403,
+    )
+    const otherSession = await signedIn(db, 'another')
+    assert.equal((await send(beta, 'workspace', undefined, otherSession)).status, 401)
+    await db.transaction((q) => q("UPDATE st_passkeys SET internal_tester=true WHERE subject='another'"))
+    assert.equal((await send(beta, 'workspace', undefined, otherSession)).status, 200)
+    assert.equal(
+      (
+        await send(
+          beta,
+          'users',
+          {
+            action: 'create',
+            email: 'new@example.org',
+            profile: { role: 'admin', group: 'Operations' },
+            account: 'tester',
+            revision: 0,
+          },
+          otherSession,
+        )
+      ).status,
+      403,
+    )
+    assert.equal(
+      (await send(ops, 'hosting', undefined, await signedIn(db, 'another', true))).status,
+      401,
+    )
     const owner = await signedIn(db, 'owner', true)
     const betaCookie = await signedIn(db, 'owner')
     assert.equal((await send(ops, 'hosting', undefined, betaCookie)).status, 401)

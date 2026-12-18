@@ -19,7 +19,7 @@ Only the hosting owner can sign in to [Hosting administration](https://admin.gal
 
 On the trusted deployment Mac, open **Set up owner.command**. The browser opens a private ten-minute invitation at the owner console. Enter the owner email, choose **Create passkey** and approve the device prompt. The invitation works once. Reopening setup before completion replaces it. Only the deployment operator can reset a lost owner passkey.
 
-The hosting owner can use that passkey at both the console and the authenticated beta. Sign in separately on each site. Owner sessions expire after 30 minutes. Each company has its own sign-in domain. [Passkey checks](../tests/owner.test.ts) and [the browser workflow](../tests/hosting-browser.ts) use isolated accounts.
+For staff testing, choose **Internal testing** in the signed-in console. Confirm the same passkey in the new tab. A banner identifies the test workspace and changes persist. Only the owner can invite or reset testers in **Users**. Existing demo personas can still be impersonated. An old beta account alone gives no access. Owner sessions expire after 30 minutes. Each company has its own sign-in domain. [Passkey checks](../tests/owner.test.ts) and [the browser workflow](../tests/hosting-browser.ts) use isolated accounts.
 
 No request can run infrastructure commands. The private deployment worker is operated separately from the open-source app. Self-hosters can use [the installation guide](DEPLOYMENT.md) directly.
 

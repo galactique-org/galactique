@@ -188,8 +188,8 @@ Wave 1 · Partial · Demo facilitator
 
 Wave 1 · Partial · Hosting owner
 
-- **Today** A public request enters a private queue. Only the hosting owner, signed in with an email and passkey, can approve an address and queue a dedicated deployment. A separate worker handles setup. The owner monitors handoff, operations and recorded costs.
-- **Test** Reject key-only login, mismatched emails, invitation and challenge replay, cross-origin use and worker credential substitution. Submit a duplicate, reject a conflicting address and exercise failed setup, retry, delivery and suspension. Restore a backup in isolation. Confirm that company users do not consume beta AI allowances.
+- **Today** A public request enters a private queue. Only the hosting owner, signed in with an email and passkey, can approve an address and queue a dedicated deployment. A separate worker handles setup. The owner monitors handoff, operations and recorded costs. Company members sign in at their own address. The public demo is anonymous. A separate test workspace accepts only the owner and invited testers.
+- **Test** Reject key-only login, mismatched emails, invitation and challenge replay, cross-origin use and worker credential substitution. Confirm that prior beta sessions cannot call AI and that a tester cannot grant access. Check the [browser scenario](../../tests/hosting-browser.ts). Submit a duplicate, reject a conflicting address and exercise failed setup, retry, delivery and suspension. Restore a backup in isolation. Confirm that company users do not consume beta AI allowances.
 - **Agent** Explain the status. Leave verification, spending decisions and credential handoff to the operator.
 - **Carry over** Preserve the company binding, address, cost ledger and audit history. Keep operator and company credentials out of the queue.
 

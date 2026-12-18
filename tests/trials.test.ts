@@ -15,7 +15,7 @@ import { deployment } from '../server/customer-auth.ts'
 for (const beta of [true, false])
   test(
     beta
-      ? 'Existing beta accounts keep the trial caps after shared enrollment closes'
+      ? 'Internal testers keep the AI caps and legacy beta sessions have no access'
       : 'A dedicated installation can use its own provider beyond five turns without consuming any beta allowance',
     async () => {
       const host = beta ? betaDomain : 'north.galactique.org'
@@ -135,6 +135,14 @@ for (const beta of [true, false])
         const admin = await signedIn(owner, 'operator')
         assert.equal((await send('trial-requests', { approve: true }, admin)).status, 410)
         assert.equal((await send('agent', { prompt: 'Hello' })).status, 401)
+        const previous = await signedIn(owner, 'legacy')
+        assert.equal((await send('workspace', undefined, previous)).status, 401)
+        assert.equal((await send('agent', { prompt: 'How is my queue?' }, previous)).status, 401)
+        assert.equal(calls, 0)
+        await owner.transaction(async (q) => {
+          await q("DELETE FROM st_sessions WHERE subject='legacy'")
+          await q("UPDATE st_passkeys SET internal_tester=true WHERE subject='legacy'")
+        })
         const employee = await signedIn(owner, 'legacy')
         assert.equal((await send('users', undefined, employee)).status, 403)
         const acting = await send('impersonation', { account: 'trial-legacy' }, admin)
