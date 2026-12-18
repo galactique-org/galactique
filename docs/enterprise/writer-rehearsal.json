@@ -1,0 +1,22 @@
+{
+  "engine": "PGlite in memory",
+  "mode": "sequential synthetic rehearsal",
+  "incidents": 2000,
+  "pages": 20,
+  "events": 4000,
+  "receipts": 4000,
+  "retriedEvents": 4000,
+  "writer": "Source",
+  "epoch": 3,
+  "digests": {
+    "Source": "d85825657f1beae1d65552d98fd03606175cd7859031fb41cb04076bfc9da393",
+    "Target": "d85825657f1beae1d65552d98fd03606175cd7859031fb41cb04076bfc9da393"
+  },
+  "elapsedMs": {
+    "stageAndInitialize": 359,
+    "replayAndSwitch": 1229,
+    "replayAndReturn": 1285
+  },
+  "operationalEvents": 0,
+  "cutoverApproved": false
+}

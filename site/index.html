@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Galactique — Open-source service workflows</title>
+    <meta
+      name="description"
+      content="Galactique is an open-source, AI-native platform for service requests, approvals and team workflows. Try a private demo in your browser."
+    />
+    <link rel="stylesheet" href="/home.css" />
+    <script src="/home.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="/" aria-label="Galactique home"
+        ><svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true">
+          <path d="M2 12 15 4a2 2 0 0 1 2 0l13 8-7 4.3L16 12l-7 4.3Z" fill="#345cf6" />
+          <path d="M2 19.7 9 15.4 16 19.7 23 15.4 30 19.7 17 28a2 2 0 0 1-2 0Z" fill="#345cf6" />
+          <path d="M9 15.4 16 11 23 15.4 16 20Z" fill="#83abff" /></svg
+        >Galactique</a
+      >
+      <nav aria-label="Main">
+        <a href="#tour">Product</a><a href="#pricing">Pricing</a
+        ><a href="https://beta.galactique.org/access">AI access</a>
+      </nav>
+      <a class="login" href="https://beta.galactique.org/workspace">Sign in ↗</a>
+    </header>
+    <main>
+      <section class="hero">
+        <div class="orbit" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="intro">
+          <p class="eyebrow"><span></span> Open source &nbsp; / &nbsp; Public beta</p>
+          <h1>Service work,<br /><em>from ask to done.</em></h1>
+          <p class="lead">
+            Galactique is an AI-native platform for service requests, approvals and team workflows. Ask
+            the agent what needs attention, review its proposal and decide what happens next.
+          </p>
+          <div class="actions">
+            <a class="primary" href="https://beta.galactique.org/">Try the live demo <span>↗</span></a
+            ><a class="secondary" href="#tour">Explore the product ↓</a>
+          </div>
+          <small>No sign-up needed. Your demo resets when you reload.</small>
+        </div>
+        <div class="preview">
+          <div class="bar"><i></i><i></i><i></i><span>Galactique &nbsp; / &nbsp; Operations</span></div>
+          <img
+            src="/overview.png"
+            alt="Galactique operations overview with the Agent, work queues, approvals and service levels"
+            width="1410"
+            height="965"
+          />
+        </div>
+      </section>
+      <section id="tour">
+        <p class="eyebrow">Inside the demo</p>
+        <h2>One company. 31 roles to try.</h2>
+        <p class="lead">
+          You start as the admin of Harbor, a fictional company. Choose
+          <strong>Impersonate user</strong> to follow the same request from another person’s desk.
+        </p>
+        <div class="tourGrid">
+          <div class="choices">
+            <button aria-pressed="true" data-view="desk">
+              <b>01</b
+              ><span
+                ><strong>Run the service desk</strong>Open a ticket as demo.sam. Switch to demo.james to
+                pick it up, investigate and reply.</span
+              >
+            </button>
+            <button aria-pressed="false" data-view="people">
+              <b>02</b
+              ><span
+                ><strong>Bring a new hire on board</strong>Try demo.taylor in People Ops, then see the
+                onboarding tasks assigned to demo.noah.</span
+              >
+            </button>
+            <button aria-pressed="false" data-view="agent">
+              <b>03</b
+              ><span
+                ><strong>Ask the agent</strong>As demo.maya, ask what needs approval. Inspect the records
+                and review proposed changes before applying them.</span
+              >
+            </button>
+          </div>
+          <img id="screen" src="/desk.png" alt="Service desk workspace" loading="lazy" />
+        </div>
+      </section>
+      <section id="pricing">
+        <div>
+          <p class="eyebrow">The nonprofit model</p>
+          <h2>Free software.<br />Hosting at cost.</h2>
+        </div>
+        <div class="terms">
+          <h3>Self-host with MIT</h3>
+          <p>
+            Use, adapt and run Galactique on your own infrastructure. You choose your AI provider
+            settings and pay your own operating costs.
+          </p>
+          <h3>Hosted service</h3>
+          <p>
+            Our plan is to charge only for hosting and AI tokens, with no software license fee. The beta
+            is free to explore. Use fictional data only.
+          </p>
+          <h3>Try live AI</h3>
+          <p>
+            The demo uses local commands. Request a separate account for five live AI turns, subject to a
+            shared monthly limit. A person reviews each request.
+          </p>
+          <a class="primary" href="https://beta.galactique.org/access"
+            >Request AI access <span>↗</span></a
+          >
+        </div>
+      </section>
+    </main>
+    <footer>
+      <strong>Galactique</strong><span>Independent beta. Unaffiliated with ServiceNow.</span
+      ><a href="https://beta.galactique.org/">Open demo ↗</a>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,7 @@
+{$GALACTIQUE_DOMAIN} {
+    encode zstd gzip
+    request_body {
+        max_size 3MB
+    }
+    reverse_proxy app:4310
+}

@@ -1,0 +1,122 @@
+[
+  {
+    "size": 1000,
+    "name": "workspace",
+    "trials": 20,
+    "p50ms": 1,
+    "p95ms": 1.2,
+    "bytes": 42143,
+    "loadedDocuments": 17,
+    "queries": 4
+  },
+  {
+    "size": 1000,
+    "name": "queue",
+    "trials": 20,
+    "p50ms": 0.5,
+    "p95ms": 0.8,
+    "bytes": 5102,
+    "loadedDocuments": 16,
+    "queries": 3
+  },
+  {
+    "size": 1000,
+    "name": "last page",
+    "trials": 20,
+    "p50ms": 0.7,
+    "p95ms": 0.8,
+    "bytes": 5137,
+    "loadedDocuments": 15,
+    "queries": 3
+  },
+  {
+    "size": 1000,
+    "name": "search",
+    "trials": 20,
+    "p50ms": 0.3,
+    "p95ms": 0.4,
+    "bytes": 343,
+    "loadedDocuments": 1,
+    "queries": 2
+  },
+  {
+    "size": 1000,
+    "name": "metrics",
+    "trials": 20,
+    "p50ms": 2.7,
+    "p95ms": 3,
+    "bytes": 1280,
+    "loadedDocuments": 0,
+    "queries": 6
+  },
+  {
+    "size": 1000,
+    "name": "edit",
+    "trials": 20,
+    "p50ms": 0.8,
+    "p95ms": 1.2,
+    "bytes": 335,
+    "loadedDocuments": 1,
+    "queries": 8
+  },
+  {
+    "size": 50000,
+    "name": "workspace",
+    "trials": 20,
+    "p50ms": 14,
+    "p95ms": 17.2,
+    "bytes": 44614,
+    "loadedDocuments": 17,
+    "queries": 4
+  },
+  {
+    "size": 50000,
+    "name": "queue",
+    "trials": 20,
+    "p50ms": 6.5,
+    "p95ms": 8.9,
+    "bytes": 5101,
+    "loadedDocuments": 16,
+    "queries": 3
+  },
+  {
+    "size": 50000,
+    "name": "last page",
+    "trials": 20,
+    "p50ms": 15.6,
+    "p95ms": 16.6,
+    "bytes": 5196,
+    "loadedDocuments": 15,
+    "queries": 3
+  },
+  {
+    "size": 50000,
+    "name": "search",
+    "trials": 20,
+    "p50ms": 9.9,
+    "p95ms": 10.1,
+    "bytes": 345,
+    "loadedDocuments": 1,
+    "queries": 2
+  },
+  {
+    "size": 50000,
+    "name": "metrics",
+    "trials": 20,
+    "p50ms": 75.6,
+    "p95ms": 77.3,
+    "bytes": 1286,
+    "loadedDocuments": 0,
+    "queries": 6
+  },
+  {
+    "size": 50000,
+    "name": "edit",
+    "trials": 20,
+    "p50ms": 0.7,
+    "p95ms": 0.9,
+    "bytes": 336,
+    "loadedDocuments": 1,
+    "queries": 8
+  }
+]

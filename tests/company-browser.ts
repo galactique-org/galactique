@@ -1,0 +1,138 @@
+import assert from 'node:assert/strict'
+import type { Page } from 'playwright'
+export async function companyBrowser(page: Page) {
+  page.setDefaultTimeout(12000)
+  const main = page.locator('main')
+  const link = (name: string) => page.getByRole('link', { name, exact: true })
+  const see = (text: string) => main.getByText(text, { exact: true }).first().waitFor()
+  const submit = (name: string) =>
+    main.locator('form').getByRole('button', { name, exact: true }).click()
+  const choose = (name: string) =>
+    main.locator('.prompts').getByRole('button', { name, exact: true }).click()
+  const phone = async () => {
+    await page.setViewportSize({ width: 320, height: 750 })
+    await page.evaluate(() => document.fonts.ready)
+    assert.ok(
+      await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
+      'Narrow layout overflows ' + page.url(),
+    )
+    await page.setViewportSize({ width: 1400, height: 920 })
+  }
+  const go = async (label: string) => {
+    await link('Practice company').click()
+    await page.locator('button.practiceStep').filter({ hasText: label }).click()
+  }
+  await link('Company workspace').click()
+  await see('Team channels')
+  await phone()
+  const workflows = await main
+    .locator('.companyTile')
+    .evaluateAll((tiles) => tiles.map((t) => t.getAttribute('href')!))
+  assert.equal(workflows.length, new Set(workflows).size)
+  assert.ok(workflows.length >= 18)
+  for (const path of workflows) {
+    await main.locator('a[href="' + path + '"]').click()
+    await main.getByLabel('Record code', { exact: true }).waitFor()
+    await phone()
+    await link('All workflows').click()
+  }
+  await page.getByLabel('Find a workflow').fill('channel')
+  await main.locator('.companyTile').filter({ hasText: 'Team channels' }).click()
+  await main.getByLabel('Record code').fill('OPS')
+  await main.getByLabel('Channel name').fill('Release notes')
+  await submit('Create')
+  await see('Release notes')
+  await choose('Post item')
+  await main.getByLabel('Stable item code').fill('NOTE-1')
+  await main.getByRole('combobox', { name: 'Type', exact: true }).selectOption('Message')
+  await main.getByLabel('Subject or title').fill('Arrival')
+  await main.getByLabel('Content', { exact: true }).fill('Cargo unloaded')
+  await main.getByRole('combobox', { name: 'Visibility', exact: true }).selectOption('Team')
+  await main
+    .locator('input[name=bytes]')
+    .setInputFiles({ name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('Checked') })
+  await submit('Post item')
+  await see('NOTE-1 · Arrival')
+  await phone()
+  const [file] = await Promise.all([
+    page.waitForEvent('download'),
+    main.getByText('Download verified file').click(),
+  ])
+  assert.equal(await file.failure(), null)
+  await main.getByLabel('Find by code').pressSequentially('OPS')
+  await submit('Search')
+  await see('NOTE-1 · Arrival')
+  await main.getByLabel('Search visible entries').fill('not found')
+  await see('No visible entries match.')
+  await link('All workflows').click()
+  await main.locator('.companyTile').filter({ hasText: 'Manufacturing orders' }).click()
+  await main.getByText('Import CSV', { exact: true }).click()
+  await main.getByLabel('Source code').fill('LEGACY')
+  await main.getByLabel('CSV file').setInputFiles({
+    name: 'orders.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from('Order,title,operator,target\nKIT,First order,Ada Young,8'),
+  })
+  await main.getByLabel('Map _code').selectOption('0')
+  await main.getByText('Preview import', { exact: true }).click()
+  await see('Ready for review')
+  await main.getByText('Confirm import', { exact: true }).click()
+  await see('Import complete')
+  await see('First order')
+  await link('Practice company').click()
+  await link('Open practice company').click()
+  await see('Harbor operations · Alex Morgan')
+  await go('Receive missing clips')
+  await see('Shortage')
+  await choose('Receive material')
+  await main.getByRole('combobox', { name: 'Component', exact: true }).selectOption('CLIP')
+  await main.getByLabel('Source lot', { exact: true }).fill('CLIP-2')
+  await main.getByLabel('Quantity').fill('4')
+  await submit('Receive material')
+  await see('Ready')
+  await choose('Record output')
+  await main.getByLabel('Output lot').fill('RUN-1')
+  await main.getByLabel('Good units').fill('5')
+  await main.getByLabel('Scrapped units').fill('1')
+  await submit('Record output')
+  await see('Complete')
+  await go('Trace affected kits')
+  await choose('Quarantine source lot')
+  await main.getByRole('combobox', { name: 'Source lot', exact: true }).selectOption('CLIP-1')
+  await main.getByLabel('Reason', { exact: true }).fill('Inspection failed')
+  await submit('Quarantine source lot')
+  await see('Recall')
+  await see('RUN-1 · 5 good · 1 scrap')
+  await go('Authorize a coordinator')
+  await main.getByLabel('Consent reference').fill('AUTH-1')
+  await submit('Authorize assignment')
+  await see('Awaiting receipt')
+  await go('Acknowledge the handoff')
+  await main.getByLabel('Receipt reference').fill('RCPT-1')
+  await submit('Confirm receipt')
+  await see('Received')
+  await go('Review Sam’s application')
+  await submit('Start application')
+  await main.getByLabel('Material reference').fill('PORT')
+  await submit('Submit material')
+  await see('Submitted')
+  await go('Allocate the program place')
+  await link('Company workspace').click()
+  await see('Reviews and follow-ups')
+  await phone()
+  await main.getByRole('link').filter({ hasText: 'Review application' }).click()
+  await main.getByRole('combobox', { name: 'Applicant', exact: true }).selectOption('Sam Taylor')
+  await main.getByRole('combobox', { name: 'Decision', exact: true }).selectOption('Eligible')
+  await main.getByLabel('Reason shared with applicant').fill('All materials received')
+  await submit('Review application')
+  await see('Offered')
+  await go('Review Sam’s application')
+  await main.getByRole('combobox', { name: 'Response', exact: true }).selectOption('Accepted')
+  await submit('Reply to offer')
+  await main.getByText('Accepted', { exact: true }).and(main.locator('.badge')).first().waitFor()
+  await page.reload()
+  await see('PORT · All materials received')
+  console.log(
+    'Company archive, narrow layouts, assignment, production recall and cross-role admissions passed.',
+  )
+}
