@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto'
 import { restricted } from './restricted.ts'
 // Exercise built assets, CSP, cookies, login, scoped tools and writes without
 // opening a port. Every response goes through the customer HTTP handler.
@@ -54,7 +55,10 @@ export async function fixture(hosting = false) {
       output: [{ type: 'message', content: [{ type: 'output_text', text: JSON.stringify(plan) }] }],
     })
   })
+  const workerToken = randomBytes(32).toString('hex')
+  const ownerAuth = { workerDigest: digest(workerToken) }
   const app = await customer({
+    ownerAuth,
     db: await restricted(db),
     config,
     brain,
@@ -63,6 +67,17 @@ export async function fixture(hosting = false) {
   })
   app.tick()
   return {
+    async invitation() {
+      const token = randomBytes(32).toString('base64url')
+      await db.transaction((q) =>
+        q(
+          `INSERT INTO st_passkey_invites(subject,email,binding,ticket,origin,expires)
+      SELECT subject,'owner@example.org',digest,$1,'https://admin.galactique.org',$2 FROM st_logins WHERE subject='admin'`,
+          [digest(token), Date.now() + 60000],
+        ),
+      )
+      return token
+    },
     close: app.close,
     send: async (input: Input) => {
       const url = new URL(input.url)

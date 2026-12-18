@@ -300,7 +300,7 @@ ${principles.map(([symbol, name, detail]) => `<div><dt>${icon(symbol, 26)}${name
       <p>Local commands work from day one. Enable live AI separately with a dedicated provider account. Track monthly usage for your company.</p>
       <a class="textLink" href="${repo}/blob/main/docs/enterprise/CHECKS.md#estimate-an-installations-cost">Estimate your costs ${link}</a></article>
     </div>
-    <details class="caps"><summary>How does hosting approval work?</summary><p>We verify your company and agree on costs before setup. Your administrator receives a private key for your own address, such as acme.galactique.org. The public demo stays separate.</p></details>
+    <details class="caps"><summary>How does hosting approval work?</summary><p>We verify your company and agree on costs before setup. Your administrator receives a private invitation to create a passkey at your own address, such as acme.galactique.org. The public demo stays separate.</p></details>
   </div>
 </section>
 <div class="wrap finish"><div><h2>Run Galactique on your own infrastructure.</h2><p>Start with the source code and set up a workspace for your team.</p></div><a class="primary" href="${repo}/blob/main/docs/DEPLOYMENT.md">Self-host Galactique ${link}</a></div>`)

@@ -217,5 +217,12 @@ export async function hosting(q: Query, actor: Identity, worker: boolean, input?
       ? `cost ${cmd.month} ${cmd.hosting}+${cmd.ai} cents`
       : `${cmd.action} ${job ?? row.job ?? ''}`.trim(),
   )
-  return { id: row.id, slug: row.slug, job, version: row.version + 1, state }
+  return {
+    id: row.id,
+    slug: row.slug,
+    job,
+    version: row.version + 1,
+    state,
+    ...(worker && cmd.action === 'claim' && job === 'provision' ? { email: row.email } : {}),
+  }
 }

@@ -769,14 +769,14 @@ export const areas: Area[] = [
       ),
       managed(
         'Request a company instance',
-        'Submit your company name, preferred address, work email and purpose for personal review. After approval and setup your administrator receives a private key and manages internal users.',
+        'Submit your company name, preferred address, work email and purpose for personal review. After approval and setup your administrator receives a private passkey invitation and manages internal users.',
         'Request an instance',
         '/request',
         'P11',
       ),
       managed(
         'Review company hosting requests',
-        'The hosting owner verifies the requester and costs, approves or declines, and tracks deployment, handoff, backups and monthly expenses. Customer administrators only manage their own installation.',
+        'The hosting owner signs in with an email and passkey, verifies the requester and costs, approves or declines, and tracks deployment, handoff, backups and monthly expenses. Customer administrators only manage their own installation.',
         'Hosting guide',
         'hosting',
       ),
@@ -864,7 +864,7 @@ export const areas: Area[] = [
       ),
       managed(
         'Manage directory access',
-        'Change duties, suspend access or reactivate an account. Eligible users can set up a recovery code. Beta administrators can choose Impersonate user to try a workflow and review both names in Account activity.',
+        'Invite team members by email, assign duties, reset a passkey or suspend access. Beta administrators can choose Impersonate user to try a workflow and review both names in Account activity.',
         'Users',
         'users',
         'P01',

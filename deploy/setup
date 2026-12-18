@@ -22,10 +22,20 @@ unset key
 openssl rand -hex 32 > migrator
 openssl rand -hex 32 > runtime
 printf '{"origin":"https://%s","issuer":"https://%s","tenant":"%s","audience":"servicetomorrow"}\n' "$domain" "$domain" "$tenant" > config.json
-openssl rand -hex 32 > initial-admin.key
-digest=$(tr -d '\r\n' < initial-admin.key | openssl dgst -sha256 -r | cut -d' ' -f1)
+if [[ $domain == *.galactique.org || ${ST_PASSKEYS:-1} == 1 ]]; then
+  sed 's/}$/,"passkeys":true}/' config.json > next.json
+  mv next.json config.json
+  digest=$(openssl rand -hex 32)
+else
+  openssl rand -hex 32 > initial-admin.key
+  digest=$(tr -d '\r\n' < initial-admin.key | openssl dgst -sha256 -r | cut -d' ' -f1)
+fi
 printf '[{"subject":"local-admin","account":"admin","role":"admin","group":"Operations","digest":"%s"}]\n' "$digest" > directory.json
 # Docker Compose file secrets are bind mounts. Only selected service containers
 # receive them. The enclosing 0700 directory restricts host access to its owner.
 chmod 0444 migrator runtime openai introspection config.json directory.json
-echo "Prepared $ST_HOME. The administrator credential is in initial-admin.key inside this private directory."
+if [[ -f initial-admin.key ]]; then
+  echo "Prepared $ST_HOME. The administrator credential is in initial-admin.key inside this private directory."
+else
+  echo "Prepared $ST_HOME. Run deploy/enroll admin after startup to issue the first invitation."
+fi

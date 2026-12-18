@@ -1,3 +1,5 @@
+import { hostedOrigin } from './owner.ts'
+import { passkeySchema } from './passkeys.ts'
 import { hostingSchema } from './hosting.ts'
 import { z } from 'zod'
 import { duties, delegateServices } from '../shared/participation.ts'
@@ -133,6 +135,9 @@ export async function migrateManaged(store: Store, binding: Binding) {
     )
     await migrateImpersonation(q)
     await hostingSchema(q)
+    await passkeySchema(q)
+    if (binding.issuer.startsWith('https://') && hostedOrigin(binding.issuer))
+      await q('DELETE FROM st_sessions WHERE passkey_id IS NULL')
     await q(
       'CREATE TABLE IF NOT EXISTS st_trial_requests(id uuid PRIMARY KEY,email text UNIQUE NOT NULL,purpose text NOT NULL,created bigint NOT NULL)',
     )
@@ -261,6 +266,10 @@ export async function provision(db: Store, binding: Binding, input: unknown) {
       'INSERT INTO st_logins(subject,digest) SELECT u.subject,u.digest FROM jsonb_to_recordset($1::jsonb) AS u(subject text,digest text) WHERE u.digest IS NOT NULL',
       [JSON.stringify(users)],
     )
+    for (const table of ['st_passkeys', 'st_passkey_invites'])
+      await q(
+        `DELETE FROM ${table} k WHERE NOT EXISTS(SELECT 1 FROM st_logins l WHERE k.subject=l.subject AND l.digest=k.binding)`,
+      )
     await q(
       'DELETE FROM st_sessions s WHERE NOT EXISTS(SELECT 1 FROM st_logins l WHERE s.subject=l.subject AND l.digest=s.credential)',
     )

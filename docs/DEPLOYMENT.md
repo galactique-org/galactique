@@ -42,17 +42,21 @@ sudo deploy/st status
 curl --fail https://north.example.org/health/ready
 ```
 
-Setup silently prompts for a customer-specific OpenAI project key. It creates a private directory at `/etc/servicetomorrow` with a 0700 mode, two database passwords, configuration, provider secrets, a roster containing digests and a separate `initial-admin.key` file for the administrator. Existing configuration is left intact. A Mac Keychain item stays on the Mac. Keep customer keys out of source, shell arguments, images, logs, browser settings and chat.
+Setup silently prompts for a customer-specific OpenAI project key. It creates a private directory at `/etc/servicetomorrow` with a 0700 mode, two database passwords, configuration, provider secrets, a roster containing account bindings and passkey sign-in enabled by default. Existing configuration is left intact. A Mac Keychain item stays on the Mac. Keep customer keys out of source, shell arguments, images, logs, browser settings and chat.
 
 If free-form AI is intentionally disabled, run `sudo deploy/setup north.example.org north --local-only` **instead of** the first command. Local commands still run inside the customer's permissions. To enable OpenAI later, install the customer credential as `openai` in the protected directory, remove the two local-only overrides in `settings` and run `sudo deploy/st up`. The default model is `gpt-5-mini`. A compatible replacement can be assigned with `ST_OPENAI_MODEL` in `settings`.
 
 The private directory must stay inaccessible to other host users. Its mounted files are read-only and readable by the service UIDs inside the containers. Plain files on the host require disk protection and controlled backup access. Read [Docker's Compose secrets guide](https://docs.docker.com/compose/how-tos/use-secrets/). Rotate credentials using secure file replacement and a container recreation. Updating the PostgreSQL bootstrap password file alone does not rotate an existing database role.
 
-Use a password manager or another approved channel to give the first administrator the private key file once. Remove that copy after receipt. This is the **workspace login credential**. The OpenAI credential is never used for sign-in.
+Run `sudo deploy/enroll admin` on the trusted deployment host. Enter the independently verified email when prompted. Deliver the protected `/etc/servicetomorrow/admin.invite` file through an approved private channel. Remove the copy once used. It contains a single-use URL valid for 24 hours. Only an invited user should receive that link. Open it, enter the matching email, and create a passkey. Later visits use email and the passkey. One credential is registered per account. Sign-in requires device verification. The server stores the public credential and account binding.
+
+To switch an existing local installation to passkeys, test on a staging copy first. Set `"passkeys": true` in the protected config, run `sudo deploy/st up`, then issue invitations for the initial administrator and roster accounts. Use **Reset passkey** in Users for existing browser-managed accounts. Key sign-in and recovery codes stop working. Retain the trusted operator path. For a lost roster credential, independently verify identity before running `sudo deploy/enroll admin --reset` with the correct account name. This revokes the old credential and sessions. A fresh invite replaces any outstanding one.
+
+Existing key-based deployments and corporate identity provider configurations keep their sign-in method. Only non-hosted legacy installations support `ST_PASSKEYS=0` during initial setup. Keep provider credentials separate from user sign-in.
 
 ## People and permissions
 
-Local workspace administrators can use **Users → Add user** to create internal accounts from the browser. The page handles permissions, key replacement, suspension and reactivation. It also lists server-managed accounts as read-only. Use the host commands below for the bootstrap administrator, external accounts, delegation, gateway identities and other entries managed in the server roster.
+Local workspace administrators can use **Users → Add user** to create internal accounts from the browser. The page handles permissions, passkey reset, suspension and reactivation. It also lists server-managed accounts as read-only. Use the host commands below for the bootstrap administrator, external accounts, delegation, gateway identities and other entries managed in the server roster.
 
 ```sh
 sudo deploy/accounts add sam --role employee --group Operations
@@ -62,7 +66,7 @@ sudo deploy/accounts add riley --role developer --group Engineering --models inc
 sudo deploy/st sync
 ```
 
-The account utility writes a separate private delivery file and prints its path. Distribute it once. The changes take effect after a successful sync. Verify the resulting sign-in and remove delivery copies.
+After sync, run `sudo deploy/enroll sam` for each new roster account, substituting its account name. Verify recipients, share invitations privately and remove delivery copies. Legacy key mode creates a key file during account creation instead.
 
 * An employee sees their own supported portal records and published public knowledge. Field visibility is defined in [the shared model](../shared/model.ts).
 * Staff roles require explicit model keys, product duties or both. The grants combine. Private models also require the appropriate team. Assigned groups must use a name in the [team list](../shared/model.ts). Model keys appear in the [coverage ledger](COVERAGE.md).
@@ -77,7 +81,7 @@ sudo deploy/accounts suspend jordan
 sudo deploy/st sync
 ```
 
-Sync is authoritative for the server roster. Omitted server-managed subjects become inactive. Browser-managed users and their keys are kept separately in PostgreSQL and survive sync. Changing or removing a key invalidates sessions associated with its digest. Keep at least one administrator. An account and subject identify the same person permanently. To reinstate a suspended person, put the archived subject entry back into the roster, rotate its key and sync. Never assign old identifiers to someone else. Edit roles and groups in `directory.json` with a privileged editor and preserve the file mode for the container. Reload the browser after a policy change.
+Sync is authoritative for the server roster. Omitted server-managed subjects become inactive. Browser-managed users and credentials are kept separately in PostgreSQL and survive sync. Rotating or removing a directory binding invalidates its sessions, passkey and invitations. Keep at least one administrator. An account and subject identify the same person permanently. To reinstate a suspended person, put the archived subject entry back into the roster, rotate its key and sync. Never assign old identifiers to someone else. Edit roles and groups in `directory.json` with a privileged editor and preserve the file mode for the container. Reload the browser after a policy change.
 
 Each sync records additions, permission changes, departures and returns under the account name. **Users → Account activity** can filter these by event. Repeating an unchanged roster adds no new account lifecycle event. Old sessions stay invalid after a return. Reusing an account for another subject is rejected.
 

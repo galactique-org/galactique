@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { invite } from './passkeys.ts'
 import { digest, secret } from './access.ts'
 import { principal, resolveIdentity } from './directory.ts'
 import type { Identity } from './directory.ts'
@@ -8,6 +9,7 @@ import type { Duty } from '../shared/participation.ts'
 
 export type Account = {
   account: string
+  email?: string
   group: string
   role: string
   active: boolean
@@ -71,6 +73,10 @@ BEGIN
     DELETE FROM public.st_threads WHERE owner=target_name;
     DELETE FROM public.st_config WHERE id LIKE 'chat-presence:%' AND doc->>'name'=target_name;
   END IF;
+  IF action_name IN ('suspend','reset','reactivate') THEN
+    DELETE FROM public.st_passkeys WHERE subject=target_id;
+    DELETE FROM public.st_passkey_invites WHERE subject=target_id;
+  END IF;
   IF action_name='suspend' THEN
     DELETE FROM public.st_logins WHERE subject=target_id;
   ELSIF action_name IN ('create','reset','reactivate') THEN
@@ -85,6 +91,7 @@ END $$`
 
 const change = z
   .object({
+    email: z.email().max(254).optional(),
     account: z.string().regex(/^[a-z][a-z0-9_.@-]{1,79}$/),
     action: z.enum(['create', 'update', 'suspend', 'reactivate', 'reset']),
     revision: z.number().int().min(0).max(2147483646),
@@ -100,12 +107,20 @@ const change = z
   })
   .strict()
 
-export async function users(q: Query, actor: Identity, session: string, body?: unknown) {
+export async function users(
+  q: Query,
+  actor: Identity,
+  session: string,
+  body?: unknown,
+  passkeyOrigin?: string,
+) {
   const me = await resolveIdentity(q, actor)
   check(me.role === 'admin', 'Administrator required', 403)
+  check(!actor.impersonation, 'End impersonation to manage accounts', 403)
   if (body === undefined) {
     return q<Account>(
       `SELECT account,team AS "group",role,active,revision,
+      ${passkeyOrigin ? 'CASE WHEN ui_managed THEN coalesce((SELECT email FROM st_passkeys k WHERE k.subject=st_principals.subject),(SELECT email FROM st_passkey_invites i WHERE i.subject=st_principals.subject)) END AS email,' : ''}
       ui_managed AND subject<>$1 AS editable,coalesce(models,'{}') AS models,
       coalesce(profile->'duties','[]'::jsonb) AS duties,
       coalesce(work.assignments,'{}'::jsonb) AS assignments
@@ -118,7 +133,7 @@ export async function users(q: Query, actor: Identity, session: string, body?: u
       [actor.subject],
     )
   }
-  const { action, account, profile, revision } = change.parse(body)
+  const { action, account, profile, revision, email } = change.parse(body)
   check(account !== me.name, 'You cannot change your own access', 403)
   check((action === 'create') === (revision === 0), 'Invalid revision')
   check(!!profile === (action === 'create' || action === 'update'), 'Invalid account settings')
@@ -159,6 +174,14 @@ export async function users(q: Query, actor: Identity, session: string, body?: u
       : 'This account changed. Refresh and try again.',
     409,
   )
+  if (passkeyOrigin && key)
+    return {
+      account,
+      revision: result.revision,
+      invitation: await invite(q, passkeyOrigin, account, email),
+      email,
+      key: undefined,
+    }
   return { account, revision: result.revision, key }
 }
 
@@ -176,6 +199,7 @@ export async function accountActivity(q: Query, actor: Identity, params: URLSear
       'LOGIN',
       'LOGOUT',
       'END_OTHERS',
+      'REGISTER_PASSKEY',
       'IMPERSONATE',
       'END_IMPERSONATION',
       'ACTING',

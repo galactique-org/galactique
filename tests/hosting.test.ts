@@ -1,10 +1,11 @@
+import { randomBytes } from 'node:crypto'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { Readable } from 'node:stream'
 import { customer, work } from '../server/customer.ts'
 import { migrateManaged, provision } from '../server/directory.ts'
 import { connection } from '../server/storage.ts'
-import { restricted } from './restricted.ts'
+import { restricted, signedIn } from './restricted.ts'
 import { secret, digest } from '../server/access.ts'
 import { betaDomain } from '../shared/brand.ts'
 import { operatorDomain, basePrice, validCompanyName } from '../shared/hosting.ts'
@@ -59,8 +60,23 @@ test('An approved company has a unique address and a fenced operator-only job, n
       digest: digest(other),
     },
   ])
+  const legacy = secret()
+  await db.transaction((q) =>
+    q("INSERT INTO st_sessions(digest,subject,credential,expires) VALUES($1,'owner',$2,$3)", [
+      digest(legacy),
+      digest(key),
+      Date.now() + 60000,
+    ]),
+  )
+  await migrateManaged(db, config)
+  assert.equal(
+    (await db.transaction((q) => q("SELECT 1 FROM st_sessions WHERE subject='owner'"))).length,
+    0,
+  )
   const runtime = await restricted(db)
-  const app = await customer({ db: runtime, config, allowImpersonation: true, log: () => {} })
+  const workerToken = randomBytes(32).toString('hex')
+  const ownerAuth = { workerDigest: digest(workerToken) }
+  const app = await customer({ ownerAuth, db: runtime, config, allowImpersonation: true, log: () => {} })
   let ip = 1
   async function send(
     host: string,
@@ -103,10 +119,35 @@ test('An approved company has a unique address and a fenced operator-only job, n
     assert.deepEqual((await submit(form, sameIp)).data, { ok: true })
     assert.deepEqual((await submit({ ...form, slug: 'NORTH-WORKS' }, sameIp)).data, { ok: true })
     assert.equal((await submit(form, sameIp)).status, 429)
-    const owner = (await send(ops, 'session', { key })).cookie
-    const betaCookie = (await send(beta, 'session', { key })).cookie
-    assert.ok(owner && betaCookie)
-    assert.equal((await send(ops, 'session', { key: other })).status, 401)
+    for (const h of [ops, beta]) {
+      assert.equal((await send(h, 'session', { key })).status, 403)
+      assert.equal((await send(h, 'session', { key: other })).status, 403)
+      assert.equal(
+        (await send(h, 'passkeys/options', { email: form.email, invite: secret() })).status,
+        403,
+      )
+      assert.equal(
+        (
+          await send(h, 'passkeys/options', { email: form.email }, '', {
+            origin: 'https://other.example.org',
+          })
+        ).status,
+        403,
+      )
+    }
+    assert.equal((await send(beta, 'recovery/redeem', {})).status, 403)
+    for (const token of [key, other, workerToken]) {
+      assert.equal(
+        (await send(beta, 'workspace', undefined, '', { authorization: 'Bearer ' + token })).status,
+        403,
+      )
+      assert.equal(
+        (await send(ops, 'hosting', undefined, '', { authorization: 'Bearer ' + token })).status,
+        403,
+      )
+    }
+    const owner = await signedIn(db, 'owner', true)
+    const betaCookie = await signedIn(db, 'owner')
     assert.equal((await send(ops, 'hosting', undefined, betaCookie)).status, 401)
     assert.equal((await send(ops, 'hosting')).status, 401)
     assert.equal(
@@ -120,7 +161,7 @@ test('An approved company has a unique address and a fenced operator-only job, n
     assert.equal((await send(ops, 'jobs', undefined, owner)).status, 403)
     const queue = async () => (await send(ops, 'hosting', undefined, owner)).data
     const action = (cmd: unknown) => send(ops, 'hosting', cmd, owner)
-    const job = (cmd?: unknown, token = key) =>
+    const job = (cmd?: unknown, token = workerToken) =>
       send(ops, 'jobs', cmd, '', { authorization: 'Bearer ' + token })
     const list = await queue()
     assert.equal(list.instances.length, 1)
@@ -136,6 +177,7 @@ test('An approved company has a unique address and a fenced operator-only job, n
     assert.equal((await action({ ...approval, verified: false })).status, 422)
     assert.equal((await action({ ...approval, price: 1 })).status, 422)
     assert.equal((await send(ops, 'hosting', approval, owner, { origin })).status, 403)
+    assert.equal((await job(undefined, key)).status, 403)
     assert.equal((await job(undefined, other)).status, 403)
     assert.deepEqual((await job()).data, [])
     assert.equal((await action(approval)).data.state, 'queued')
@@ -143,7 +185,9 @@ test('An approved company has a unique address and a fenced operator-only job, n
     assert.deepEqual((await job()).data, [{ id, version: 1, slug: form.slug, job: 'provision' }])
     assert.equal((await action({ id, action: 'claim', version: 1 })).status, 422)
     const claim = { id, action: 'claim', version: 1 }
-    assert.equal((await job(claim)).data.state, 'running')
+    const claimed = (await job(claim)).data
+    assert.equal(claimed.state, 'running')
+    assert.equal(claimed.email, form.email.toLowerCase())
     assert.equal((await job(claim)).status, 409)
     assert.equal((await job({ id, version: 2, action: 'failed' })).data.state, 'failed')
     assert.equal(

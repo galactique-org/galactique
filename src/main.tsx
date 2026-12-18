@@ -18,6 +18,7 @@ import '@fontsource/inter/latin-700.css'
 import './style.css'
 import { RequestInstance, OwnerConsole } from './hosting'
 import { operatorDomain } from '../shared/hosting'
+import { PasskeyForm, enrolling } from './passkeys'
 import { Recovery } from './recovery'
 function SignIn({ gateway, managed }: { gateway: boolean; managed: boolean }) {
   if (gateway)
@@ -35,7 +36,6 @@ function SignIn({ gateway, managed }: { gateway: boolean; managed: boolean }) {
   return <KeyForm managed={managed} />
 }
 function KeyForm({ managed }: { managed: boolean }) {
-  const hostedBeta = location.hostname === betaDomain
   const [recover, choose] = useState(false)
   const [key, change] = useState(''),
     [error, fail] = useState(''),
@@ -72,40 +72,24 @@ function KeyForm({ managed }: { managed: boolean }) {
           <BrandMark />
           {productName}
         </h1>
-        {hostedBeta ? (
-          <>
-            <div className="demoChoice">
-              <a className="link" href="/">
-                Open public demo without a key
-              </a>
-              <p>Explore as admin. Reload to reset your changes.</p>
-            </div>
-            <h2>Beta staff and existing accounts</h2>
-            <p>Company administrators sign in at their own company address.</p>
-          </>
-        ) : (
-          <p>An open-source platform for service requests, approvals and team workflows.</p>
-        )}
+        <p>An open-source platform for service requests, approvals and team workflows.</p>
         <label>
           Workspace key
           <input
             type="password"
             autoComplete="current-password"
             required
-            autoFocus={!hostedBeta}
+            autoFocus
             value={key}
             onChange={(e) => change(e.target.value)}
           />
         </label>
+
         {error && <p role="alert">{error}</p>}
         <button className="btn primary" disabled={busy}>
           Sign in
         </button>
-        {hostedBeta && (
-          <a className="link" href="/request">
-            Request an instance
-          </a>
-        )}
+
         {managed && (
           <button
             type="button"
@@ -119,7 +103,7 @@ function KeyForm({ managed }: { managed: boolean }) {
             Use a recovery code
           </button>
         )}
-        {(hostedBeta || location.hostname === productDomain) && (
+        {location.hostname === productDomain && (
           <p className="betaNotice">
             Independent beta. Use synthetic data and a {productName} key only. This site is unaffiliated
             with ServiceNow.
@@ -134,6 +118,7 @@ function linkedRecord(): Panel[] {
   return id ? [{ type: 'record', id }] : []
 }
 function App() {
+  const [passkeys, setPasskeys] = useState(false)
   const [login, requireLogin] = useState(false)
   const [data, setData] = useState<Snapshot & { model: boolean }>()
   const [error, fail] = useState('')
@@ -227,6 +212,7 @@ function App() {
   }
   useEffect(() => {
     const signIn = (event: Event) => {
+      setPasskeys((event as CustomEvent).detail === 'passkey')
       setGateway((event as CustomEvent).detail === 'gateway')
       setManaged((event as CustomEvent).detail === 'managed')
       setVisits({})
@@ -266,6 +252,35 @@ function App() {
   useEffect(() => {
     document.body.style.overflow = modal ? 'hidden' : ''
   }, [modal])
+  if (
+    (login && (passkeys || location.hostname === betaDomain)) ||
+    (!window.harbor && !window.portable && enrolling)
+  )
+    return (
+      <main className="loading hosting">
+        <section className="card pad stack accessForm">
+          <h1 className="row">
+            <BrandMark />
+            {productName}
+          </h1>
+          <h2>{location.hostname === betaDomain ? 'Beta workspace' : 'Workspace sign-in'}</h2>
+          <PasskeyForm />
+          {location.hostname === betaDomain && (
+            <>
+              <a className="link" href="/">
+                Open the public demo
+              </a>
+              <a className="link" href="/request">
+                Request a company workspace
+              </a>
+              <p className="betaNotice">
+                Independent beta. Use synthetic data only. This site is unaffiliated with ServiceNow.
+              </p>
+            </>
+          )}
+        </section>
+      </main>
+    )
   if (login) return <SignIn gateway={gateway} managed={managed} />
   if (!data)
     return (

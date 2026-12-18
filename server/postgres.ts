@@ -50,6 +50,8 @@ export async function grants(db: Store, password: string) {
     await q('GRANT DELETE,SELECT ON st_trial_requests TO st_runtime')
     await q('GRANT SELECT,INSERT,UPDATE,DELETE ON st_hosting TO st_runtime')
     await q('GRANT SELECT,INSERT,UPDATE ON st_host_costs TO st_runtime')
+    await q('GRANT SELECT,INSERT,DELETE ON st_passkey_invites,st_passkey_challenges TO st_runtime')
+    await q('GRANT SELECT,INSERT,UPDATE(counter) ON st_passkeys TO st_runtime')
     await q('GRANT SELECT,INSERT,UPDATE ON st_trial_usage,st_model_usage TO st_runtime')
     await q('GRANT SELECT,INSERT,DELETE ON st_impersonations TO st_runtime')
     await q(

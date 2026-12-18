@@ -6,7 +6,7 @@ umask 077
 temp=$(mktemp -d)
 export ST_HOME=$temp/customer ST_BACKUPS=$temp/backups
 export COMPOSE_PROJECT_NAME=st_ci_$(openssl rand -hex 8)
-./setup ci.example.org ci --local-only
+ST_PASSKEYS=0 ./setup ci.example.org ci --local-only
 compose() { docker compose --env-file "$ST_HOME/settings" -f compose.yaml "$@"; }
 cleanup() {
   compose down --volumes --remove-orphans
@@ -46,3 +46,15 @@ compose exec -T db psql -U postgres -d servicetomorrow -Atc "SELECT count(*) FRO
 dump=$(./st backup)
 ./st drill "$dump" | grep -E '^ci\|managed-5\|4\|[0-9]+$'
 echo 'Recovery drill passed.'
+# Exercise the operator-only enrollment handoff on this disposable DB.
+python3 - "$ST_HOME/config.json" <<'PY'
+import json,sys
+p=sys.argv[1]
+settings=json.load(open(p))
+settings["passkeys"]=True
+with open(p,"w") as f: json.dump(settings,f)
+PY
+printf 'admin@example.org\n' | ./enroll admin
+test "$(stat -c %a "$ST_HOME/admin.invite")" = 600
+grep -Eq '^https://ci\.example\.org/#enroll=[A-Za-z0-9_-]{43}$' "$ST_HOME/admin.invite"
+echo 'Private passkey invitation verified.'

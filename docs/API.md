@@ -2,7 +2,9 @@
 
 ## Customer mode
 
-Use HTTPS on the configured origin. The application ignores role and persona headers. Send an individual bearer credential or use `POST /api/session` with `{"key":"<workspace credential>"}` to set a secure, HTTP-only, same-site cookie. Cookie writes require the configured origin. `POST /api/session/end` accepts an empty JSON object. Sessions expire after eight hours. Provider introspection mode requires an access token from the corporate gateway and disables local sign-in.
+Use HTTPS on the configured origin. The application ignores role and persona headers. Hosted accounts and new managed installations use passkeys. `X-ST-Login: passkey` on a 401 selects the email form. POST same-origin JSON to `/api/passkeys/options` with `email` and, for registration only, `invite` from the private URL fragment. Request a discoverable WebAuthn credential with user verification. Send `challenge`, the browser’s `response` and the same optional `invite` to `/api/passkeys/finish`. A challenge expires in five minutes and is consumed even on failed verification. Successful verification sets a host-only, Secure, HttpOnly, SameSite=Strict cookie. Sign out at `/api/session/end`. Key login, human bearer keys and recovery codes are disabled in passkey mode.
+
+For legacy key-based deployments only, send an individual bearer credential or use `POST /api/session` with `{"key":"<workspace credential>"}` to set a secure, HTTP-only, same-site cookie. Cookie writes require the configured origin. `POST /api/session/end` accepts an empty JSON object. Sessions expire after eight hours. Provider introspection mode requires an access token from the corporate gateway and disables local sign-in.
 
 Use an `Idempotency-Key` of 12–100 letters, digits, underscores or hyphens on a record or catalog create. An identical retry by the same actor returns the current authorized record. A different request at the same key produces a conflict. Keys are retained for at least seven days. Preserve body field order across retries.
 
@@ -14,14 +16,14 @@ Use an `Idempotency-Key` of 12–100 letters, digits, underscores or hyphens on 
 | POST | /api/operations/agent | Administrator pauses or resumes OpenAI using `{"enabled":false}` or `{"enabled":true}` |
 | POST | /api/session/end-others | End other local sessions for the current account. Requires a session cookie and an empty JSON object. |
 | GET | /api/users | Local admin session only. Each account includes `assignments`, a map of open record counts by model. Suspended users retain their assignments. |
-| POST | /api/users | Local admin session only. Send `account`, `action` and `revision`. Create uses revision 0. Create and update require a profile. Create, reset and reactivate return a one-time key. |
+| POST | /api/users | Local admin session only. Send `account`, `action` and `revision`. Create uses revision 0. Create and update require a profile. In passkey mode create, reset and reactivate require `email` and return a one-time `invitation`. Legacy installations return a key. |
 | GET | /api/users/activity | Local admin session only. Newest first. Filter with `q` and `verb`, page with `before` and `limit`. |
 
 The hosted beta accepts same-origin JSON at `POST /api/instance-request` with `company`, `slug`, `email` and `purpose`. Valid repeated submissions return the same generic receipt. Throttled requests receive 429. The retired shared trial endpoints return 410. See [company hosting](HOSTING.md).
 
-The operator origin has a separate owner session. `GET /api/hosting` lists pending requests, installations, costs and recent events. Decisions use `POST /api/hosting` with `id`, `version`, `action` and the selected address label. Approval requires verification and the current base estimate in cents. Cost entries instead provide a UTC month and separate integer amounts in cents. Refresh on a stale version. Only the deployment worker uses `/api/jobs` to list approved operations, claim a version and report a result. These endpoints never return customer credentials. They are unavailable on company installations.
+The operator origin has a separate owner session. Each origin verifies its own challenge. The owner signs in with email and a passkey. Owner sessions expire after 30 minutes. Only a separate worker credential can access the jobs API. A successful provision claim includes the approved contact email for the first invitation. `GET /api/hosting` lists pending requests, installations, costs and recent events. Decisions use `POST /api/hosting` with `id`, `version`, `action` and the selected address label. Approval requires verification and the current base estimate in cents. Cost entries instead provide a UTC month and separate integer amounts in cents. Refresh on a stale version. Only the deployment worker uses `/api/jobs` to list approved operations, claim a version and report a result. These endpoints never return customer credentials. They are unavailable on company installations.
 
-Activity search matches literal text in the actor or affected account, ignoring case. Filter by `LOGIN`, `LOGOUT`, `END_OTHERS`, `CREATE`, `UPDATE`, `SUSPEND`, `REACTIVATE` or `RESET`. Use the last event's string `id` as the exclusive `before` cursor and set `limit` from 1 to 100 (default 100). A successful explicit sign-out is logged once. Expiry does not generate a sign-out event.
+Activity search matches literal text in the actor or affected account, ignoring case. Filter by `REGISTER_PASSKEY`, `LOGIN`, `LOGOUT`, `END_OTHERS`, `CREATE`, `UPDATE`, `SUSPEND`, `REACTIVATE` or `RESET`. Use the last event's string `id` as the exclusive `before` cursor and set `limit` from 1 to 100 (default 100). A successful explicit sign-out is logged once. Expiry does not generate a sign-out event.
 
 Use `GET /api/query?status=open&owner=example.user` to list a person's open assignments. To transfer records, send an array such as `[{"id":"INC1000001","version":3,"patch":{"owner":"desk.agent"}}]` to `POST /api/batch`. Each record must still have the supplied version and accept the new assignee. A failure rolls back the whole batch.
 
@@ -91,8 +93,8 @@ All paths here are under `/api/`. The client must recheck the current record and
 
 | Method and path | Contract |
 | --- | --- |
-| POST `recovery/enroll` | Same-origin local session, current `key`. Returns `code` once. Limited to active browser-managed internal users below administrator. |
-| POST `recovery/redeem` | Same-origin browser sends `account` and `code`. Returns a new `key` once, terminates previous sessions and consumes the code. |
+| POST `recovery/enroll` | Legacy mode only. Same-origin local session, current `key`. Returns `code` once. Limited to active browser-managed internal users below administrator. |
+| POST `recovery/redeem` | Legacy mode only. Same-origin browser sends `account` and `code`. Returns a new `key` once, terminates previous sessions and consumes the code. |
 | GET `users/activity` | Local administrators can filter new events with `verb` values JOIN, MOVE, LEAVE, RETURN, ENROLL and RECOVER. Directory removals and access changes invalidate sessions. |
 | GET `procedures` | Up to 100 most recently updated task transfers involving this user. Task approvers can review all. GET `procedures/:task` proposes the least loaded eligible agent in the assignment group. |
 | POST `procedures` | Send `action` equal to `propose`, one to ten unique task numbers in `tasks` and the target account in `to`. An optional `suggestedVersion` rechecks the recommendation for a single task. Later actions use `id`, `revision` and `action` equal to approve, run, cancel or undo. Operations are atomic. |

@@ -1,4 +1,5 @@
 import { betaDomain } from '../shared/brand.ts'
+import type { OwnerConfig } from './owner.ts'
 import { operatorDomain } from '../shared/hosting.ts'
 import { requestInstance, hosting, expireRequests } from './hosting.ts'
 import { createServer } from 'node:http'
@@ -7,6 +8,7 @@ import { extname } from 'node:path'
 import { z } from 'zod'
 import { payload, types } from './http.ts'
 import type { Store, Query } from './tables.ts'
+import { passkey } from './passkeys.ts'
 import { Sessions } from './customer-auth.ts'
 import { actingUser, impersonate } from './impersonation.ts'
 import { recovery } from './recovery.ts'
@@ -94,6 +96,7 @@ export async function work(db: Store, config: Deployment, now = Date.now()) {
 type Options = {
   db: Store
   config: Deployment
+  ownerAuth?: OwnerConfig
   allowImpersonation?: boolean
   brain?: Brain
   external?: (token: string) => Promise<string>
@@ -102,6 +105,7 @@ type Options = {
 export async function customer({
   db,
   config,
+  ownerAuth,
   allowImpersonation = false,
   brain,
   external,
@@ -109,8 +113,8 @@ export async function customer({
 }: Options) {
   check(!!external === !!config.introspection, 'Invalid authentication configuration')
   const beta = config.tenant === 'beta' && config.origin === 'https://' + betaDomain && !external
-  const sessions = new Sessions(db, config, external)
-  const operatorSessions = new Sessions(db, config, undefined, true)
+  const sessions = new Sessions(db, config, external, false, ownerAuth)
+  const operatorSessions = new Sessions(db, config, undefined, true, ownerAuth)
   const checkDb = () =>
     db.transaction(async (q) => {
       await bound(q, config)
@@ -196,6 +200,29 @@ export async function customer({
         const write = method !== 'GET'
         if (write && !req.headers.authorization)
           check(req.headers.origin === origin, 'Same-origin write required', 403)
+        if (path.startsWith('/api/passkeys/')) {
+          check(
+            sessions.passkeys &&
+              method === 'POST' &&
+              !req.headers.authorization &&
+              !req.headers['x-st-impersonation'] &&
+              !req.headers['x-persona'],
+            'Use passkey sign-in',
+            403,
+          )
+          throttle(operator ? 'owner-passkey' : 'workspace-passkey', operator ? 30 : 120)
+          send(
+            await passkey(
+              operator ? operatorSessions : sessions,
+              req,
+              res,
+              origin,
+              path.slice('/api/passkeys/'.length),
+              await payload(req, 65536),
+            ),
+          )
+          return
+        }
         if (operator) {
           check(
             !req.headers['x-st-impersonation'] && !req.headers['x-persona'] && method !== 'PATCH',
@@ -282,6 +309,7 @@ export async function customer({
           return
         }
         if (path === '/api/recovery/redeem' || path === '/api/recovery/enroll') {
+          check(!sessions.passkeys, 'Ask an administrator for a new passkey invitation', 403)
           check(!external && !req.headers.authorization && method === 'POST', 'Use local sign-in', 403)
           const enroll = path.endsWith('/enroll')
           throttle(enroll ? 'enroll' : 'recover', enroll ? 20 : 12)
@@ -359,7 +387,15 @@ export async function customer({
           check(!external && !req.headers.authorization, 'Use a local admin session', 403)
           if (write) throttle('directory:' + digest(actor.subject), 30)
           send(
-            await db.transaction((q) => users(q, actor, sessions.cookie(req), write ? body : undefined)),
+            await db.transaction((q) =>
+              users(
+                q,
+                actor,
+                sessions.cookie(req),
+                write ? body : undefined,
+                sessions.passkeys ? origin : undefined,
+              ),
+            ),
           )
           return
         }
@@ -437,9 +473,11 @@ export async function customer({
                 workspace: config.tenant,
                 model: false,
                 externalLogin: !!external,
+                passkeys: sessions.passkeys,
                 canImpersonate: enabled && !acting && value.user.role === 'admin',
                 impersonatedBy: actor.impersonation?.administrator,
                 canRecover:
+                  !sessions.passkeys &&
                   !acting &&
                   !external &&
                   !req.headers.authorization &&
@@ -460,7 +498,8 @@ export async function customer({
         if (code >= 500) failures++
         res.statusCode = code
         if (code === 429) res.setHeader('Retry-After', '60')
-        if (code === 401) res.setHeader('X-ST-Login', external ? 'gateway' : 'managed')
+        if (code === 401)
+          res.setHeader('X-ST-Login', external ? 'gateway' : sessions.passkeys ? 'passkey' : 'managed')
         send({
           error:
             e instanceof Fault

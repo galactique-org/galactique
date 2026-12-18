@@ -33,9 +33,29 @@ export async function hostingBrowser(page: Page) {
     await fits()
     await click('Submit request')
     await page.getByRole('heading', { name: 'Request received' }).waitFor()
-    await page.goto('https://admin.galactique.org/')
-    await page.getByLabel('Owner key').fill('test-admin')
-    await click('Sign in')
+    const cdp = await page.context().newCDPSession(page)
+    await cdp.send('WebAuthn.enable')
+    const { authenticatorId } = await cdp.send('WebAuthn.addVirtualAuthenticator', {
+      options: {
+        protocol: 'ctap2',
+        transport: 'internal',
+        hasResidentKey: true,
+        hasUserVerification: true,
+        isUserVerified: true,
+        automaticPresenceSimulation: true,
+      },
+    })
+    const token = await app.invitation()
+    const addressField = page.getByLabel('Email address')
+    const login = async (email: string, create = false) => {
+      await addressField.fill(email)
+      await click(create ? 'Create passkey' : 'Continue with passkey')
+    }
+    await page.goto('https://admin.galactique.org/#enroll=' + token)
+    await login('wrong@example.org', true)
+    await page.getByRole('alert').waitFor()
+    assert.equal(page.url(), 'https://admin.galactique.org/')
+    await login('owner@example.org', true)
     await page.getByText('North Works', { exact: true }).waitFor()
     assert.ok(
       await page
@@ -66,10 +86,70 @@ export async function hostingBrowser(page: Page) {
     await click('Audit')
     await page.getByText(/approve provision/).waitFor()
     await click('Sign out')
-    await page.getByLabel('Owner key').waitFor()
+    await addressField.waitFor()
+    await login('wrong@example.org')
+    await page.getByRole('alert').waitFor()
+    await login('owner@example.org')
+    await click('Instances')
+    await page.getByText('North Works', { exact: true }).waitFor()
+    await click('Sign out')
+    await addressField.waitFor()
+    await page.goto('https://beta.galactique.org/workspace')
+    await login('owner@example.org')
+    await page.getByTitle('My account').waitFor()
+    const user = await page.evaluate(async () => (await (await fetch('/api/workspace')).json()).user)
+    assert.equal(user.role, 'admin')
+    assert.equal(user.name, 'admin')
+    await page.goto('https://beta.galactique.org/workspace#users')
+    await click('Add user')
+    await page.getByLabel('Account name').fill('test-staff')
+    await page.getByLabel('Sign-in email').fill('employee@example.org')
+    await click('Create user')
+    const link = await page.getByLabel('Private setup link').inputValue()
+    assert.ok(link.startsWith('https://beta.galactique.org/workspace#enroll='))
+    await click('Done')
+    const adminCookies = await page.context().cookies()
+    await page.context().clearCookies()
+    await cdp.send('WebAuthn.removeVirtualAuthenticator', { authenticatorId })
+    await cdp.send('WebAuthn.addVirtualAuthenticator', {
+      options: {
+        protocol: 'ctap2',
+        transport: 'internal',
+        hasResidentKey: true,
+        hasUserVerification: true,
+        isUserVerified: true,
+        automaticPresenceSimulation: true,
+      },
+    })
+    await page.goto('about:blank')
+    await page.goto(link)
+    await login('employee@example.org', true)
+    await page.getByTitle('My account').waitFor()
+    const checkAccess = () => page.evaluate(async () => (await fetch('/api/users')).status)
+    assert.equal(await checkAccess(), 403)
+    const staffCookies = await page.context().cookies()
+    await page.context().clearCookies()
+    await page.context().addCookies(adminCookies)
+    await page.goto('https://beta.galactique.org/workspace#users')
+    await page.reload()
+    await click('Manage test-staff')
+    await click('Reset passkey')
+    await click('Confirm reset passkey')
+    assert.ok((await page.getByLabel('Private setup link').inputValue()) !== link)
+    await page.context().clearCookies()
+    await page.context().addCookies(staffCookies)
+    assert.equal(await checkAccess(), 401)
+    await page.goto('about:blank')
+    await page.goto(link)
+    await login('employee@example.org', true)
+    await page.getByRole('alert').waitFor()
+    await page.goto('about:blank')
+    await page.goto('https://beta.galactique.org/workspace')
+    await login('employee@example.org')
+    await page.getByRole('alert').waitFor()
     assert.deepEqual(errors, [])
     console.log(
-      'Private fixture passed company request, owner approval, queued deployment, costs, audit and sign-out.',
+      'Private fixture passed owner and employee passkeys, roles, reset, company requests, costs and sign-out.',
     )
   } finally {
     await page.close()

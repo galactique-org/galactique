@@ -1,9 +1,10 @@
+import { randomBytes } from 'node:crypto'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { Readable } from 'node:stream'
 import { customer, work } from '../server/customer.ts'
 import { connection } from '../server/storage.ts'
-import { restricted } from './restricted.ts'
+import { restricted, signedIn } from './restricted.ts'
 import { migrateManaged, provision } from '../server/directory.ts'
 import { allowance, reserveCall } from '../server/ai-limit.ts'
 import { secret, digest } from '../server/access.ts'
@@ -77,7 +78,16 @@ for (const beta of [true, false])
                 ],
         })
       })
-      const app = await customer({ db, config, brain, allowImpersonation: beta, log: () => {} })
+      const workerToken = randomBytes(32).toString('hex')
+      const ownerAuth = { workerDigest: digest(workerToken) }
+      const app = await customer({
+        ownerAuth,
+        db,
+        config,
+        brain,
+        allowImpersonation: beta,
+        log: () => {},
+      })
       async function send(path: string, body?: unknown, cookie = '', source = origin, extra = {}) {
         const req = Object.assign(Readable.from(body ? [Buffer.from(JSON.stringify(body))] : []), {
           url: '/api/' + path,
@@ -106,7 +116,7 @@ for (const beta of [true, false])
       }
       try {
         if (!beta) {
-          const company = (await send('session', { key })).cookie
+          const company = await signedIn(owner, 'operator')
           assert.equal((await send('hosting', undefined, company)).status, 404)
           assert.equal((await send('instance-request', {}, company)).status, 404)
           assert.equal((await send('jobs', undefined, company)).status, 404)
@@ -122,10 +132,10 @@ for (const beta of [true, false])
           return
         }
         assert.equal((await send('trial-request', {})).status, 410)
-        const admin = (await send('session', { key })).cookie
+        const admin = await signedIn(owner, 'operator')
         assert.equal((await send('trial-requests', { approve: true }, admin)).status, 410)
         assert.equal((await send('agent', { prompt: 'Hello' })).status, 401)
-        const employee = (await send('session', { key: employeeKey })).cookie
+        const employee = await signedIn(owner, 'legacy')
         assert.equal((await send('users', undefined, employee)).status, 403)
         const acting = await send('impersonation', { account: 'trial-legacy' }, admin)
         const headers = { 'x-st-impersonation': acting.data.id }

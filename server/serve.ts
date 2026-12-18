@@ -1,4 +1,4 @@
-import { betaDomain } from '../shared/brand.ts'
+import { hostedOwnerSite, ownerConfig } from './owner.ts'
 import { readFile } from 'node:fs/promises'
 import { connection } from './storage.ts'
 import { customer } from './customer.ts'
@@ -57,7 +57,10 @@ async function run() {
       config,
       brain,
       external,
-      allowImpersonation: config.tenant === 'beta' && config.origin === 'https://' + betaDomain,
+      ownerAuth: hostedOwnerSite(config)
+        ? ownerConfig.parse(JSON.parse(await file('owner')))
+        : undefined,
+      allowImpersonation: hostedOwnerSite(config),
     })
     app.server.on('error', () => {
       console.error('HTTP server failed')
