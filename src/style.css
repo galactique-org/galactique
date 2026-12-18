@@ -4033,6 +4033,23 @@ pre,
     margin-left: auto;
   }
 }
+.demoChoice {
+  display: grid;
+  gap: 6px;
+  padding: 14px;
+  background: var(--light);
+  border-radius: 10px;
+  font-size: 14px;
+}
+.demoChoice .link {
+  justify-self: start;
+  font-size: 15px;
+}
+.betaNotice {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  font-size: 13px;
+}
 .accessForm {
   width: min(100%, 480px);
   text-align: left;

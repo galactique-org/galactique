@@ -2,6 +2,10 @@
 
 [Open the demo](https://beta.galactique.org/) · [Request AI access](https://beta.galactique.org/access) · [Sign in to the shared workspace](https://beta.galactique.org/workspace)
 
+**Try the live demo** opens an isolated tab immediately, without an account or key. Reload to start over. If you landed on the sign-in page, choose **Open public demo without a key**.
+
+**Sign in with key** opens the shared workspace. It saves work separately and never imports demo edits. To try live AI, choose **Request AI access**. The team reviews requests and privately delivers a workspace key to approved users.
+
 ## Harbor demo accounts and data
 
 The public demo starts as admin with a fresh copy of Harbor in memory. The build creates the company from fictional examples without importing a database or any credentials. Reloading or closing the tab discards changes. Each tab is independent. The browser runs the workflows and local Agent commands inside a sandbox. Use fictional data throughout.
