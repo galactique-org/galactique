@@ -1,0 +1,52 @@
+# What the beta checks
+
+[Try Team space](https://beta.galactique.org/#team?kind=channels&code=DOCK) · [Walkthrough](TEAM.md) · [Remaining acceptance work](ROADMAP.md)
+
+The beta uses fictional data. The checks below cover particular workflows and failure cases. A screen opening successfully does not prove every button, permission combination, file format or operational limit.
+
+## Reproduce the checks
+
+Use a fresh checkout with Node.js 24.12 or later, npm and Chrome. Run each command from the repository root.
+
+```sh
+npm ci
+npm run portable
+npm run demo
+npm test
+node tests/harbor.mjs
+node tests/harbor.mjs --coverage
+npm run test:browser
+npm run --silent rehearse:incidents -- --example
+npm run --silent rehearse:company
+npm run --silent rehearse:writers -- 2000
+```
+
+The two Harbor tests serve the built demo from disk in an isolated browser profile. The browser intercepts the initial request and blocks other requests. The suite uses local or simulated model responses. No vendor credentials or real customer data are needed.
+
+| Exercise | Evidence from the December 17 beta work | What a failure means |
+| --- | --- | --- |
+| [Navigation](../../tests/demo-coverage.mjs) | 762 screen and account combinations across admin and 31 demo accounts. Includes 106 model lists and all 18 Company workflows. | A visible link failed to render, an account transition failed, an in-app request failed or a page error occurred. This checks entry points only. |
+| [Sandbox walkthrough](../../tests/team-browser.mjs) | Message to sprint to decision, page restore, Office file downloads and imports, CSV and JSON, report review, slide chart, ZIP, backlog replay, mail, calendar and narrow screens. | A tested action, file content or expected result changed. Check the named step in the walkthrough. |
+| [Two authenticated sessions](../../tests/team-shared.ts) | Propagation of changes, offline draft, conflicting revisions, manual merge and revoked access. | An update failed to arrive, a stale draft could be lost or permissions did not refresh as expected. |
+| [Full browser suite](../../tests/browser.ts) | Separate scenarios cover the portable and managed apps, service requests, approvals, operations, publishing, recovery, migration, staffing, sales, finance and Company workflows. | Inspect the failing scenario and its test accounts before attempting a release. |
+| [Incident history](../../scripts/rehearse-incidents.ts) | Three incidents, two relationships, three attachments, six denials and zero new operational events. | The synthetic history failed a mapping, access, file or timing check. |
+| [Company restore](../../scripts/rehearse-company.ts) | 1,000 orders imported and retried. The restored and replayed copies matched the original 1,001 cases, 1,005 receipts, file hash and data checksum. | A restore changed the saved facts or replay duplicated work. |
+| [Writer handoff](../../scripts/rehearse-writers.ts) | 2,000 incidents and 4,000 events. The source and target checksums matched after replay, switch and return. | A change did not survive the simulated switch or retry. Both sides of this rehearsal run in one database. |
+
+## Estimate an installation’s cost
+
+Open [Agent studio](https://beta.galactique.org/#specialists) as administrator and choose **Monthly costs**. The isolated demo has no external provider traffic. Use synthetic amounts to try the calculator. Enter 7.50 for hosting and 0.03 for storage and download the $7.53 estimate. No payment is taken.
+
+On a server with a configured provider, choose a UTC month. Enter the actual hosting and storage amounts for that month. If storage is already included in hosting, enter zero for storage. Enter each model’s input, cached input and output prices per million tokens in USD. Download the JSON before leaving this view. Prices and expenses stay in the browser and reset on month changes.
+
+- The meter counts provider request attempts from installation of this update. A multi-step answer can use more than one request. Local answers add no provider usage.
+- A request starts with unknown usage. Counts returned by the provider replace that unknown even if the final answer is incomplete. A timeout, interrupted process or absent counts leave the attempt flagged. The total excludes those unknown costs.
+- The estimate charges the regular input rate only on uncached input. It uses the cached rate on the remainder and the output rate on generated tokens. Rates can have six decimal places. The combined estimate is rounded once to six decimals for display.
+- Aggregate counts stay in the installation after thread deletion. The separate **Token costs** view uses retained conversations from the last 30 days. Do not add these two views together.
+- Check actual invoices for credits, tiered prices, taxes, storage, traffic and other fees. This calculator has no invoice feed, historical backfill, payment collection or per-customer allocation.
+
+[Metering tests](../../tests/costs.test.ts) cover rounding, incomplete responses and failed requests. [Trial tests](../../tests/trials.test.ts) exercise access review, aggregate retention, five lifetime turns per approved account, 25 turns and 75 provider requests per UTC month, including concurrent reservations.
+
+## What still needs independent evidence
+
+Real migrations need customer-specific mappings, source counts, historical permissions, reconciled files, independent backups and a rehearsed return path. Mail delivery needs an isolated provider environment for retries, refusals and bounces. Verify proprietary Office layouts with representative files and applications. Perform production volume, accessibility and browser compatibility checks before relying on a workflow for customer data.

@@ -10,6 +10,12 @@ export async function initialize(store: Store, managed = false) {
     await q(
       'CREATE TABLE IF NOT EXISTS st_migrations (id text PRIMARY KEY,installed_at timestamptz DEFAULT now())',
     )
+    // Per-installation totals survive conversation cleanup. Never store an identity, prompt, or key.
+    await q(`CREATE TABLE IF NOT EXISTS st_model_usage(
+      month text, model text, requests bigint NOT NULL DEFAULT 0, missing bigint NOT NULL DEFAULT 0,
+      input_tokens bigint NOT NULL DEFAULT 0, cached bigint NOT NULL DEFAULT 0,
+      output_tokens bigint NOT NULL DEFAULT 0, PRIMARY KEY(month,model),
+      CHECK(missing BETWEEN 0 AND requests AND cached BETWEEN 0 AND input_tokens AND output_tokens>=0))`)
     await q('CREATE TABLE IF NOT EXISTS st_publishers(slug text PRIMARY KEY,account text NOT NULL)')
     if (
       (

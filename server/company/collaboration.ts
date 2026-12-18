@@ -57,6 +57,7 @@ const manifest = z.array(entry).min(1).max(250)
 type Revision = Omit<z.infer<typeof revision>, 'bytes'> & { file?: string }
 export type Entry = Omit<z.infer<typeof entry>, 'history'> & {
   history: Revision[]
+  backlog?: { key: string; requires: string[]; signature: string; position: number }
   source?: string
   removed?: string
   task?: string
@@ -96,7 +97,7 @@ async function attachment({ app, kind, code }: Context, bytes?: string) {
   )
   return hash
 }
-function calendar(item: Entry) {
+function calendar(item: Entry, validateDates = false) {
   const dates = Array.from({ length: item.weeks! }, (_, i) => daysLater(item.history[0].date, 7 * i))
   const exceptions = item.exceptions ?? []
   check(
@@ -104,6 +105,16 @@ function calendar(item: Entry) {
       exceptions.every((e) => dates.includes(e.occurrence)),
     'Select an original meeting date once',
   )
+  if (validateDates) {
+    const effective = dates.flatMap((date) => {
+      const change = exceptions.find((e) => e.occurrence === date)
+      return change ? (change.moved ? [change.moved] : []) : [date]
+    })
+    check(
+      effective.length === new Set(effective).size,
+      'That date is already in the series. Choose another date or cancel the other occurrence.',
+    )
+  }
   return dates
     .map((date) => {
       const e = exceptions.find((e) => e.occurrence === date)
@@ -262,7 +273,7 @@ function space(channel: boolean) {
                   ...(item.exceptions || []).filter((e) => e.occurrence !== v.occurrence),
                   { occurrence: v.occurrence, moved: v.moved || undefined },
                 ]
-                calendar(item)
+                calendar(item, true)
                 log('Updated ' + item.id + ' ' + v.occurrence)
               },
             ),
@@ -403,7 +414,7 @@ function space(channel: boolean) {
                       file: await attachment(ctx, bytes),
                     })
                   }
-                  if (meeting) calendar(item)
+                  if (meeting) calendar(item, true)
                   s.items.push(item)
                   count++
                 }

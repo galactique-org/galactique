@@ -70,7 +70,9 @@ try {
   await page.reload()
   await admin.waitFor()
   assert.equal(await count(), before)
-  if (!live) await (await import('./team-browser.mjs')).teamScenarios(page)
+  if (!live && process.argv.includes('--coverage'))
+    await (await import('./demo-coverage.mjs')).demoCoverage(page)
+  else if (!live) await (await import('./team-browser.mjs')).teamScenarios(page)
   assert.deepEqual(failures, [])
   console.log(
     'Public demo is sandboxed. Admin, role switching, private edit, reset and zero external requests passed.',

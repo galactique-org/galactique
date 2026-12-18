@@ -27,6 +27,10 @@ test('Public requests need personal review, grant only employee access and canno
     assert.equal(body.max_output_tokens, 1200)
     ++calls
     return Response.json({
+      usage:
+        calls % 3 === 1
+          ? undefined
+          : { input_tokens: 100, input_tokens_details: { cached_tokens: 30 }, output_tokens: 10 },
       status: 'completed',
       output:
         body.tool_choice === 'none'
@@ -109,6 +113,23 @@ test('Public requests need personal review, grant only employee access and canno
       monthly: 20,
       personal: 0,
     })
+    const stats = async () => (await send('specialists', undefined, admin)).data
+    assert.equal((await send('specialists', undefined, employee)).status, 403)
+    const metered = (await stats()).monthly
+    assert.deepEqual(metered, [
+      {
+        model: 'mock',
+        month: new Date().toISOString().slice(0, 7),
+        requests: 15,
+        input: 1000,
+        cached: 300,
+        output: 100,
+        missing: 5,
+      },
+    ])
+    await db.transaction((q) => q('DELETE FROM st_threads'))
+    assert.deepEqual((await stats()).usage, [])
+    assert.deepEqual((await stats()).monthly, metered)
     const month = Date.UTC(2030, 5, 1)
     const reserve = (id: number) => db.transaction((q) => allowance(q, String(id), true, month))
     const results = await Promise.allSettled(Array.from({ length: 27 }, (_, i) => reserve(i)))

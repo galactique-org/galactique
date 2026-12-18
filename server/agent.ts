@@ -24,7 +24,8 @@ export type Actor = Person | Identity
 export type Brain = {
   model: string
   respond: (args: {
-    trial?: () => Promise<void>
+    trial?: boolean
+    startRequest: () => Promise<(input: number, cached: number, output: number) => Promise<void>>
     user: Person
     prompt: string
     history: string
@@ -1034,14 +1035,32 @@ export async function agent(
   })
   const result = live
     ? await live.respond({
-        trial: trial
-          ? () =>
-              db.transaction(async (q) => {
-                check(await agentEnabled(q), 'The administrator has paused OpenAI', 409)
-                await account(q, actor)
-                await reserveCall(q)
-              })
-          : undefined,
+        trial,
+        startRequest: async () => {
+          // Reserve the request and mark usage unknown before network I/O. A timeout,
+          // process restart or missing provider counts must never appear as free use.
+          const now = Date.now(),
+            month = new Date(now).toISOString().slice(0, 7)
+          await db.transaction(async (q) => {
+            check(await agentEnabled(q), 'The administrator has paused OpenAI', 409)
+            await account(q, actor)
+            if (trial) await reserveCall(q, now)
+            await q(
+              `INSERT INTO st_model_usage(month,model,requests,missing) VALUES($1,$2,1,1)
+              ON CONFLICT(month,model) DO UPDATE SET requests=st_model_usage.requests+1,missing=st_model_usage.missing+1`,
+              [month, live.model],
+            )
+          })
+          return async (input, cached, output) => {
+            await db.transaction((q) =>
+              q(
+                `UPDATE st_model_usage SET input_tokens=input_tokens+$3,cached=cached+$4,
+              output_tokens=output_tokens+$5,missing=missing-1 WHERE month=$1 AND model=$2`,
+                [month, live.model, input, cached, output],
+              ),
+            )
+          }
+        },
         user,
         history,
         prompt,

@@ -930,20 +930,28 @@ test('Scheduled team snapshots run once under current owner grants and stop afte
   await write('metric', { name: 'Dispatch', schedule: 'On' })
   const today = new Date()
   const next = Date.UTC(today.getUTCFullYear(), today.getUTCMonth() + 1, 1)
-  await work(runtime, config, next)
-  await work(runtime, config, next + 4000000)
+  const late = Date.UTC(today.getUTCFullYear(), today.getUTCMonth() + 2, 1)
+  await work(runtime, config, late)
+  await work(runtime, config, late + 1000)
   const after = (await get()).data
   assert.equal(after.reports.length, 1)
   assert.equal(after.reports[0].tasks.length, 1)
   assert.equal(after.reports[0].by, '@worker')
+  assert.equal(after.reports[0].month, today.toISOString().slice(0, 7))
+  await work(runtime, config, late + 4000000)
+  await work(runtime, config, late + 8000000)
+  const catchup = (await get()).data.reports
+  assert.equal(catchup.length, 2)
+  assert.equal(catchup[1].month, new Date(next).toISOString().slice(0, 7))
+  assert.deepEqual(catchup[1].tasks, [])
   await provision(
     owner,
     config,
     roster.filter((p) => p.account !== 'desk'),
   )
-  await work(runtime, config, Date.UTC(today.getUTCFullYear(), today.getUTCMonth() + 2, 1))
+  await work(runtime, config, Date.UTC(today.getUTCFullYear(), today.getUTCMonth() + 3, 1))
   const actions = await runtime.transaction((q) =>
     q("SELECT actor FROM st_company_actions WHERE action='monthly report'"),
   )
-  assert.deepEqual(actions, [{ actor: '@worker' }])
+  assert.deepEqual(actions, [{ actor: '@worker' }, { actor: '@worker' }])
 })

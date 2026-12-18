@@ -83,7 +83,7 @@ export async function loadAI(managed = false) {
 export function openAI(key: string, model: string, transport: typeof fetch = fetch): Brain {
   return {
     model,
-    async respond({ trial, prompt, read, user, history, allowed, specialist }) {
+    async respond({ trial, startRequest, prompt, read, user, history, allowed, specialist }) {
       const usage = { model, requests: 0, input: 0, cached: 0, output: 0, missing: 0 }
       const input: any[] = [
         {
@@ -152,7 +152,7 @@ export function openAI(key: string, model: string, transport: typeof fetch = fet
         const encoded = JSON.stringify(body)
         if (trial)
           check(Buffer.byteLength(encoded) <= 48000, 'Try a shorter request or a new conversation.', 413)
-        if (trial) await trial()
+        const record = await startRequest()
         const response = await transport('https://api.openai.com/v1/responses', {
           method: 'POST',
           signal,
@@ -172,20 +172,25 @@ export function openAI(key: string, model: string, transport: typeof fetch = fet
           502,
         )
         const result = (await response.json()) as any
+        usage.requests++
+        const counts = result?.usage
+        const cached = counts?.input_tokens_details?.cached_tokens ?? 0
+        if (
+          [counts?.input_tokens, counts?.output_tokens, cached].every(
+            (n) => Number.isSafeInteger(n) && n >= 0,
+          ) &&
+          cached <= counts.input_tokens
+        ) {
+          await record(counts.input_tokens, cached, counts.output_tokens)
+          usage.input += counts.input_tokens
+          usage.output += counts.output_tokens
+          usage.cached += cached
+        } else usage.missing++
         check(
-          result.status === 'completed' && Array.isArray(result.output),
+          result?.status === 'completed' && Array.isArray(result.output),
           'OpenAI response incomplete. Try a narrower request.',
           502,
         )
-        usage.requests++
-        const counts = result.usage
-        if (Number.isSafeInteger(counts?.input_tokens) && Number.isSafeInteger(counts?.output_tokens)) {
-          usage.input += counts.input_tokens
-          usage.output += counts.output_tokens
-          const cached = counts.input_tokens_details?.cached_tokens
-          if (Number.isSafeInteger(cached) && cached >= 0 && cached <= counts.input_tokens)
-            usage.cached += cached
-        } else usage.missing++
         input.push(...result.output)
         const call = result.output.find((x: any) => x.type === 'function_call')
         if (call) {

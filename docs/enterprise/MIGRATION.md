@@ -16,6 +16,8 @@ Measure elapsed time to first useful preview, person-hours spent mapping and val
 
 ## What works now
 
+[Import an open backlog](TEAM.md#import-an-open-backlog) to test one channel with a controlled five-column CSV. Review summaries, prerequisite order, page contents and access. Retry with unchanged input, then change a source summary and inspect the conflict. Compare the issue map with the original file before considering a wider migration. Use only fictional data on the public beta.
+
 [Stage incident history](PRACTICE.md#3-rehearse-a-queue) for content-addressed staging, interrupted upload recovery, file checks and caller versus staff access in an isolated queue. See [the staffing tests](../../tests/staffing.test.ts) for the newer two-manager workflow. The older draft import and directory rehearsal below still exercise a separate access change.
 
 The [writer rehearsal](PRACTICE.md#switch-the-simulated-writer-and-return-it) tests the handback protocol on a bounded incident projection. [Automated checks](../../tests/handoff.test.ts) submit a missing sequence, retry accepted changes, reject a cycle, force a discrepancy on the receiving side and switch back after a deletion. Source and Target are isolated copies within one database. The next operational test requires independently captured changes on separate systems and evidence that both endpoints respect the same writer assignment.

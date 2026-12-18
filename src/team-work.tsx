@@ -1,3 +1,4 @@
+import { readWorkbook } from './team-import'
 import { workbook } from './team-office'
 import { parseSheet } from '../shared/company-import'
 import { useState } from 'react'
@@ -11,12 +12,13 @@ import type { Thread } from '../shared/agent'
 import { budget, budgetCSV } from '../shared/team-sheet'
 import type { SheetRow, Budget } from '../shared/team-sheet'
 import { fingerprint } from '../shared/staging'
+import { ImportBacklog, TicketLinks } from './team-backlog'
 import { teamDeck } from './team-deck'
 
 const dollars = (cents: number) =>
   (cents / 100).toLocaleString('en-US', { style: 'currency', currency: 'USD' })
 export function Board() {
-  const { team, send } = useTeam()
+  const { team, send, kind } = useTeam()
   const { show } = useApp()
   const [planning, toggle] = useState(false)
   const [scope, focus] = useState(false)
@@ -51,16 +53,16 @@ export function Board() {
             ) : (
               <button
                 className="btn"
-                disabled={!active.tasks.length}
                 onClick={async () => {
-                  if (await send('closeSprint')) focus(false)
+                  if (await send(active.tasks.length ? 'closeSprint' : 'cancelSprint')) focus(false)
                 }}
               >
-                Close sprint
+                {active.tasks.length ? 'Close sprint' : 'Cancel empty sprint'}
               </button>
             ))}
         </div>
       </div>
+      {team.role === 'Owner' && kind === 'channels' && <ImportBacklog />}
       {planning && !active && (
         <form
           className="tsInline"
@@ -112,6 +114,7 @@ export function Board() {
                       <strong>{t.title}</strong>
                     </button>
                     <small>{t.owner || 'Unassigned'}</small>
+                    {t.backlog && <TicketLinks source={t.backlog} />}
                     {active && canEdit && (committed || !t.ended) && (
                       <button
                         className="link"
@@ -123,6 +126,9 @@ export function Board() {
                     {canEdit && !t.ended && (
                       <button
                         className="btn thin"
+                        disabled={
+                          !!t.backlog?.unavailable || t.backlog?.prerequisites.some((p) => !p.done)
+                        }
                         onClick={() =>
                           send('advance', {
                             task: t.id,
@@ -317,7 +323,8 @@ const blank = (i: number): SheetRow => ['Item ' + i, '1', '0', '=A' + i + '*B' +
 export function SheetView() {
   const { team, send, fresh } = useTeam()
   const { notify } = useApp()
-  const [draft, set] = useState<{ rows: SheetRow[]; base: number }>()
+  const [draft, set] = useState<{ rows: SheetRow[]; base: number; note?: string }>()
+  const [loading, load] = useState(false)
   const version = team.sheetVersion || 0
   const rows = draft?.rows || team.budget?.rows || [blank(1)]
   const stale = draft && draft.base !== version
@@ -328,6 +335,8 @@ export function SheetView() {
     issue = ''
   try {
     sheet = budget(rows)
+    if (JSON.stringify(rows).length > 8000)
+      throw Error('Reduce this budget to 8,000 characters before saving.')
   } catch (e) {
     issue = (e as Error).message
   }
@@ -372,6 +381,11 @@ export function SheetView() {
         Each row contributes its amount in C to the total. Use cell references, +, −, *, /, parentheses,
         SUM(A1:A3) or AVERAGE(B1:B3). Each cell rounds to two decimals.
       </p>
+      {draft?.note && (
+        <p role="status" className="tsWarn">
+          {draft.note}
+        </p>
+      )}
       {stale && (
         <div className="tsWarn">
           Another editor saved revision {version}. Download your draft or discard it to load the current
@@ -399,7 +413,7 @@ export function SheetView() {
                     <input
                       aria-label={['Item ', 'A', 'B', 'C'][j] + (i + 1)}
                       maxLength={100}
-                      readOnly={!team.canEdit}
+                      readOnly={!team.canEdit || loading}
                       value={cell}
                       onChange={(e) => {
                         const next = structuredClone(rows)
@@ -424,7 +438,7 @@ export function SheetView() {
         <div className="row wrap">
           <button
             className="btn primary"
-            disabled={!!stale || !sheet || (!draft && !!team.budget)}
+            disabled={loading || !!issue || !!stale || !sheet || (!draft && !!team.budget)}
             onClick={async () => {
               if (await send('sheet', { rows: JSON.stringify(rows), base: String(version) }))
                 set(undefined)
@@ -434,7 +448,7 @@ export function SheetView() {
           </button>
           <button
             className="btn"
-            disabled={rows.length >= 40}
+            disabled={loading || rows.length >= 40}
             onClick={() => update([...rows, blank(rows.length + 1)])}
           >
             <Plus />
@@ -442,7 +456,7 @@ export function SheetView() {
           </button>
           <button
             className="link"
-            disabled={rows.length === 1}
+            disabled={loading || rows.length === 1}
             onClick={() => update(rows.slice(0, -1))}
           >
             Remove last row
@@ -464,15 +478,48 @@ export function SheetView() {
       <div className="row wrap">
         {team.canEdit && (
           <label>
-            Load JSON or CSV
+            Load Excel workbook
             <input
               type="file"
-              accept=".json,.csv"
-              disabled={!!draft}
+              accept=".xlsx"
+              disabled={!!draft || loading}
               onChange={async (e) => {
                 const f = e.target.files?.[0]
                 e.target.value = ''
                 if (!f) return
+                load(true)
+                try {
+                  const { rows, differences } = await readWorkbook(f)
+                  set({
+                    rows,
+                    base: version,
+                    note:
+                      'Excel draft · Review values and formulas before saving. ' +
+                      (differences
+                        ? differences + ' recalculated cells differ from their saved values.'
+                        : ''),
+                  })
+                } catch (e) {
+                  notify((e as Error).message, true)
+                } finally {
+                  load(false)
+                }
+              }}
+            />
+          </label>
+        )}
+        {team.canEdit && (
+          <label>
+            Load JSON or CSV
+            <input
+              type="file"
+              accept=".json,.csv"
+              disabled={!!draft || loading}
+              onChange={async (e) => {
+                const f = e.target.files?.[0]
+                e.target.value = ''
+                if (!f) return
+                load(true)
                 try {
                   if (f.size > 40000) throw Error('Choose a budget file under 40 KB.')
                   const text = await f.text()
@@ -485,6 +532,8 @@ export function SheetView() {
                   } else update(budget(JSON.parse(text)).rows)
                 } catch (e) {
                   notify((e as Error).message, true)
+                } finally {
+                  load(false)
                 }
               }}
             />
@@ -506,8 +555,9 @@ export function SheetView() {
         )}
       </div>
       <small>
-        JSON keeps formulas and labels. CSV carries values only and protects formula-like labels. Excel
-        export puts labels in column D. History, formatting and access grants stay here.
+        JSON keeps formulas and labels. CSV carries values only and protects formula-like labels. For
+        Excel, use a single USD worksheet with numbers or formulas in A–C, labels in D and no header.
+        Styles, dates and currencies are read as raw values. The total is recalculated.
       </small>
     </section>
   )
@@ -535,6 +585,30 @@ function Metrics({ team }: { team: TeamView }) {
         })}
       />
     </>
+  )
+}
+function Comparison({
+  report,
+  team,
+}: {
+  report: NonNullable<TeamView['reports']>[number]
+  team: TeamView
+}) {
+  const { show } = useApp()
+  const now = monthlyTasks(team.items, report.month)
+  const added = now.filter((id) => !report.tasks.includes(id))
+  const removed = report.tasks.filter((id) => !now.includes(id))
+  return (
+    <div className="stack">
+      <b>
+        {added.length || removed.length ? 'Changes since review' : 'Matches the current completion list'}
+      </b>
+      {[...added, ...removed].map((id) => (
+        <button key={id} className="link" onClick={() => show(id)}>
+          {id} · {added.includes(id) ? 'Added' : 'No longer counted'}
+        </button>
+      ))}
+    </div>
   )
 }
 export function Reports() {
@@ -638,7 +712,7 @@ export function Reports() {
             </form>
             <small>
               Only the managed server runs monthly snapshots. It rechecks the owner’s access and saves
-              the previous month here. No email is sent.
+              one outstanding month per hourly run, oldest first. No email is sent.
             </small>
           </details>
         )}
@@ -652,6 +726,7 @@ export function Reports() {
               {r.month} · {r.metric} · {r.tasks.length} ·{' '}
               {r.by === '@worker' ? 'Scheduled' : 'Reviewed by ' + r.by}
             </summary>
+            <Comparison report={r} team={team} />
             <small>
               {stamp(r.at)} · SHA-256 {r.hash}
             </small>

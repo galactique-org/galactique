@@ -29,6 +29,8 @@ import { Board, Reports, SheetView } from './team-work'
 import { Pages } from './team-pages'
 import { spaceArchive, attachment, calendarText } from './team-files'
 import './team.css'
+import { readMail, mailCopy } from '../shared/team-mail'
+import { readWord } from './team-import'
 
 const path = (kind: string, code = '') => 'team?kind=' + kind + (code ? '&code=' + code : '')
 export function TeamSpace({ params }: { params: string }) {
@@ -162,7 +164,11 @@ function Room({ kind, code }: { kind: string; code: string }) {
       wait(false)
     }
   }
-  const unread = team.items.reduce((n, i) => n + i.unread, 0)
+  const unread: Record<string, number> = {}
+  for (const i of team.items) {
+    const key = i.type === 'Document' ? 'pages' : i.type === 'Meeting' ? 'calendar' : 'feed'
+    unread[key] = (unread[key] || 0) + i.unread
+  }
   const tabs = [
     ['feed', mail ? 'Inbox' : 'Discussion', mail ? Mail : MessageSquareText],
     ...(mail ? [['calendar', 'Calendar', CalendarDays] as const] : []),
@@ -214,7 +220,7 @@ function Room({ kind, code }: { kind: string; code: string }) {
             <button key={id} aria-pressed={visible === id} onClick={() => choose(id)}>
               <Icon size={16} />
               {label}
-              {id === 'feed' && !!unread && <b>{unread}</b>}
+              {!!unread[id] && <b aria-label={unread[id] + ' unread replies'}>{unread[id]}</b>}
             </button>
           ))}
         </div>
@@ -294,6 +300,80 @@ function Compose({
         }
       }}
     >
+      {type === 'Mail' && (
+        <label>
+          Load plain text email
+          <input
+            type="file"
+            accept=".eml"
+            disabled={pending}
+            onChange={async (e) => {
+              const file = e.target.files?.[0],
+                form = e.target.form
+              e.target.value = ''
+              if (!file || !form) return
+              const field = form.elements.namedItem('text') as HTMLTextAreaElement
+              const subject = form.elements.namedItem('title') as HTMLInputElement
+              wait(true)
+              try {
+                if (file.size > 64000) throw Error('Choose mail under 64 KB.')
+                const draft = await readMail(
+                  new TextDecoder('utf-8', { fatal: true }).decode(await file.arrayBuffer()),
+                )
+                if (field.value || subject.value)
+                  throw Error('Clear the subject and body first to protect your draft.')
+                field.value = draft.text
+                subject.value = draft.title
+                setId(draft.id)
+                notify('Review the email before adding it to the shared inbox.')
+              } catch (err) {
+                notify((err as Error).message, true)
+              } finally {
+                wait(false)
+              }
+            }}
+          />
+          <small>
+            Single-part UTF-8 .eml only. No addresses or attachments are copied. The same subject and
+            body can be imported once per mailbox.
+          </small>
+        </label>
+      )}
+      {type === 'Document' && (
+        <label>
+          Load Word paragraphs
+          <input
+            type="file"
+            accept=".docx"
+            disabled={pending}
+            onChange={async (e) => {
+              const file = e.target.files?.[0],
+                form = e.target.form
+              e.target.value = ''
+              if (!file || !form) return
+              const field = form.elements.namedItem('text') as HTMLTextAreaElement
+              if (field.value) return notify('Clear the body first to protect your draft.', true)
+              wait(true)
+              try {
+                const text = await readWord(file)
+                if (field.value) throw Error('The draft changed. Your typing was kept.')
+                field.value = text
+                const title = form.elements.namedItem('title') as HTMLInputElement
+                if (!title.value) title.value = file.name.replace(/\.docx$/i, '').slice(0, 180)
+                notify('Loaded as text. Review the title and body before creating the page.')
+              } catch (err) {
+                notify((err as Error).message, true)
+              } finally {
+                wait(false)
+              }
+            }}
+          />
+          <small>
+            Imports body paragraphs only, including any typed title and byline. Formatting, headers,
+            comments and attachments stay in Word.
+          </small>
+        </label>
+      )}
       <input
         name="title"
         aria-label="Subject"
@@ -497,7 +577,8 @@ export function FileLink({ hash }: { hash?: string }) {
 }
 
 function Feed({ onBoard }: { onBoard: () => void }) {
-  const { team, kind, send, openPage } = useTeam()
+  const { team, kind, send, openPage, fresh } = useTeam()
+  const { notify } = useApp()
   const [query, search] = useState('')
   const [folder, move] = useState('Inbox')
   const [compose, toggle] = useState(false)
@@ -545,6 +626,7 @@ function Feed({ onBoard }: { onBoard: () => void }) {
                   onClick={() => move(name)}
                 >
                   {name} · {team.items.filter((i) => i.folder === name).length}
+                  {team.items.some((i) => i.folder === name && i.unread > 0) && ' · unread'}
                 </button>
               ))}
             </div>
@@ -586,6 +668,26 @@ function Feed({ onBoard }: { onBoard: () => void }) {
               <div className="row wrap">
                 <TaskLink item={i} />
                 <FileLink hash={r.file} />
+                {mail && (
+                  <button
+                    className="link"
+                    onClick={async () => {
+                      try {
+                        const current = (await fresh()).items.find((m) => m.id === i.id)
+                        if (!current || current.type !== 'Mail') throw Error('Message unavailable')
+                        download(
+                          i.id + '.eml',
+                          mailCopy(current.title, current.history.at(-1)!.text),
+                          'message/rfc822',
+                        )
+                      } catch (e) {
+                        notify((e as Error).message, true)
+                      }
+                    }}
+                  >
+                    Email text copy
+                  </button>
+                )}
                 {mail && team.canEdit && (
                   <select
                     aria-label={'Folder for ' + i.title}
@@ -661,7 +763,7 @@ function Calendar() {
   const [create, toggle] = useState(false)
   const events = team.items
     .filter((i) => i.type === 'Meeting')
-    .sort((a, b) => a.history[0].date.localeCompare(b.history[0].date))
+    .sort((a, b) => (a.startsOn || a.history[0].date).localeCompare(b.startsOn || b.history[0].date))
   return (
     <section className="stack">
       <div className="tsLine">
@@ -694,8 +796,9 @@ function Calendar() {
               Calendar file
             </button>
           </div>
-          <p>{i.history[0].text}</p>
+          <p>{i.history.at(-1)!.text}</p>
           <div className="tsDates">{i.calendar}</div>
+          <FileLink hash={i.history.at(-1)?.file} />
           {team.role !== 'Guest' && (
             <div className="row wrap">
               {['Accepted', 'Tentative', 'Declined'].map((r) => (

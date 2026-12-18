@@ -35,7 +35,9 @@ export function calendarText(entry: WorkItem, code: string) {
     .replace(/[-:]/g, '')
     .replace(/\.\d{3}/, '')
   const dates = Array.from({ length: entry.weeks || 1 }, (_, i) =>
-    new Date(Date.parse(entry.history[0].date) + i * 604800000).toISOString().slice(0, 10),
+    new Date(Date.parse(entry.startsOn || entry.history[0].date) + i * 604800000)
+      .toISOString()
+      .slice(0, 10),
   )
   return [
     'BEGIN:VCALENDAR',
@@ -51,7 +53,7 @@ export function calendarText(entry: WorkItem, code: string) {
         'DTSTAMP:' + now,
         'DTSTART;VALUE=DATE:' + start.replaceAll('-', ''),
         'SUMMARY:' + escape(entry.title),
-        'DESCRIPTION:' + escape(entry.history[0].text),
+        'DESCRIPTION:' + escape(entry.history.at(-1)!.text),
         'CLASS:PRIVATE',
         'END:VEVENT',
       ]

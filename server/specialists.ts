@@ -123,6 +123,11 @@ export async function statistics(app: Platform): Promise<StudioStats> {
   return {
     catalog: await catalog(app.q),
     bySkill,
+    monthly: await app.q<StudioStats['monthly'][number]>(
+      `SELECT month,model,requests::float8 requests,missing::float8 missing,
+       input_tokens::float8 AS input, cached::float8 cached, output_tokens::float8 AS output
+       FROM st_model_usage ORDER BY month DESC,model`,
+    ),
     usage,
     publishers: Object.fromEntries(publishers.map((p) => [p.id.slice('publisher:'.length), p.doc])),
   }
