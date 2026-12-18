@@ -4,6 +4,10 @@
 
 [Try the new workflows](WORKFLOWS.md) · [Product responsibilities](PARTICIPATION.md) · [Coverage ledger](COVERAGE.md)
 
+## December 18 personal email client
+
+[Mail](MAIL.md) now has a practice inbox and optional dedicated-server connections. [Browser checks](../tests/mail-browser.ts) use test responses. [Local protocol checks](../tests/mail-loopback.ts) exchange fictional mail only on the loopback interface. No live provider or domain cutover has been verified.
+
 ## December 18 local workflow review
 
 The [review](enterprise/REVIEW.md) separates completed browser tasks from navigation and business-rule checks. Follow the [Team space exercises](enterprise/TEAM.md) to try chat, formatted documents, worksheet and budget grids, internal mail and the calendar. The [coverage ledger](COVERAGE.md#what-each-workflow-cites) links the 98 registered outcomes to local checks. This entry describes the development checkout.

@@ -20,6 +20,7 @@ Use [the feature guide](FEATURES.md#find-a-use-case) for the full menu. The [wor
 | T03 · Restore a shared page | [Pages](enterprise/TEAM.md#access-and-collaboration) → **Shift handoff checklist** | Format a heading, publish and restore an older revision as a new one. Try a Word draft or review an edit from a second account on a managed installation. |
 | T09 · Build a shared worksheet | [Sheets](enterprise/TEAM.md#work-with-a-grid) → A1 | Paste three rows and fill a formula down. Confirm the total is 38 before saving. |
 | T04 · Check a budget | [Budget](enterprise/TEAM.md#what-comes-out-of-the-workspace) | Multiply 8 by 12.25 and save. Reload the Excel or JSON export to check the formula. The CSV shows 98.00. |
+| T10 · Use a personal mailbox | [Mail](MAIL.md) → Inbox → Morning dispatch notes | Star it and reply with a pickup time. In practice mode check Sent and confirm no message leaves the tab. |
 | T05 · Acknowledge shared mail | [Mail & calendar → Inbox](enterprise/TEAM.md#shared-mail-and-calendar) | Confirm receipt, load a plain email draft and move the internal message to Archive. No external delivery occurs. |
 | T06 · Change a weekly meeting | [Calendar](enterprise/TEAM.md#shared-mail-and-calendar) | Choose a time in Week, edit the series and move or cancel one occurrence. Verify the remaining dates in the calendar file. |
 | T07 · Review a month | [Reports](enterprise/TEAM.md#what-comes-out-of-the-workspace) | Sign off a UTC result, compare saved and current tasks and check the JSON. PowerPoint shows the current board and saved budget. |
@@ -27,7 +28,7 @@ Use [the feature guide](FEATURES.md#find-a-use-case) for the full menu. The [wor
 | P11 · Request a company instance | [Hosting guide](HOSTING.md) | The owner signs in with an email and passkey, verifies the request and queues a separate installation. The first company administrator invites team members to sign in at their company address. The demo remains anonymous. |
 | P12 · Estimate costs | [Agent studio → Monthly costs](#try-ai-and-check-monthly-costs) | Download an estimate with hosting, storage and reported AI usage. Check the missing counts. |
 
-Press **Command K** or **Ctrl K** in the workspace to open search. Try “Calendar”, “Sheets”, “Pages” or the name of a guided workflow. Choose the matching destination. Internal accounts see Team space shortcuts. Guided forms depend on your model permissions.
+Press **Command K** or **Ctrl K** in the workspace to open search. Try “Calendar”, “Sheets”, “Pages”, “Team inbox” or the name of a guided workflow. Choose the matching destination. Internal accounts see Team space shortcuts. Guided forms depend on your model permissions.
 
 ## From a message to a decision
 

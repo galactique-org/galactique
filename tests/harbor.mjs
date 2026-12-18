@@ -152,7 +152,10 @@ try {
   assert.equal(await count(), before)
   if (!live && process.argv.includes('--coverage'))
     await (await import('./demo-coverage.mjs')).demoCoverage(page)
-  else if (!live) await (await import('./team-browser.mjs')).teamScenarios(page)
+  else if (!live) {
+    await (await import('./team-browser.mjs')).teamScenarios(page)
+    await (await import('./mail-browser.ts')).sampleMailbox(page)
+  }
   assert.deepEqual(failures, [])
   console.log(
     'Public demo is sandboxed. Recorded AI, admin, role switching, private edit, reset and zero external requests passed.',

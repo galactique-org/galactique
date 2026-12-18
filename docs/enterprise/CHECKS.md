@@ -4,6 +4,14 @@
 
 The beta uses fictional data. The checks below cover particular workflows and failure cases. A screen opening successfully does not prove every button, permission combination, file format or operational limit.
 
+## Personal mail checks
+
+The local build with Mail passed 426 Node tests and the full browser suite. The homepage test checked 10 tour screens and 163 catalog entries at both widths. The navigation sweep covered 131 distinct public destinations at both widths, with 1,089 screen, account and width combinations overall. The standalone demo also completed a mobile reply with an attachment while network access was blocked.
+
+[Mail](../MAIL.md) adds T10 after the initial review below. Run `node tests/mail-loopback.ts` with OpenSSL available in a disposable process to exercise the IMAP and SMTP clients against local TLS fixtures. Only that Node process trusts the temporary certificate. The [provider tests](../../tests/mail.test.ts) simulate Microsoft and Google. The [browser scenarios](../../tests/mail-browser.ts) exercise practice mode and a simulated managed connection. No test sends public mail.
+
+After `npm run build`, run `node tests/mail-loopback.ts --browser` with Chrome installed. An employee signs in, recovers from a rejected domain, reads a message, sends a fictional receipt and disconnects. The test checks the sender, recipient, subject, text and attachment bytes in both the SMTP submission and the IMAP Sent copy.
+
 ## December 18 local review
 
 The [workflow review](REVIEW.md) covers the redesigned discussion, shared mail, calendar, pages, worksheet and budget. The local Node suite passed 422 tests. The [homepage test](../../tests/home-browser.mjs) checked 10 tour screens and 162 catalog entries at 1,360 and 390 pixels. The [navigation sweep](../../tests/demo-coverage.mjs) now checks 130 distinct public catalog destinations at desktop and 375-pixel widths and checks for page overflow. It passed 1,060 screen, account and width combinations including the administrator and 31 demo accounts.

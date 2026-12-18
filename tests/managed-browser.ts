@@ -13,7 +13,7 @@ import { openAI } from '../server/openai.ts'
 const origin = 'https://workspace.example.org'
 type Input = { method: string; url: string; headers: Record<string, string>; body?: string | null }
 type Output = { status: number; headers: Record<string, string>; body: Buffer }
-export async function fixture(hosting = false) {
+export async function fixture(hosting = false, mail?: import('../server/mail.ts').MailService) {
   const base = hosting ? 'https://beta.galactique.org' : origin
   const config = {
     tenant: hosting ? 'beta' : 'north',
@@ -58,6 +58,7 @@ export async function fixture(hosting = false) {
   const workerToken = randomBytes(32).toString('hex')
   const ownerAuth = { workerDigest: digest(workerToken) }
   const app = await customer({
+    mail,
     ownerAuth,
     db: await restricted(db),
     config,

@@ -13,6 +13,7 @@ Node application                  private port 4310
     |-- PostgreSQL 17             private network, persistent volume
     |-- OpenAI Responses API      outbound HTTPS when enabled
     |-- identity introspection    optional outbound HTTPS
+    |-- personal mail            optional outbound IMAP and SMTP over TLS or HTTPS
     |
 Periodic jobs and escalation checks in the same Node process
 
@@ -135,6 +136,10 @@ The provided Caddy configuration supports direct workspace sign-in. Corporate br
 ```
 
 This adapter checks active status, expiry, issuer, audience, allowed client, subject and the `galactique` scope. It requires the provider to return these fields and a Bearer token type. Confirm the exact contract against the provider and [RFC 7662](https://www.rfc-editor.org/rfc/rfc7662.html). Test an expired, revoked and wrong-audience token. The adapter disables workspace key sign-in. It does not implement an OAuth browser redirect or provision provider accounts.
+
+## Optional personal mail
+
+On a dedicated installation with browser sessions, [configure the Mail client](MAIL.md#install-on-a-dedicated-workspace) to use a company-operated IMAP and SMTP service or delegated cloud access. Mount the optional configuration only on the application. Outbound mail connections are separate from the public HTTPS listener. The public demo has no live mail service.
 
 ## Operating checks
 

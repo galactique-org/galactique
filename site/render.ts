@@ -54,7 +54,7 @@ export const tour = [
     copy: 'Create a task from a channel message and give the service desk a clear title. The discussion and its files stay with the original team.',
     features: [
       'Reply in threads and react to messages',
-      'Read shared mail and plan meetings by day or week',
+      'Share a team inbox or connect your own mail server on a dedicated installation',
     ],
     alt: 'A channel conversation with a task, a reaction and a reply in the thread',
   },

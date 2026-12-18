@@ -1,3 +1,4 @@
+import { callback, type MailService } from './mail.ts'
 import { betaDomain } from '../shared/brand.ts'
 import type { OwnerConfig } from './owner.ts'
 import { operatorDomain } from '../shared/hosting.ts'
@@ -98,6 +99,7 @@ export async function work(db: Store, config: Deployment, now = Date.now()) {
 type Options = {
   db: Store
   config: Deployment
+  mail?: MailService
   ownerAuth?: OwnerConfig
   allowImpersonation?: boolean
   brain?: Brain
@@ -108,6 +110,7 @@ export async function customer({
   db,
   config,
   ownerAuth,
+  mail,
   allowImpersonation = false,
   brain,
   external,
@@ -115,6 +118,10 @@ export async function customer({
 }: Options) {
   check(!!external === !!config.introspection, 'Invalid authentication configuration')
   const beta = config.tenant === 'beta' && config.origin === 'https://' + betaDomain && !external
+  check(
+    !mail || (!external && !beta && config.origin !== 'https://' + betaDomain),
+    'Mail requires a dedicated browser workspace',
+  )
   const sessions = new Sessions(db, config, external, false, ownerAuth)
   const operatorSessions = new Sessions(db, config, undefined, true, ownerAuth)
   const checkDb = () =>
@@ -183,6 +190,22 @@ export async function customer({
         check(url.origin === origin && req.headers.host === url.host, 'Unexpected host', 403)
         check(!req.headers.origin || req.headers.origin === origin, 'Unexpected origin', 403)
         check(['GET', 'POST', 'PATCH'].includes(method), 'Unsupported method', 405)
+        if (
+          mail &&
+          method === 'GET' &&
+          ['/mail-return/google', '/mail-return/microsoft'].includes(path)
+        ) {
+          const nonce = crypto.randomUUID()
+          res.setHeader(
+            'Content-Security-Policy',
+            "default-src 'none'; script-src 'nonce-" +
+              nonce +
+              "'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'",
+          )
+          res.setHeader('Content-Type', 'text/html; charset=utf-8')
+          res.end(callback(nonce))
+          return
+        }
         if (!path.startsWith('/api/')) {
           check(method === 'GET', 'Unsupported method', 405)
           if (beta && !operator && ['/workspace', '/workspace/', '/index.html'].includes(path)) {
@@ -307,6 +330,7 @@ export async function customer({
               'operations',
               'recovery',
               'impersonation',
+              'mail',
               'acting',
               'trial-requests',
               'instance-request',
@@ -321,6 +345,7 @@ export async function customer({
           check(method === 'POST', 'POST required', 405)
           if (path === '/api/session') throttle('login', 60)
           send(await sessions.session(req, res, await payload(req), path.endsWith('/end')))
+          mail?.disconnect(sessions.cookie(req))
           return
         }
         if (path === '/api/recovery/redeem' || path === '/api/recovery/enroll') {
@@ -391,6 +416,30 @@ export async function customer({
             403,
           )
           send(await db.transaction((q) => accountActivity(q, actor, url.searchParams)))
+          return
+        }
+        if (route === 'mail') {
+          check(
+            mail && path === '/api/mail' && method === 'POST' && !acting && !req.headers.authorization,
+            'Personal mail unavailable',
+            403,
+          )
+          area = 'mail'
+          const key = sessions.cookie(req)
+          const expires = await db.transaction(async (q) => {
+            const person = await resolveIdentity(q, actor)
+            check(person.role !== 'external', 'Internal account required', 403)
+            const [session] = await q<{ expires: string }>(
+              'SELECT expires FROM galactique_sessions WHERE digest=$1 AND subject=$2',
+              [key, actor.subject],
+            )
+            check(session && Number(session.expires) > Date.now(), 'Sign in again', 401)
+            return Number(session.expires)
+          })
+          if (['authorize', 'connect', 'finish'].includes(body?.action))
+            throttle('mail-login:' + key, 10)
+          if (body?.command?.action === 'send') throttle('mail-send:' + key, 15)
+          send(await mail.handle(key, expires, body))
           return
         }
         if (route === 'users') {
@@ -491,6 +540,8 @@ export async function customer({
                 externalLogin: !!external,
                 passkeys: sessions.passkeys,
                 internalTesting: beta,
+                mailEnabled:
+                  !!mail && !acting && !req.headers.authorization && value.user.role !== 'external',
                 canImpersonate: enabled && !acting && value.user.role === 'admin',
                 impersonatedBy: actor.impersonation?.administrator,
                 canRecover:
@@ -539,6 +590,7 @@ export async function customer({
   )
   let running: Promise<void> | undefined
   function tick() {
+    mail?.expire()
     if (!draining && !running)
       running = work(db, config)
         .catch(() => {

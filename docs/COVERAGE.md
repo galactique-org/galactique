@@ -251,7 +251,7 @@ Guide | Responsible group | Business outcome
 
 ## Business scope
 
-The [workflow register](enterprise/WORKFLOWS.md) describes 98 outcomes. The [offline explorer](enterprise/index.html) lets a reviewer select a pilot and export its requirements. Each row below points to a local test or implementation. A customer still needs to verify its own variants and exception paths.
+The [workflow register](enterprise/WORKFLOWS.md) describes 99 outcomes. The [offline explorer](enterprise/index.html) lets a reviewer select a pilot and export its requirements. Each row below points to a local test or implementation. A customer still needs to verify its own variants and exception paths.
 
 ## What each workflow cites
 
@@ -266,7 +266,7 @@ Customer, sales and marketing | 14 | — | C01, C02, C03, C04, C05, C06, C07, C0
 People and workforce | 16 | H12 | H01, H02, H03, H04, H05, H06, H07, H08, H09, H10, H11, H13, H14, H15, H16 | —
 Procurement and finance | 14 | — | F01, F02, F03, F04, F05, F06, F07, F08, F09, F10, F11, F12, F13, F14 | —
 Governance and delivery | 8 | — | G01, G02, G03, G04, G05, G06, G07, G08 | —
-Team collaboration and reporting | 9 | T01, T03, T04, T05, T06, T08, T09 | T02, T07 | —
+Team collaboration and reporting | 10 | T01, T03, T04, T05, T06, T08, T09, T10 | T02, T07 | —
 Other suites and industry workflows | 7 | — | B01, B02, B03, B04, B05, B06, B07 | —
 
 ## Evidence by outcome
@@ -401,6 +401,7 @@ T06 | Reschedule an occurrence and export the calendar | Meeting organizer | Par
 T07 | Sign off a monthly result and present the board | Report owner | Partial | [tests/customer.test.ts](../tests/customer.test.ts)
 T08 | Export an authorized copy of team work | Workspace owner | Partial | [tests/team-browser.mjs](../tests/team-browser.mjs)
 T09 | Calculate a shared worksheet | Team editor | Partial | [tests/team-browser.mjs](../tests/team-browser.mjs)
+T10 | Work in a personal mailbox | Mail administrator | Partial | [tests/mail-browser.ts](../tests/mail-browser.ts)
 
 ### Other suites and industry workflows
 
@@ -420,6 +421,7 @@ These checks cover selected paths in the beta. Treat the remaining conditions as
 
 Workflow | Current exercise | Still to verify | Test file
 --- | --- | --- | ---
+Personal mail | A fictional provider exercises sign-in, inbox, reply and disconnect. A separate loopback check verifies IMAP and SMTP over TLS. | Verify consent, folder mapping, delivery, retention and offboarding with the intended mail service. | [mail-browser.ts](../tests/mail-browser.ts)
 Calendar handoff | Review an event and download it from a scheduled record. | Confirm the intended destination received one event and verify consent before a later update. | [workspace-browser.ts](../tests/workspace-browser.ts)
 Task reassignment | The Agent suggests a colleague using open work counts. An operator reviews the transfer. | Revoke the proposed assignee’s access between review and execution and recover the outstanding work. | [agent.test.ts](../tests/agent.test.ts)
 Developer workspace | Start an expiring local workspace with synthetic records. | Rehearse promotion to a separate installation with independent review and a rollback. | [isolation.test.ts](../tests/isolation.test.ts)

@@ -39,6 +39,7 @@ import type { Panel } from './common'
 export function Quick({ panel }: { panel: Panel }) {
   const {
     externalLogin,
+    mailEnabled,
     passkeys,
     internalTesting,
     canRecover,
@@ -79,7 +80,10 @@ export function Quick({ panel }: { panel: Panel }) {
       ? []
       : [
           ['Team space', 'team', 'channels discussion chat team messages'],
-          ['Mail', 'team?kind=mail', 'inbox shared mailbox email'],
+          ...(mailEnabled || window.harbor || window.portable
+            ? [['Mail', 'mail', 'inbox email gmail microsoft 365 imap sent']]
+            : []),
+          ['Team inbox', 'team?kind=mail', 'inbox shared mailbox internal mail'],
           ['Calendar', 'team?kind=mail&view=calendar', 'meetings schedule agenda'],
           ['Pages', 'team?kind=channels&view=pages', 'docs documents word processor'],
           ['Sheets', 'team?kind=channels&view=grid', 'spreadsheet formulas'],

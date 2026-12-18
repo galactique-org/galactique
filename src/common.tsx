@@ -60,6 +60,7 @@ export type Panel = {
 export type Session = Snapshot & {
   queueVisit: (id: string, draft?: DraftVisit) => void
   visits: Record<string, DraftVisit>
+  mailEnabled?: boolean
   passkeys?: boolean
   internalTesting?: boolean
   canRecover?: boolean

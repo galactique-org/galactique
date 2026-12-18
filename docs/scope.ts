@@ -2,6 +2,12 @@
 // column names the evidence a deployment still needs before relying on it.
 export const acceptance = [
   [
+    'Personal mail',
+    'A fictional provider exercises sign-in, inbox, reply and disconnect. A separate loopback check verifies IMAP and SMTP over TLS.',
+    'Verify consent, folder mapping, delivery, retention and offboarding with the intended mail service.',
+    'mail-browser.ts',
+  ],
+  [
     'Calendar handoff',
     'Review an event and download it from a scheduled record.',
     'Confirm the intended destination received one event and verify consent before a later update.',

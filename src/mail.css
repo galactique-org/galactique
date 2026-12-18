@@ -1,0 +1,333 @@
+.mc {
+  container: personal / inline-size;
+}
+.mcTop,
+.mcTools,
+.mcPager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.mcTop {
+  margin: 4px 0 20px;
+}
+.mcTop .row,
+.mcTools,
+.mcPager {
+  min-width: 0;
+}
+.mcAddress {
+  font-size: 13px;
+  color: #465877;
+  overflow-wrap: anywhere;
+}
+.mc .icon svg {
+  width: 17px;
+  height: 17px;
+}
+.mcSetup {
+  max-width: 540px;
+  padding: 34px;
+  margin: 6vh auto;
+  gap: 18px;
+}
+.mcSetup p,
+.mcBlank p {
+  color: #53627e;
+  line-height: 1.6;
+}
+.mcSetup form {
+  padding-block: 17px;
+  border-block: 1px solid var(--line);
+}
+.mcSetup form input {
+  margin-top: 6px;
+  width: 100%;
+}
+.mcSetup form label {
+  display: block;
+}
+.mcLogo {
+  width: 52px;
+  height: 52px;
+  background: #ecf2ff;
+  color: #345ff4;
+  border-radius: 15px;
+  display: grid;
+  place-items: center;
+}
+.mcError,
+.mcSetup [role='alert'] {
+  padding: 13px 15px;
+  background: #fff0e6;
+  color: #803e20;
+  margin-bottom: 14px;
+  border-radius: 9px;
+}
+.mcSplit {
+  display: grid;
+  grid-template-columns: clamp(325px, 35%, 435px) minmax(0, 1fr);
+  height: max(530px, calc(100dvh - 195px));
+  overflow: hidden;
+}
+.mcList,
+.mcPane {
+  min-width: 0;
+  min-height: 0;
+}
+.mcList {
+  border-right: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+}
+.mcFolders {
+  display: flex;
+  gap: 6px;
+  padding: 18px 15px 10px;
+}
+.mcFolders button {
+  padding: 10px 0;
+  flex: 1;
+  border-radius: 8px;
+  text-align: center;
+  color: #54657c;
+  font-weight: 550;
+  font-size: 13px;
+}
+.mcFolders button:hover,
+.mcRow:hover {
+  background: #f6f8fc;
+}
+.mcFolders button[aria-pressed='true'] {
+  background: #eaf0ff;
+  color: #244ddc;
+}
+.mcFind {
+  position: relative;
+  margin: 2px 16px 14px;
+}
+.mc .mcFind input[type='search'] {
+  padding-left: 36px;
+  width: 100%;
+  height: 38px;
+}
+.mcFind button {
+  position: absolute;
+  left: 4px;
+}
+.mcRows,
+.mcPane {
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.mcRows {
+  flex: 1;
+  border-top: 1px solid var(--line);
+}
+.mcZero,
+.mcBlank {
+  padding: 40px 15px;
+  text-align: center;
+  color: #68758b;
+}
+.mcBlank {
+  min-height: 100%;
+  align-items: center;
+  justify-content: center;
+}
+.mcBlank h2 {
+  color: #203052;
+  margin-top: 8px;
+}
+.mcRows .mcRow {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 16px 16px 16px 19px;
+  border-bottom: 1px solid var(--line);
+  border-left: 3px solid transparent;
+}
+.mcNew::before {
+  content: '';
+  background: var(--blue);
+  border-radius: 50%;
+  width: 6px;
+  height: 6px;
+  position: absolute;
+  left: 6px;
+  top: 26px;
+}
+.mcRow[aria-pressed='true'] {
+  background: #edf3ff;
+  border-left-color: var(--blue);
+}
+.mcRow:focus-visible {
+  outline-offset: -3px;
+}
+.mcLines {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  text-align: left;
+}
+.mcLines .row {
+  gap: 7px;
+}
+.mcLines .clip {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.mcLines small {
+  white-space: nowrap;
+  font-size: 12px;
+}
+.mcLines b {
+  font-weight: 550;
+}
+.mcNew .mcLines .clip.grow {
+  font-weight: 680;
+  color: #122341;
+}
+.mcPager,
+.mcTools {
+  border-top: 1px solid var(--line);
+  padding: 10px 16px;
+  background: #fbfcfe;
+}
+.mcTools {
+  border-top: none;
+  border-bottom: 1px solid var(--line);
+  gap: 5px;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+.mcReader {
+  overflow-wrap: anywhere;
+}
+.mcContent,
+.mcCompose {
+  padding: 30px clamp(18px, 4cqw, 60px);
+  gap: 22px;
+}
+.mcContent h1 {
+  font-size: 24px;
+  letter-spacing: -0.6px;
+}
+.mcContent .mcWho {
+  gap: 3px;
+  min-width: 0;
+}
+.mcText {
+  white-space: pre-wrap;
+  line-height: 1.75;
+  min-height: 115px;
+  font-size: 15px;
+  color: #263651;
+}
+.mcPane .btn {
+  max-width: 100%;
+  white-space: normal;
+  height: auto;
+  min-height: 36px;
+  overflow-wrap: anywhere;
+}
+.mcPane .mcBack {
+  display: none;
+}
+.mcCompose {
+  min-height: 100%;
+  gap: 14px;
+}
+.mcCompose .mcField {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 66px minmax(0, 1fr);
+  color: #69788f;
+  border-bottom: 1px solid var(--line);
+}
+.mc .mcField input,
+.mcCompose textarea {
+  background: none;
+  border: 0;
+  color: var(--ink);
+  width: 100%;
+}
+.mcCompose textarea {
+  flex: 1;
+  min-height: 145px;
+  resize: vertical;
+  line-height: 1.65;
+  padding: 12px 0;
+}
+.mcAttach {
+  position: relative;
+  cursor: pointer;
+  overflow: hidden;
+}
+.mcAttach input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.mcAttach:focus-within {
+  outline: 2px solid var(--blue);
+}
+@container personal (max-width:760px) {
+  .mcTop {
+    margin-bottom: 12px;
+    gap: 6px;
+  }
+  .mcTop h1 {
+    font-size: 23px;
+  }
+  .mcTop .row.wrap {
+    gap: 7px;
+  }
+  .mcTop small {
+    order: 4;
+  }
+  .mcSplit {
+    grid-template-columns: 1fr;
+    height: max(465px, calc(100dvh - 235px));
+  }
+  .mcSplit:not(.mcSelected) .mcPane,
+  .mcSelected .mcList {
+    display: none;
+  }
+  .mcPane .mcBack {
+    display: inline-flex;
+  }
+  .mcList {
+    border: 0;
+  }
+  .mcTools {
+    gap: 3px;
+    padding: 8px;
+  }
+  .mcContent,
+  .mcCompose {
+    padding: 18px;
+    gap: 12px;
+  }
+  .mcPane .mcContent h1 {
+    font-size: 20px;
+  }
+  .mcTop .btn,
+  .mcCompose .btn {
+    padding-inline: 10px;
+  }
+  .mcSetup {
+    padding: 20px;
+  }
+}

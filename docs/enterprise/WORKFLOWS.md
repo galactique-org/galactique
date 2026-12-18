@@ -1021,6 +1021,17 @@ Wave 4 · Partial · Team editor
 
 **Local evidence** [tests/team-browser.mjs](../../tests/team-browser.mjs)
 
+### T10 · Work in a personal mailbox
+
+Wave 4 · Partial · Mail administrator
+
+- **Today** Internal users on a configured dedicated server can connect one account per session, search and open mail, set flags, archive, reply and send text with attachments. A company can operate its own IMAP and SMTP service. The public demo and portable app use fictional mail.
+- **Test** Check delivery, bounces, account revocation, recovery after restart and message migration on a controlled company domain. Verify all enabled providers with pilot accounts before cutover.
+- **Agent** No agent reads, summarizes or sends personal mail.
+- **Carry over** Domain ownership, mailbox identities, aliases, folders, delivery policy and archive retention.
+
+**Local evidence** [tests/mail-browser.ts](../../tests/mail-browser.ts)
+
 ## Other suites and industry workflows
 
 ### B01 · Move mail, shared calendars and documents

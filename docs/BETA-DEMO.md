@@ -2,6 +2,10 @@
 
 The [public beta](https://beta.galactique.org) contains Harbor, a fictional company with 31 roles and 460 records across 106 record types. No login is needed. Use synthetic data only. Each tab has a separate database. Reloading starts over.
 
+## Try a personal mailbox
+
+Choose **[Mail](https://beta.galactique.org/#mail)** as admin. Open “Morning dispatch notes” and choose **Reply**. Type “Meet at 11” and select **Simulate send**. Check the reply in Sent. Reloading resets this fictional mailbox. The [mail guide](MAIL.md) covers private connections on dedicated installations.
+
 ## Open two roles
 
 Choose **Impersonate user** and select **demo.sam**. To switch roles, choose **Return to admin**, then impersonate **demo.james** in the same tab. Save your work before switching. The amber banner shows the current role.

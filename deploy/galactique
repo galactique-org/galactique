@@ -4,7 +4,12 @@ umask 077
 cd "$(dirname "$0")"
 export GALACTIQUE_HOME="${GALACTIQUE_HOME:-/etc/galactique}"
 [[ -s $GALACTIQUE_HOME/settings && $(stat -c %a "$GALACTIQUE_HOME") == 700 ]] || { echo 'Private configuration missing or permissions incorrect.' >&2; exit 1; }
-compose() { docker compose --env-file "$GALACTIQUE_HOME/settings" -f compose.yaml "$@"; }
+compose_files=(-f compose.yaml)
+# Keep the optional app-only secret mount across upgrades and restarts.
+if [[ -f $GALACTIQUE_HOME/mail.yaml ]]; then
+  compose_files+=(-f "$GALACTIQUE_HOME/mail.yaml")
+fi
+compose() { docker compose --env-file "$GALACTIQUE_HOME/settings" "${compose_files[@]}" "$@"; }
 case "${1:-}" in
   up|activate)
     compose config --quiet

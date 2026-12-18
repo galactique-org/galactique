@@ -1,5 +1,7 @@
 # Workflow review · December 18, 2026
 
+**Follow-up.** [Personal Mail](../MAIL.md) adds a separate client for company-operated IMAP and SMTP or cloud accounts. T10 brings the register to 99 outcomes. Counts below describe the initial collaboration review.
+
 **Local result.** Team space now supports an end-to-end handoff from a chat message to a task, a formatted decision and a report. Teams can paste an existing table into Sheets, work through a shared inbox and schedule a timed meeting. These are the five areas reviewed in depth. The broader product has much stronger evidence for individual business rules than for the experience of doing a whole job.
 
 [Try the exercises](TEAM.md) · [Find a workflow and its test](../COVERAGE.md#what-each-workflow-cites) · [Reproduce the checks](CHECKS.md)

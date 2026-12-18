@@ -1,3 +1,4 @@
+import { managedMail } from './mail-browser.ts'
 import { workspaceBrowser } from './workspace-browser.ts'
 import { enterpriseBrowser } from './enterprise-browser.ts'
 import { companyBrowser } from './company-browser.ts'
@@ -26,6 +27,7 @@ try {
   await hostingBrowser(await browser.newPage())
   await managedBrowser(await browser.newPage())
   await sharedTeam(browser)
+  await managedMail(browser)
   const retryPage = await browser.newPage()
   await retryPage.goto(portable)
   await retryLocalAnswer(retryPage)

@@ -1,3 +1,5 @@
+import { PersonalMail } from './mail'
+import { Mail } from 'lucide-react'
 import { labelFor } from './locale'
 import { Practice } from './practice'
 import { Building2 } from 'lucide-react'
@@ -94,6 +96,7 @@ const labels: Record<string, string> = {
   planning: 'Portfolio planning',
   practice: 'Practice company',
   team: 'Team space',
+  mail: 'Mail',
   company: 'Company workspace',
   ledger: 'General ledger',
   staffing: 'People & leave',
@@ -137,6 +140,7 @@ function Brand() {
 export function Shell({ route }: { route: string }) {
   const {
     workspace,
+    mailEnabled,
     impersonatedBy,
     visits,
     show,
@@ -156,6 +160,7 @@ export function Shell({ route }: { route: string }) {
     [key, id] = path.split('/')
   const schema = key === 'table' && Object.hasOwn(byKey, id) ? byKey[id] : undefined
   const outside = isExternal(user)
+  const personalMail = !!(mailEnabled || window.harbor || window.portable)
   const tools = toolsFor(user, Object.values(byKey))
   const choices = analysisChoices(user, Object.values(byKey))
   const reports = subjectsFor(user, Object.values(byKey))
@@ -246,6 +251,12 @@ export function Shell({ route }: { route: string }) {
           )}
           {!outside && (
             <>
+              {personalMail && (
+                <a className={key === 'mail' ? 'selected' : ''} href="#mail">
+                  <Mail />
+                  Mail
+                </a>
+              )}
               <a className={key === 'team' ? 'selected' : ''} href="#team">
                 <MessageSquareText />
                 Team space
@@ -531,6 +542,8 @@ export function Shell({ route }: { route: string }) {
             <ProductHome section={key} />
           ) : key === 'learn' ? (
             <Learning />
+          ) : key === 'mail' && personalMail ? (
+            <PersonalMail key={user.name} />
           ) : key === 'team' ? (
             <TeamSpace key={user.name + '-' + params} params={params || ''} />
           ) : key === 'company' ? (

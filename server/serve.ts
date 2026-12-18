@@ -1,3 +1,4 @@
+import { mailConfig, mailService } from './mail.ts'
 import { hostedOwnerSite, ownerConfig } from './owner.ts'
 import { readFile } from 'node:fs/promises'
 import { connection } from './storage.ts'
@@ -52,7 +53,17 @@ async function run() {
       'OpenAI key file required unless local commands are explicitly enabled',
     )
     const external = config.introspection ? introspector(config, await file('introspection')) : undefined
+    const connectionFile = await readFile('/run/secrets/mail', 'utf8').catch(
+      (e: NodeJS.ErrnoException) => {
+        if (e.code !== 'ENOENT') throw e
+      },
+    )
+    const mail =
+      connectionFile === undefined
+        ? undefined
+        : mailService(config.origin, mailConfig.parse(JSON.parse(connectionFile)))
     const app = await customer({
+      mail,
       db,
       config,
       brain,

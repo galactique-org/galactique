@@ -8,7 +8,7 @@ The [product tour](https://galactique.org/#tour) links straight to the [board](h
 
 In the portable app or a new company workspace, open **Team space → Channels**. Enter “Dock rollout” as the channel name. Keep the suggested code and visibility period, then choose **Create**. For a separate calendar, switch to **Mail & calendar** and create a mailbox named “Seattle operations”. Owners can add internal accounts in **People**. Save or publish before leaving a space. The portable file retains saved work locally in one browser. A company installation shares saved work with authorized accounts.
 
-Use **Focus mode** beside Export for extra space. Escape returns to the normal layout. On a phone, scroll the tab strip sideways for more tools. From another workspace, use **Command K** or **Ctrl K** and search for “Pages”, “Sheets”, “Mail” or “Calendar”. The shortcut opens the first available channel or mailbox. Select a different one from the picker.
+Use **Focus mode** beside Export for extra space. Escape returns to the normal layout. On a phone, scroll the tab strip sideways for more tools. From another workspace, use **Command K** or **Ctrl K** and search for “Pages”, “Sheets”, “Team inbox” or “Calendar”. The shortcut opens the first available channel or mailbox. Select a different one from the picker.
 
 ## From a delivery delay to a monthly report
 
@@ -72,11 +72,13 @@ The board and reports require permission to work with the Tasks model. A removed
 
 ## Shared mail and calendar
 
+For personal email, open **[Mail](../MAIL.md)** from the main navigation. The shared inbox below is for internal team handoffs. Connecting personal mail never grants this team access to it.
+
 Choose **Mail & calendar → Inbox**. Select “Dock 4 pickup hours” in the list. On desktop use Up and Down to move between messages. On a phone use **Back to messages** to return to the list. Choose **Confirm receipt**. Editors can see acknowledgments. Choose **Compose**, enter “Friday handoff” and “Two crates ready”, then **Minimize draft → Resume draft → Deliver internally**. Everyone with team access to this mailbox can read the message. Use the flag to move it to **Follow up**. Search that folder for “crates”, reply and archive the message. Folder moves affect the whole mailbox. Replies stay hidden from guests.
 
 **Compose → Load plain text email** reads a single-part UTF-8 .eml file up to 64 KB into a draft. Review the subject and text before sharing. Addresses and original sender permissions are omitted. The original subject and body identify a repeat import within this mailbox. The same content from different senders counts as one message. HTML, multipart mail and attachments require a separate migration path. **Email text copy** downloads the current subject and body as a new message file with a placeholder sender. This is a text copy for review. Save the original email separately if you need its delivery metadata.
 
-Mail, guest access and replies are internal to this installation. External delivery, bounce handling, identity federation and synchronization with other providers remain open.
+Shared inbox messages, guest access and replies stay within this installation. Use the personal Mail client for external email.
 
 ![Seattle operations inbox with five messages and pickup hours in the reading pane](team-inbox.png)
 

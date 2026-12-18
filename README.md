@@ -10,6 +10,10 @@ The public demo opens immediately without a key. Start as admin, switch roles an
 
 For your company, request a dedicated address, server and database. After verification and setup, the first administrator receives a private setup link, creates a passkey and can invite internal users by role. Sign in at your own company address. Local commands work immediately. Live AI is optional and uses your installation’s provider configuration.
 
+## Use your own mail server
+
+**[Mail](docs/MAIL.md)** works with a company-run IMAP and SMTP service. A dedicated installation can also offer Gmail or Microsoft 365. Try the [practice mailbox](https://beta.galactique.org/#mail) with fictional data. Messages stay in the demo tab. **Team space → Mail & calendar** remains an internal team inbox.
+
 ## Try Team space
 
 [Open Dock rollout](https://beta.galactique.org/#team?kind=channels&code=DOCK). Turn a message into a task, put it in a sprint, record a decision and open the result in a monthly report. Format a page, paste a table into Sheets or model shipping costs in Budget. In Mail & calendar, read the shared inbox or pick an hour on the weekly calendar. Follow the [Team space walkthrough](docs/enterprise/TEAM.md) to bring in a backlog, Word paragraphs, a single Excel budget or a plain text email. [See what was tested](docs/enterprise/CHECKS.md) and try the monthly cost estimate in Agent studio.

@@ -63,7 +63,7 @@ export const areas: Area[] = [
     intro:
       'Follow a delivery problem from a private discussion to a service task, a shared decision and a monthly review. Start in Dock rollout or open Seattle operations inbox.',
     scope:
-      'Use one demo tab for the whole exercise. A managed workspace supports multiple signed-in editors and scheduled reports. Task permissions apply separately. Guests see only the latest content shared with them. Mail stays internal and calendar files send no invitations.',
+      'Use one demo tab for the whole exercise. A managed workspace supports multiple signed-in editors and scheduled reports. Task permissions apply separately. Guests see only the latest content shared with them. Team inbox replies stay internal. The separate Mail demo simulates sending. A dedicated installation can connect a personal mailbox. Calendar files send no invitations.',
     workflows: '',
     features: [
       team(
@@ -112,6 +112,13 @@ export const areas: Area[] = [
         'Budget',
         'T04',
         'sheet',
+      ),
+      preview(
+        'Use a personal mailbox',
+        'Search, read, reply, attach files and move messages. The demo simulates delivery. A configured company installation can connect to its own IMAP and SMTP server, Gmail or Microsoft 365.',
+        'Mail → Inbox',
+        'mail',
+        'T10',
       ),
       team(
         'Acknowledge and file shared mail',
