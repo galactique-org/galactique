@@ -1,6 +1,6 @@
 {
   "name": "galactique",
-  "description": "Galactique is a nonprofit platform for service requests, approvals and team workflows.",
+  "description": "Galactique is an open-source platform for service requests, approvals and team workflows.",
   "homepage": "https://galactique.org",
   "type": "module",
   "version": "0.5.0",

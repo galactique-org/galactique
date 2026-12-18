@@ -6,7 +6,7 @@
 
 ## December 16 local rename
 
-Galactique is the new name of the nonprofit product. The planned public address is `https://galactique.org`. The [beta](BETA.md) moved to beta.galactique.org on December 16, 2026. The local build and 389 Node tests passed. In an offline Chrome profile, the renamed demo reopened a sample incident from each of the previous build’s two workspaces. No live deployment, DNS change or data migration was part of this check.
+Galactique is the new name of the open-source product. The planned public address is `https://galactique.org`. The [beta](BETA.md) moved to beta.galactique.org on December 16, 2026. The local build and 389 Node tests passed. In an offline Chrome profile, the renamed demo reopened a sample incident from each of the previous build’s two workspaces. No live deployment, DNS change or data migration was part of this check.
 
 ## December 15 hosted beta release
 

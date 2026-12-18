@@ -63,7 +63,7 @@ test('feature editions are current, self-contained and have valid destinations',
   assert(read('product/index.html') === html, 'Refresh the searchable guide with npm run features')
   assert(read('FEATURES.md') === md, 'Refresh Markdown with npm run features')
   for (const guide of [html, md]) {
-    assert.match(guide, /Galactique is a nonprofit/)
+    assert.match(guide, /Galactique is an open-source platform/)
     assert.doesNotMatch(guide, /ServiceTomorrow|servicenowbeta\.com/i)
   }
   assert(!/\bsrc="(?!data:image\/png;base64,)/.test(html), 'Guide assets must load offline')

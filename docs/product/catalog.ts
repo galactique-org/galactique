@@ -892,7 +892,7 @@ export const availability = {
     'These workflows are on the hosted beta and in the portable build. Beta administrators can use Impersonate user or separate demo sign-ins. The portable demo includes one-click role switching.',
 }
 export const summary =
-  'Galactique is a nonprofit platform for managing service requests and approvals. Ask Agent what needs attention, review a proposed change and follow a request through to completion.'
+  'Galactique is an open-source platform for managing service requests and approvals. Ask Agent what needs attention, review a proposed change and follow a request through to completion.'
 export const limits =
   'Use fictional data in the beta and portable demo. All 85 tracked enterprise outcomes have partial coverage. None has passed a customer review for retiring an existing system.'
 

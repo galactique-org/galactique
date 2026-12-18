@@ -2,7 +2,7 @@
 
 [Search the guide](product/index.html) · [0.5 walkthrough](WORKFLOWS.md) · [Practice company](enterprise/PRACTICE.md) · [Company workspace](enterprise/COMPANY.md)
 
-Galactique is a nonprofit platform for managing service requests and approvals. Ask Agent what needs attention, review a proposed change and follow a request through to completion.
+Galactique is an open-source platform for managing service requests and approvals. Ask Agent what needs attention, review a proposed change and follow a request through to completion.
 
 **December 16, 2026** · Use fictional data in the beta and portable demo. All 85 tracked enterprise outcomes have partial coverage. None has passed a customer review for retiring an existing system.
 

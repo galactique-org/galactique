@@ -138,7 +138,7 @@ def example(n, title, topic, intro, image, stats, stories, caption):
 
 page(1, "What your teams can do today", "Product overview     /     0.5 + hosted beta", True)
 line(LEFT, 111, "Who needs to act next?", BOLD, 37, WHITE)
-para(LEFT, 143, 510, "Galactique is a nonprofit platform for service requests and approvals. Ask Agent what needs attention and review each proposed change before it takes effect.",
+para(LEFT, 143, 510, "Galactique is an open-source platform for service requests and approvals. Ask Agent what needs attention and review each proposed change before it takes effect.",
      13, 19, "#dde8ff", until=183)
 bottom = screen("agent.png", 213, 462)
 assert bottom < 550

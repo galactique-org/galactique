@@ -25,6 +25,11 @@ button {
   text-decoration: none;
   cursor: pointer;
 }
+.source {
+  color: var(--blue);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 a:hover {
   color: var(--blue);
 }
