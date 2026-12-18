@@ -10,7 +10,7 @@ Galactique is an open-source platform for managing service requests and approval
 
 - **0.5** · Features in the 0.5 release. The screens you see depend on your role, deployment and configuration.
 - **Managed 0.5** · Requires a managed workspace and the relevant permissions. The portable demo allows role switching and self-approval on sample records.
-- **New in beta** · These workflows are on the hosted beta and in the portable build. Beta administrators can use Impersonate user or separate demo sign-ins. The portable demo includes one-click role switching.
+- **New in beta** · These workflows are on the hosted beta and in the portable build. In the public demo, choose Impersonate user to switch roles in the same tab. Reloading resets the demo. The portable demo includes one-click role switching.
 
 Menu links open the [public demo](BETA.md) through galactique.org. See the [beta role walkthrough](BETA-DEMO.md) for shared examples. For a separate local practice database with a role switcher, open [the portable demo](../Galactique.html) in Chrome or Edge and choose **Practice company**. Linked task names open that local file, with a separate practice database for new workflows.
 
@@ -354,7 +354,7 @@ Practice decisions where the history of a material, budget, offer or authorizati
 
 Start with a question, inspect a proposed change and keep the decision with someone authorized to make it.
 
-**Scope** · The beta supports free-form OpenAI requests and built-in commands. OpenAI requests are billable and can include conversation and record context. Clear the OpenAI checkbox for local commands. The portable demo uses local commands. An Agent specialist inherits the user’s access limits. Access rules and independent review apply to specific records and actions.
+**Scope** · The public and portable demos use local commands. Approved accounts in the shared beta can try five OpenAI turns subject to monthly limits. OpenAI requests can include conversation and record context. Clear the OpenAI checkbox for local commands. An Agent specialist inherits the user’s access limits. Access rules and independent review apply to specific records and actions.
 
 | Task | What you can do | Where to start | Availability |
 | --- | --- | --- | --- |
@@ -388,8 +388,8 @@ Bring a sample of existing work into an isolated workspace and verify who can st
 
 | Task | What you can do | Where to start | Availability |
 | --- | --- | --- | --- |
-| **[Rebuild a shared workspace](../Galactique.html?practice=company#company?kind=mail)** | Import mail, weekly meetings with exceptions and document versions. Retain delegates across a rename and check the files on download. | [Company workspace → Mailbox, calendar and files](https://galactique.org/#company?kind=mail) | New in beta |
-| **[Review a channel archive](../Galactique.html?practice=company#company?kind=channels)** | Preserve message revisions and attachments. Restrict internal guests to currently shared content. Check access again on search and download after expiry or revocation. | [Company workspace → Team channels](https://galactique.org/#company?kind=channels) | New in beta |
+| **[Rebuild a shared workspace](../Galactique.html?practice=company#company?kind=mail)** | Import mail, weekly meetings with exceptions and document versions. Check delegated access after a rename. Create a task with a separate title while keeping the source files in the folder. | [Company workspace → Mailbox, calendar and files](https://galactique.org/#company?kind=mail) | New in beta |
+| **[Review a channel archive](../Galactique.html?practice=company#company?kind=channels)** | Preserve message revisions and attachments. Turn a message into a follow-up task without copying its contents. Restrict internal guests to currently shared content. Check access again on search and download after expiry or revocation. | [Company workspace → Team channels](https://galactique.org/#company?kind=channels) | New in beta |
 | **[Share a knowledge collection](../Galactique.html#learn)** | Preview a snapshot of up to 50 articles and review the intended audience. An administrator publishes the collection and replaces it when content or permissions change. | [Learning and updates → Sync external articles](https://galactique.org/#learn) | 0.5 |
 | **[Follow record changes](../Galactique.html#studio/deliveries)** | Subscribe to future revisions of selected records. A separate client retrieves and acknowledges batches through the API. Review failed deliveries and replay them. Clients must handle duplicates. | [Platform studio → Integrations](https://galactique.org/#studio/deliveries) | 0.5 |
 | **[Map a first CSV import](../Galactique.html?practice=company#company)** | Download a template for an eligible workflow. Map columns and preview up to 100 rows. Confirm the batch together and recognize identical rows on retry. Imports create starting records only. | [Company workspace → Import CSV](https://galactique.org/#company) | New in beta |
