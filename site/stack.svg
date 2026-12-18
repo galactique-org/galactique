@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 660 540" fill="none">
+  <defs>
+    <linearGradient id="orbit" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#8cacfb"/><stop offset=".5" stop-color="#6198ff"/><stop offset="1" stop-color="#758af2"/>
+    </linearGradient>
+    <radialGradient id="atmosphere">
+      <stop stop-color="#7495ff" stop-opacity=".5"/><stop offset=".6" stop-color="#92b8ff" stop-opacity=".2"/><stop offset="1" stop-color="#a7c9ff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="edge">
+      <stop stop-color="#9bbdff"/><stop offset=".022" stop-color="#f9ffff"/><stop offset=".048" stop-color="#bad4ff"/>
+      <stop offset=".36" stop-color="#99b0ff"/><stop offset=".47" stop-color="#cde5ff"/><stop offset=".49" stop-color="white"/>
+      <stop offset=".512" stop-color="#add6ff"/><stop offset=".55" stop-color="#799dfa"/><stop offset=".92" stop-color="#a6cdff"/>
+      <stop offset=".98" stop-color="white"/><stop offset="1" stop-color="#8db6ff"/>
+    </linearGradient>
+    <linearGradient id="glass" x1=".05" y1=".1" x2=".89" y2=".8">
+      <stop stop-color="white"/><stop offset=".48" stop-color="#afccff"/><stop offset=".79" stop-color="#f3fcff"/><stop offset="1" stop-color="#ccd9ff"/>
+    </linearGradient>
+    <linearGradient id="blue" x1=".08" y1=".13" x2=".86" y2=".95">
+      <stop stop-color="#89ceff"/><stop offset=".32" stop-color="#458dff"/><stop offset=".64" stop-color="#2f59fa"/><stop offset=".92" stop-color="#3428e9"/>
+    </linearGradient>
+    <linearGradient id="blueEdge">
+      <stop stop-color="#4068fe"/><stop offset=".024" stop-color="#8ac0ff"/><stop offset=".057" stop-color="#4b7afc"/>
+      <stop offset=".35" stop-color="#1749ef"/><stop offset=".455" stop-color="#284bfd"/><stop offset=".49" stop-color="#79b1ff"/>
+      <stop offset=".512" stop-color="#2959fc"/><stop offset=".551" stop-color="#191ccf"/><stop offset=".92" stop-color="#1e25d9"/>
+      <stop offset=".98" stop-color="#5b7cff"/><stop offset="1" stop-color="#293bf3"/>
+    </linearGradient>
+    <linearGradient id="shine" x1="0" y1=".5" x2="1" y2=".46">
+      <stop stop-color="white" stop-opacity=".85"/><stop offset=".27" stop-color="white" stop-opacity=".04"/>
+      <stop offset=".47" stop-color="white" stop-opacity=".09"/><stop offset=".472" stop-color="white" stop-opacity="0"/>
+      <stop offset=".93" stop-color="white" stop-opacity=".04"/><stop offset="1" stop-color="white" stop-opacity=".5"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1=".04" x2=".15" y2=".97">
+      <stop stop-color="white"/><stop offset=".43" stop-color="#bae5ff"/><stop offset=".65" stop-color="#edffff"/><stop offset="1" stop-color="#89b0ff"/>
+    </linearGradient>
+    <linearGradient id="mark" x1="0" y1="0" x2=".3" y2="1">
+      <stop stop-color="white"/><stop offset=".65" stop-color="#effbff"/><stop offset="1" stop-color="#bfdfff"/>
+    </linearGradient>
+    <path id="face" d="M-149-13 -24-83Q0-96 24-83L149-13Q172 0 149 13L24 83Q0 96-24 83L-149 13Q-172 0-149-13Z"/>
+    <path id="side" d="M-160.5 0V20Q-160.5 27-149 33L-24 103Q0 116 24 103L149 33Q160.5 27 160.5 20V0Z"/>
+    <path id="lip" d="M-160.5 0Q-160.5 7-149 13L-24 83Q0 96 24 83L149 13Q160.5 7 160.5 0"/>
+    <filter id="a" x="-.6" y="-.8" width="2.2" height="2.6">
+      <feGaussianBlur stdDeviation="21"/>
+    </filter>
+    <filter id="b" x="-.4" y="-.4" width="1.8" height="1.8">
+      <feGaussianBlur stdDeviation="10"/>
+    </filter>
+    <g id="layer">
+      <use xlink:href="#side" fill="url(#edge)" stroke="#81aafe" stroke-width="1"/>
+      <use xlink:href="#lip" transform="translate(0 18)" stroke="white" stroke-width="2" opacity=".9"/>
+      <use xlink:href="#lip" transform="translate(0 14)" stroke="#598afe" opacity=".48"/>
+      <use xlink:href="#face" fill="url(#glass)" stroke="white" stroke-width="2.4"/>
+      <use xlink:href="#face" transform="scale(.952)" stroke="#83acff" stroke-width="1"/>
+      <use xlink:href="#face" transform="translate(0 -12) scale(.856)" fill="#294ef2" filter="url(#b)" opacity=".55"/>
+    </g>
+    <path id="star" d="M0-9Q1-1 8 0Q1 1 0 9Q-1 1-8 0Q-1-1 0-9" fill="#5384fb"/>
+    <g id="dot"><circle r="9" fill="#adc5ff" opacity=".4"/><circle r="4.5" fill="#557fff" stroke="#fff" stroke-width="1.6"/></g>
+  </defs>
+  <ellipse cx="333" cy="282" rx="314" ry="246" fill="url(#atmosphere)"/>
+  <g stroke="url(#orbit)" stroke-width="1">
+    <ellipse cx="333" cy="267" rx="301" ry="163" transform="rotate(-23 333 267)" opacity=".52"/>
+    <ellipse cx="333" cy="267" rx="296" ry="166" transform="rotate(29 333 267)" opacity=".49"/>
+    <ellipse cx="333" cy="267" rx="227" ry="220" stroke-dasharray="3 6" opacity=".55"/>
+    <ellipse cx="334" cy="267" rx="317" ry="202" transform="rotate(-23 334 267)" stroke-dasharray="2 7" opacity=".43"/>
+    <path d="M85 162 544 421M251 60 503 448M538 107 131 411M586 292 69 261" opacity=".45" stroke-dasharray="4 6"/>
+  </g>
+  <use xlink:href="#dot" x="80" y="295"/><use xlink:href="#dot" x="363" y="76"/>
+  <use xlink:href="#dot" x="570" y="207"/><use xlink:href="#dot" x="312" y="475"/>
+  <use xlink:href="#star" x="68" y="371"/><use xlink:href="#star" x="462" y="61"/>
+  <use xlink:href="#star" x="606" y="395"/><use xlink:href="#star" x="142" y="234"/>
+  <use xlink:href="#star" x="212" y="463"/>
+  <g transform="translate(332 198)">
+    <use xlink:href="#face" transform="translate(0 177) scale(.97 .81)" fill="#4056e3" opacity=".27" filter="url(#a)"/>
+    <use xlink:href="#face" transform="translate(0 155)" fill="#7798fb" filter="url(#b)" opacity=".45"/>
+    <use xlink:href="#layer" y="132"/>
+    <use xlink:href="#layer" y="88"/>
+    <use xlink:href="#layer" y="44"/>
+    <use xlink:href="#side" fill="url(#blueEdge)" stroke="#315aff"/>
+    <use xlink:href="#lip" transform="translate(0 18)" stroke="#6f94ff" opacity=".9"/>
+    <use xlink:href="#face" fill="url(#blue)" stroke="url(#rim)" stroke-width="2.5"/>
+    <use xlink:href="#face" fill="url(#shine)"/>
+    <use xlink:href="#face" transform="scale(.975)" stroke="#fff" opacity=".5"/>
+    <g transform="scale(1 .84)">
+      <path fill="url(#mark)" d="M-60-16 0-51 60-16 0 19Z"/>
+      <path fill="url(#mark)" d="M-60 16-33 0 0 19 33 0 60 16 0 51Z"/>
+      <path fill="#80b4ff" d="M-33 0 0-19 33 0 0 19Z"/>
+    </g>
+  </g>
+</svg>

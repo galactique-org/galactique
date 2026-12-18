@@ -13,6 +13,7 @@ npm ci
 npm run portable
 npm run demo
 npm test
+npm run test:home
 node tests/harbor.mjs
 node tests/harbor.mjs --coverage
 npm run test:browser
@@ -25,6 +26,7 @@ The two Harbor tests serve the built demo from disk in an isolated browser profi
 
 | Exercise | Evidence from the December 17 beta work | What a failure means |
 | --- | --- | --- |
+| [Marketing pages](../../tests/home-browser.mjs) | Desktop and mobile navigation, tour previews, direct demo links, search and access filters in an isolated browser. | A marketing page or product destination no longer matches the guide. |
 | [Navigation](../../tests/demo-coverage.mjs) | 762 screen and account combinations across admin and 31 demo accounts. Includes 106 model lists and all 18 Company workflows. | A visible link failed to render, an account transition failed, an in-app request failed or a page error occurred. This checks entry points only. |
 | [Sandbox walkthrough](../../tests/team-browser.mjs) | Message to sprint to decision, page restore, Office file downloads and imports, CSV and JSON, report review, slide chart, ZIP, backlog replay, mail, calendar, guest visibility and narrow screens. | A tested action, file content or expected result changed. Check the named step in the walkthrough. |
 | [Two authenticated sessions](../../tests/team-shared.ts) | Propagation of changes, offline draft, conflicting revisions, manual merge and revoked access. | An update failed to arrive, a stale draft could be lost or permissions did not refresh as expected. |

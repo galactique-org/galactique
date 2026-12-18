@@ -63,7 +63,12 @@ test('Team space, demo and trial workflows are discoverable from the role guide'
   const team = tasks.filter((f) => f.route.startsWith('team?'))
   assert.deepEqual([...new Set(team.map((f) => f.route))].sort(), [
     'team?kind=channels',
+    'team?kind=channels&view=board',
+    'team?kind=channels&view=pages',
+    'team?kind=channels&view=reports',
+    'team?kind=channels&view=sheet',
     'team?kind=mail',
+    'team?kind=mail&view=calendar',
   ])
   for (const f of team) {
     assert.ok(f.outcomes.length, f.name)
@@ -90,7 +95,7 @@ test('feature editions are current, self-contained and have valid destinations',
     assert.doesNotMatch(guide, /ServiceTomorrow|servicenowbeta\.com/i)
   }
   assert(!/\bsrc="(?!data:image\/png;base64,)/.test(html), 'Guide assets must load offline')
-  const links = [...html.matchAll(/\bhref="(?!#)([^"]+)"/g)].map((m) => m[1])
+  const links = [...html.matchAll(/\bhref="(?!#)([^"]+)"/g)].map((m) => m[1].replaceAll('&amp;', '&'))
   assert.deepEqual(
     links,
     sections

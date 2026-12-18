@@ -93,17 +93,20 @@ export function TeamSpace({ params }: { params: string }) {
         </section>
       )}
       {list?.error && <p role="alert">{list.error}</p>}
-      {selected && <Room key={kind + selected} kind={kind} code={selected} />}
+      {selected && (
+        <Room key={kind + selected} kind={kind} code={selected} initialView={query.get('view')} />
+      )}
     </section>
   )
 }
 
-function Room({ kind, code }: { kind: string; code: string }) {
+function Room({ kind, code, initialView }: { kind: string; code: string; initialView: string | null }) {
   const { notify, counts } = useApp()
   const url = 'company?team=1&kind=' + kind + '&code=' + encodeURIComponent(code)
   const [team, display] = useState<TeamView>()
   const [error, fail] = useState('')
-  const [tab, choose] = useState('feed')
+  // The visible tab list below still enforces membership and task permissions.
+  const [tab, choose] = useState(initialView || 'feed')
   const [page, select] = useState('')
   const [pending, wait] = useState(false)
   const saving = useRef(false)

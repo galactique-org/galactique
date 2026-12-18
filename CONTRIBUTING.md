@@ -25,11 +25,12 @@ Whenever you add, change or remove a feature, update the corresponding tasks and
 1. Start in the [workflow guide](docs/WORKFLOWS.md) or a linked walkthrough. Give the reader a role, starting screen, fictional input, steps, expected result and an exception to try. Explain any permissions, data loss on reset, external requests or costs. Distinguish the public demo, portable file and managed workspace.
 2. Update [the searchable catalog](docs/product/catalog.ts). Use the actual menu label and destination. Update the [demo tour](docs/BETA-DEMO.md), [API](docs/API.md), [roadmap](docs/enterprise/ROADMAP.md) and in-app help when affected.
 3. Check the [workflow register](docs/enterprise/WORKFLOWS.md). Update **Today** and the evidence link for an existing outcome, or create a stable ID for a new one and map it to a catalog entry. Keep proposed acceptance tests separate from shipped behavior. Update [open checks](docs/scope.ts) when a limitation changes. See the [evidence guide](docs/REFERENCES.md).
-4. Regenerate the guides, follow the new path with synthetic data and review the diff. Commit the generated Markdown and HTML with their inputs. If a change has no user-visible effect, explain that in the pull request.
+4. Check the [homepage and online feature guide](site/render.ts) for every feature change. Keep the product tour, screenshots, links, access requirements, counts and pricing consistent with the current product. Use only synthetic data in screenshots. Run `npm run test:home` in Chrome to verify both mobile and desktop layouts.
+5. Regenerate the guides, follow the new path with synthetic data and review the diff. Commit the generated Markdown and HTML with their inputs. If a change has no user-visible effect, explain that in the pull request.
 
 ## Local checks
 
-Use Node.js 24.12 or later. Install dependencies with `npm ci`. Run `npm run build` and `npm test`. Regenerate and check the feature guide, workflow explorer and coverage ledger before committing.
+Use Node.js 24.12 or later. Install dependencies with `npm ci`. Run `npm run build` and `npm test`. Regenerate and check the marketing pages, feature guide, workflow explorer and coverage ledger before committing.
 
 ```sh
 npm run docs
