@@ -14,10 +14,9 @@ const waves = [
 const pilot = 'P01 P02 P03 P04 P05 P06 P07 P08 S01 S03 S04'.split(' ')
 
 // The markdown is the editable register. Fail on a malformed row rather than excluding a blocker.
-export function register() {
+export function workflowEntries() {
   const source = read('WORKFLOWS.md')
   const ids = new Set<string>()
-  const links = new Set<string>()
   const entries = source
     .split(/^## /m)
     .slice(1)
@@ -26,7 +25,7 @@ export function register() {
       const area = heading.trim()
       assert(area && blocks.length, 'Empty area')
       return blocks.map((block) => {
-        const [header, meta, todayLine, testLine, agentLine, carryLine, references, ...extra] = block
+        const [header, meta, todayLine, testLine, agentLine, carryLine, evidenceLine, ...extra] = block
           .trim()
           .split(/\r?\n/)
           .filter(Boolean)
@@ -42,29 +41,13 @@ export function register() {
           assert(line.startsWith(prefix) && line.length > prefix.length, header)
           return line.slice(prefix.length)
         }
-        const refs = Array.from(references.matchAll(/\[([^\]]+)\]\(([^)]+)\)/g), ([, label, href]) => ({
-          label,
-          href,
-        }))
-        const evidence = refs.pop()
-        assert(
-          evidence &&
-            refs.length > 0 &&
-            evidence.href === '../../' + evidence.label &&
-            existsSync(local(evidence.href)),
-          header,
-        )
-        const vendors = new Set<string>()
-        for (const { label, href } of refs) {
-          const [vendor, topic] = label.split(' · ')
-          const url = new URL(href)
-          assert(
-            topic && url.protocol === 'https:' && url.hostname.split('.').includes(vendor.toLowerCase()),
-            href,
+        const link =
+          /^\*\*Local evidence\*\* \[((?:tests|shared|server|src)\/[a-z0-9-]+(?:\/[a-z0-9-]+)*(?:\.test)?\.tsx?)\]\(\.\.\/\.\.\/\1\)$/.exec(
+            evidenceLine,
           )
-          vendors.add(vendor)
-          links.add(href)
-        }
+        assert(link, 'Expected a local implementation or test link for ' + id)
+        const evidence = { label: link[1], href: '../../' + link[1] }
+        assert(existsSync(local(evidence.href)), 'Missing evidence for ' + id)
         return {
           area,
           id,
@@ -76,15 +59,17 @@ export function register() {
           test: field(testLine, 'Test'),
           agent: field(agentLine, 'Agent'),
           carry: field(carryLine, 'Carry over'),
-          vendors: [...vendors],
-          refs,
           evidence,
         }
       })
     })
   assert.equal(entries.length, source.match(/^### /gm)?.length)
   assert(pilot.every((id) => ids.has(id)))
-  const data = { entries, waves, pilot, sources: links.size }
+  return entries
+}
+
+export function register() {
+  const data = { entries: workflowEntries(), waves, pilot }
   return read('../../scripts/enterprise-view.html').replace('/*REGISTER*/', () =>
     JSON.stringify(data).replaceAll('<', '\\u003c'),
   )

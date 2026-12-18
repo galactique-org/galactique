@@ -10,7 +10,7 @@ The long-term goal is one place to run the company. An employee can ask for help
 
 ## What we know
 
-This first pass compares **85 business outcomes** to the local implementation using **119 official reference pages**. **All 85 have partial local behavior.** The [Company workspace](COMPANY.md) adds a first executable path for the 17 previously missing outcomes. The register still covers a finite sample of enterprise work. **Zero are approved for customer retirement.** The rows vary in size and overlap. Do not divide the counts to estimate parity, effort or revenue. The separate [ServiceNow ledger](../COVERAGE.md) maps 246 release headings and 106 built-in models. It remains useful for finding candidate work.
+The [register](WORKFLOWS.md) tracks **85 business outcomes** across eight areas. Each has a partial implementation and a proposed test. No outcome has customer approval for a production switch. The [coverage ledger](../COVERAGE.md) connects those outcomes to local tests and code. The [Company guide](COMPANY.md) explains how to try the current examples.
 
 | Evidence from 0.5 | What to reuse | What blocks replacement |
 | --- | --- | --- |
@@ -22,13 +22,13 @@ This first pass compares **85 business outcomes** to the local implementation us
 
 The initial assessment passed all 328 tests then in the workspace. The [seller transfer rehearsal](../../tests/enterprise-transfer.test.ts) uses a disposable managed database with runtime grants and a local agent. The [recorded scale study](../measurements.json) tested sequential operations on up to 50,000 synthetic incidents in one PGlite process. It says little about concurrent tenants, sustained writes, real browser latency, agent demand or disaster recovery. The [beta remains for synthetic data](../BETA.md).
 
-## What the documentation changes about the design
+## How to review a transfer
 
-| Reference behavior | Consequence for this product |
-| --- | --- |
-| A worker transfer can route decisions by origin and destination. Correcting staffing history can require a different sequence from entering a normal change. See [Workday transfer routing](https://doc.workday.com/admin-guide/en-us/human-capital-management/staffing/change-job/new-change-job/dan1370797455532.html) and [corrections](https://doc.workday.com/admin-guide/en-us/human-capital-management/staffing/staffing-history/dan1370797155471.html). | Store effective time separately from time recorded. Model a person, a job assignment, a position and a login independently. Recompute affected actions on correction. |
-| Moving account ownership affects related records differently depending on their owner and status. See [Salesforce ownership behavior](https://help.salesforce.com/s/articleView?id=sf.account_owner_transfer.htm&language=en_US&type=5). | A transfer needs an itemized plan for open deals, other sellers’ work, team shares and historical credit. A global replacement of the owner field would corrupt history. |
-| Lifecycle activities can start at creation or at a milestone. Service clocks depend on schedules and time zones. See [ServiceNow lifecycle triggers](https://www.servicenow.com/docs/r/employee-service-management/lifecycle-events/le-activity-set-trigger-types.html), [schedules](https://www.servicenow.com/docs/r/it-service-management/service-level-management/c_SLASchedule.html) and [zones](https://www.servicenow.com/docs/r/it-service-management/service-level-management/c_TimeZonesInSLAs.html). | Use durable timers with explicit zone, calendar version and pause history. Recalculate before acting when a date changes. Loading an old incident must not restart its clock. |
+| Question for the reviewer | Required behavior | Starting evidence |
+| --- | --- | --- |
+| What happens if the new start date changes? | Keep the effective date and the time the correction was recorded. Recheck affected work and route it to the right managers. | [Staffing decisions](../../tests/staffing.test.ts) |
+| Which deals should follow the seller? | Preview the open records by ID. Preserve closed history and unrelated owners. Reject a stale preview without transferring part of the batch. | [Seller handoff](../../tests/enterprise-transfer.test.ts) |
+| Which deadlines move? | Use the calendar for each commitment. Check holidays, the local time zone and pauses before scheduling a reminder. | [Service clocks](../../tests/service-calendar.test.ts) |
 
 A single user request connects these requirements. “Move Lee to Operations next Monday and hand off the West accounts.” HR sees the change record and approval chain. IT sees the required access delta. Sales sees the named accounts and eligible successor. Lee sees assignments and effective time. Only the respective authorized owners can approve each part. If the date moves, pending grants are canceled and recalculated. If execution partially fails, affected privileges stay restricted while a named operator reconciles receipts. A new message or model retry cannot recommit a transfer.
 
@@ -40,7 +40,7 @@ A single user request connects these requirements. “Move Lee to Operations nex
 | --- | --- | --- |
 | Internal incidents with knowledge | Existing role paths, clear counts and deadlines, a reversible routing boundary | First retirement trial. The pilot preset selects P01–P08, S01, S03 and S04. Add every locally required variant. |
 | Customer case to shared outage | Tests CRM identity plus IT resolution, without exposing other customers | Second trial after audience and channel reconciliation. Use X02, P09, C01–C02 and S05–S07. |
-| Seller transfer | Forces effective dates, restricted handoffs, changed access and reporting across all three suites | Parallel engineering test from day one. Keep source HR authoritative until H02 and correction handling pass. |
+| Seller transfer | Forces effective dates, restricted handoffs, changed access and reporting across HR, IT and sales | Parallel engineering test from day one. Keep source HR authoritative until H02 and correction handling pass. |
 | Payroll or financial close | High potential value, costly errors and large localization burden | Start expert discovery and shadow calculations early. Transfer writing authority only after independent domain acceptance. |
 
 A queue can move without eliminating a subscription. Track separately the workflows customers can run, licenses they can stop renewing and cash actually saved. Calculate annual savings from avoidable invoices and administration less new hosting, model, connector, support and operating costs. Track one-time migration, retraining and dual-run costs separately. Confirm contract minimums, shared bundles and remaining archive dependencies before counting any savings.
@@ -106,12 +106,12 @@ Test a role-by-intent matrix with correct, ambiguous, stale, adversarial, multil
 
 ## How the register grows
 
-The [editable register](WORKFLOWS.md) is a research starting point. Its eight reference vendors are ServiceNow, Salesforce, Workday, Microsoft, Google, GitHub, Atlassian and Stripe. Coverage is deepest in the first three. Reference labels identify the source of a use case, not every competing vendor. One outcome may combine several references. Proposed exception tests are our product requirements, not claims that every vendor implements the precise example.
+Start with the [editable register](WORKFLOWS.md). To propose a workflow, identify the person responsible, the action they need to complete and the evidence they would accept. Add one exception that could block adoption. Link to the smallest relevant implementation or test, and describe any missing behavior explicitly. Follow the [contributor guide](../../CONTRIBUTING.md).
 
-For each customer, reconcile procurement and renewal lists with identity-provider usage, actual transaction volumes, administrator inventories and staff interviews. Include spreadsheets, shared inboxes, reports and manual reconciliations outside licensed applications. Walk through a normal day, a rejected request, an outage, a correction and a period close. Add a new outcome whenever the current test would miss a reason the incumbent must stay. Maintain dated source links, product edition, owner, local evidence and fixtures across vendor releases.
+For each customer, reconcile procurement and renewal lists with identity-provider usage, actual transaction volumes, administrator inventories and staff interviews. Include spreadsheets, shared inboxes, reports and manual reconciliations outside licensed applications. Walk through a normal day, a rejected request, an outage, a correction and a period close. Add a new outcome whenever the current test would miss a reason the incumbent must stay. Keep the owner, dates, agreed conditions and synthetic fixtures current. Customer-specific evidence belongs in the customer’s own review records.
 
 Next research batches should cover enterprise resource planning beyond finance, professional services, communication and editing depth, e-commerce storefronts, data integration and analytics, design and engineering, legal discovery, localization and vertical systems. Preserve the distinction between software that can be replaced and external counterparties such as banks, carriers, identity issuers and public agencies. A dependency can remain even when an application subscription ends.
 
 Measure progress against **each customer's mandatory variants**. Track passed variants, production volume on the new writer, unresolved reconciliations, time to first successful rehearsal, human mapping effort, rollback time, support effort and realized spend retired. A rare required exception can block a product exit regardless of volume. Publish the denominator and missing evidence with each result.
 
-To update the offline explorer, edit [WORKFLOWS.md](WORKFLOWS.md) and run `npm run enterprise`. The [renderer](render.ts) checks IDs, required fields, local evidence paths and reference hosts. It does not determine whether a workflow works or a link is still current.
+Edit [WORKFLOWS.md](WORKFLOWS.md) and run `npm run enterprise` and `npm run inventory` from the project root. The [renderer](render.ts) checks IDs, required fields and local evidence paths. Run the linked exercises separately to verify their behavior.

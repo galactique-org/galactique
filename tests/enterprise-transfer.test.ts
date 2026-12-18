@@ -35,7 +35,7 @@ test('Seller transfer rehearsal covers replay, stale handoff, history and loss o
   const owner = seller.account
   const drafts = [
     {
-      source: 'workday',
+      source: 'people',
       external: 'change/42',
       model: 'journey',
       data: {
@@ -44,13 +44,13 @@ test('Seller transfer rehearsal covers replay, stale handoff, history and loss o
       },
     },
     {
-      source: 'servicenow',
+      source: 'service',
       external: 'task/42',
       model: 'task',
       data: { title: 'Return demo kit', owner },
     },
     {
-      source: 'salesforce',
+      source: 'sales',
       external: 'opportunity/12',
       model: 'opportunity',
       data: {
@@ -60,7 +60,7 @@ test('Seller transfer rehearsal covers replay, stale handoff, history and loss o
       },
     },
     {
-      source: 'salesforce',
+      source: 'sales',
       external: 'opportunity/13',
       model: 'opportunity',
       data: { title: 'Prior deal', owner },

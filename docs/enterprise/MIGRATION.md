@@ -2,7 +2,7 @@
 
 [Roadmap](README.md) · [Scope builder](index.html) · [Workflow evidence](WORKFLOWS.md)
 
-**Use this as a design and acceptance plan.** The 0.5 beta is for synthetic data. It has no production migration adapters for ServiceNow, Salesforce or Workday. There is no customer sign-off or authority to change a live source. The local rehearsal below runs without vendor credentials.
+**Use this as a design and acceptance plan.** The 0.5 beta is for synthetic data. Direct production connectors for service desks, sales systems and HR directories remain open. There is no customer sign-off or authority to change a live source. The local rehearsal below runs without vendor credentials.
 
 ## The customer experience to build
 
@@ -41,13 +41,13 @@ The test runner chooses the records and performs the steps. It does not wait for
 
 Never simulate old approvals by acting as their original authors, run present-day automation on old events or let an old state create a new payment. Build a separate staging and historical import path. Preserve imported audit facts as attributed source evidence with a separate importer identity. Activate operational rules only for reviewed, live work.
 
-## Source contracts to verify
+## Evidence to request before a rehearsal
 
-| Source | First read path and identity | Catch-up and critical exceptions |
+| Work being moved | First read and identity checks | Reconciliation exercise |
 | --- | --- | --- |
-| ServiceNow | Inventory accessible tables, extensions, dictionary values and policies. Use permitted [Table API](https://www.servicenow.com/docs/r/api-reference/rest-apis/c_TableAPI.html) reads and a separate [attachment export](https://www.servicenow.com/docs/r/api-reference/rest-apis/c_AttachmentAPI.html). Preserve instance, table, internal ID and human number. Inspect [field mapping](https://www.servicenow.com/docs/r/integrate-applications/system-import-sets/t_CreatingAFieldMap.html) and unique matching behavior. | Capture parent/child types, custom choices, journal audiences, SLA segments, approval votes, relationships and binaries. Verify read permissions against independent source counts. Use a stable ordered overlap plus reconciliation if a reliable change stream is unavailable. Require explicit evidence for deletes. |
-| Salesforce | Use supported [Bulk API query jobs](https://developer.salesforce.com/docs/platform/api-asynch/guide/query-create-job.html) for eligible objects. Key by org, object and canonical record ID. Inventory record types, owners, shares, flows, activities, files and related line items separately. | Start authorized change capture before snapshot. Persist its checkpoint only after durable processing. Handle merge, delete, undelete, missing events and overflow according to [replication guidance](https://developer.salesforce.com/docs/platform/change-data-capture/guide/cdc-replication-steps.html). Re-snapshot unsupported objects or gaps before switching. |
-| Workday | Use a customer-authorized report or supported integration tied to a tenant and version. Check [integration options](https://developer.workday.com/documentation/pmt1545076237838) and [integration limits](https://doc.workday.com/admin-guide/en-us/manage-workday/tenant-configuration/it-administrator-resources/limitations-and-availability/dan1370797408285.html). Keep worker, position, job, organization, event and financial identifiers distinct. | Retain entry time, effective time and correction links. Verify future events, multiple jobs, rehires, rescissions and retroactivity against [change detection](https://doc.workday.com/workday-education/en-us/course-manuals/creating-and-securing-integrations/change-detection.html) and the actual tenant setup. Rebuild affected intervals upon correction. |
+| Service requests | Obtain an authorized sample with stable ticket IDs, human-readable numbers, caller IDs, audience rules, revisions and attachment checksums. | Compare staff and caller views of the same request. Retry an interrupted file transfer and reconcile the final history against independent counts. |
+| Sales pipeline | Record the business unit, account, owner and deal IDs separately. Capture the snapshot time and the first outstanding change. | Replay a merge, a deletion and a reopened deal. Compare closed revenue by period and ensure only eligible open work moves. |
+| People and approvals | Use a scoped export with separate worker, assignment, position and login IDs. Preserve effective dates, recorded dates and approval history. | Correct a future transfer, rescind a departure and rehire a worker. Review each access change and ensure earlier entitlements stay closed. |
 
 API availability and entitlements differ by tenant. Snapshot plus deltas, authorized periodic export and a bounded freeze are alternatives. Demonstrate completeness for the chosen mode. A missing feed, expired cursor or inaccessible table is an explicit blocker until an accepted alternative is proven.
 
@@ -78,7 +78,7 @@ Use fictional source records and a versioned calendar. A support analyst opens a
 
 ## Decision and reversal protocol
 
-The [scope builder](index.html) exports a CSV. Every selected row starts **Blocked**. Duplicate a row for each required variant by region, policy, role or exception. Add missing workflows found in discovery. Record source edition and customer owner. Attach a fixture, run ID, source and target results, discrepancies, rollback proof and date of sign-off. The label in the global research register does not change when one customer accepts a variant.
+The [scope builder](index.html) exports a CSV. Every selected row starts **Blocked**. Duplicate a row for each required variant by region, policy, role or exception. Add missing workflows found in discovery. Record source edition and customer owner. Attach a fixture, run ID, source and target results, discrepancies, rollback proof and date of sign-off. The label in the project workflow register does not change when one customer accepts a variant.
 
 1. **Baseline.** The business owner signs the scope, expected outputs, non-business-day cases, workload profile and acceptable recovery time, data loss, lag and downtime. Record transaction volume and cost. Identify every writer including batch jobs, integrations and agents.
 2. **Rehearse.** Use repeatable snapshots on an isolated managed instance. Exercise success, denial, retry, correction, reversal, delegation, delayed execution, search, export and reports for every required variant. Verify keyboard, language, time zone and device needs with the users who perform the work.

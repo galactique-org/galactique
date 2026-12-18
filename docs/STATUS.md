@@ -64,7 +64,7 @@ The earlier [beta](BETA.md) ran on one Lightsail instance with local commands an
 
 ## Earlier 0.2 baseline
 
-[Application directory](applications.png) · [Employee help center](employee.png) · [Operator overview](overview.png) · [Source index and gaps](COVERAGE.md) · [API](API.md)
+[Application directory](applications.png) · [Employee help center](employee.png) · [Operator overview](overview.png) · [Workflow coverage and open checks](COVERAGE.md) · [API](API.md)
 
 ### Prior scope and evidence
 
@@ -98,7 +98,7 @@ The original trend query compared every record with each sample point. Grouping 
 
 ## Open acceptance work
 
-The [ledger](COVERAGE.md#business-scope) accounts for all 246 reference headings. Of the original 110, 75 have a partial implementation and 17 require an external integration or validation. Fourteen duplicate existing outcomes and four cover vendor-specific products or programs. Those 18 receive no implementation credit. The eleven former form-only entries now have workflow checks. This leaves 211 partial implementations across the full index. The [last twelve acceptance targets](COVERAGE.md#remaining-acceptance-work-from-the-last-12-open-headings) remain visible alongside their practical limits. A reference count cannot establish feature parity.
+The [coverage ledger](COVERAGE.md#business-scope) lists each workflow, its reviewer and the closest local implementation or test. [Open acceptance work](COVERAGE.md#open-acceptance-work) identifies the next checks for selected workflows. The [migration guide](enterprise/MIGRATION.md) describes how to collect customer evidence.
 
 The browser test of the exact priority question ran in a disposable workspace. Live verification opened the Agent, inspected its suggested question and fetched the read-only priorities response. It left existing conversations unchanged. The beta database contained no work records during the deployment checks.
 
