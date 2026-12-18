@@ -89,7 +89,7 @@ export async function managedScenario(page: Page) {
   page.setDefaultTimeout(15000)
   await page.goto('https://workspace.example.org/')
   await page.getByRole('heading', { name: 'Galactique', exact: true }).waitFor()
-  await page.getByText(/nonprofit platform/).waitFor()
+  await page.getByText(/open-source platform/).waitFor()
   const login = async (account: string) => {
     await page.getByLabel('Workspace key').fill('test-' + account)
     await page.getByRole('button', { name: 'Sign in' }).click()

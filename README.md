@@ -1,6 +1,8 @@
 # Galactique 0.5
 
-Galactique is an open-source, AI-native platform for service requests, approvals and team workflows. It is a nonprofit project. Run it yourself under the [MIT license](LICENSE). For a future hosted service, the plan is to charge only for hosting and AI tokens.
+Galactique is an open-source, AI-native platform for enterprise workflows. Start with a service request, route an approval and follow the work across teams.
+
+[Galactique Org](https://github.com/galactique-org) has a nonprofit mission. We want companies to be able to run their everyday work on open-source software. Self-host Galactique under the [MIT license](LICENSE). For a future hosted service, we plan to charge only for hosting and AI usage.
 
 [Project homepage](https://galactique.org) · [Try the public demo](https://beta.galactique.org/) · [Request AI access](https://beta.galactique.org/access) · [Sign in](https://beta.galactique.org/workspace)
 
@@ -18,7 +20,7 @@ With Node.js 24.12 or newer and npm, run `npm ci` and `npm run portable`. Open t
 
 [New workflows and role guide](docs/WORKFLOWS.md) · [Product participants](docs/PARTICIPATION.md) · [Lightsail deployment](docs/DEPLOYMENT.md) · [Agent and API](docs/API.md) · [Coverage ledger](docs/COVERAGE.md) · [Research](docs/REFERENCES.md)
 
-**Enterprise roadmap** · [Foundation assessment and proposed build order](docs/enterprise/README.md) · [Explore workflows and export a pilot scope](docs/enterprise/index.html) · [Migration and acceptance plan](docs/enterprise/MIGRATION.md). These are planning materials for future releases.
+**Enterprise roadmap** · [Collaboration, office tools and analytics](docs/enterprise/ROADMAP.md) · [Foundation assessment and proposed build order](docs/enterprise/README.md) · [Explore workflows and export a pilot scope](docs/enterprise/index.html) · [Migration and acceptance plan](docs/enterprise/MIGRATION.md). These are planning materials for future releases.
 
 ![Service availability, outage budget and investigation](docs/response.png)
 
@@ -28,11 +30,11 @@ See the [demo walkthrough](docs/BETA-DEMO.md) for suggested handoffs.
 
 Open [Company workspace](https://beta.galactique.org/#company) for the personal review queue, guided forms and CSV import preview. The [workflow guide](docs/enterprise/COMPANY.md) includes examples for equipment, payroll, partial receipts, programs and collaboration. The [workflow register](docs/enterprise/WORKFLOWS.md) tracks 85 partially implemented outcomes. None has passed a customer retirement review.
 
-Open [Galactique.html](Galactique.html) in Chrome or Edge as Alex Morgan. Choose **Practice company → Open practice company**. [Follow the walkthrough](docs/enterprise/PRACTICE.md) to try hiring and onboarding, transfers, time and expense approvals, lead conversion, forecast comparison, billing, renewals and journal review. In Platform studio → Staging, rehearse moving incident updates between two isolated copies and switching back. The practice company uses a separate local database. For the hosted version, use [People & leave](https://beta.galactique.org/#staffing), [Sales pipeline](https://beta.galactique.org/#revenue/forecast) or [General ledger](https://beta.galactique.org/#ledger) with authorized accounts. The authenticated workspace keeps its existing records. The public demo starts from a fresh copy on each reload.
+Open the generated `Galactique.html` in Chrome or Edge as Alex Morgan. Choose **Practice company → Open practice company**. [Follow the walkthrough](docs/enterprise/PRACTICE.md) to try hiring and onboarding, transfers, time and expense approvals, lead conversion, forecast comparison, billing, renewals and journal review. In Platform studio → Staging, rehearse moving incident updates between two isolated copies and switching back. The practice company uses a separate local database. For the hosted version, use [People & leave](https://beta.galactique.org/#staffing), [Sales pipeline](https://beta.galactique.org/#revenue/forecast) or [General ledger](https://beta.galactique.org/#ledger) with authorized accounts. The authenticated workspace keeps its existing records. The public demo starts from a fresh copy on each reload.
 
 ## Try this release
 
-* In the rebuilt [local demo](Galactique.html), use Alex Morgan and ask **Assess an incident migration**, or open **Platform studio → Migration**. [Review the synthetic example](docs/enterprise/INCIDENT-REVIEW.md), correct its choice mappings and compare the source clocks without importing any records. Administrators can also open [Migration](https://beta.galactique.org/#studio/migration) and [Staging](https://beta.galactique.org/#studio/staging) on the beta. Staging saves the uploaded package. Use fictional data only.
+* In the rebuilt [local demo](#quick-start), use Alex Morgan and ask **Assess an incident migration**, or open **Platform studio → Migration**. [Review the synthetic example](docs/enterprise/INCIDENT-REVIEW.md), correct its choice mappings and compare the source clocks without importing any records. Administrators can also open [Migration](https://beta.galactique.org/#studio/migration) and [Staging](https://beta.galactique.org/#studio/staging) on the beta. Staging saves the uploaded package. Use fictional data only.
 * Ask the [Agent](https://beta.galactique.org/#agent) “what are my top priority work to do today”. An old conversation can retry the saved question. The local answer uses the signed-in account’s current assignments, review authority and requested replies.
 * Try the [37 guided workflows](docs/WORKFLOWS.md#follow-a-guided-workflow), [task transfers and field visits](docs/WORKFLOWS.md#transfer-tasks-and-complete-field-work) and [one-hour sandbox](docs/WORKFLOWS.md#build-in-an-isolated-sandbox). Use fictional data throughout.
 * Check [what still needs acceptance](docs/COVERAGE.md#remaining-acceptance-work-from-the-last-12-open-headings) before relying on a capability.
@@ -82,7 +84,7 @@ The [hosted Agent](https://beta.galactique.org/#agent) uses `gpt-5.4-mini` for O
 
 OpenAI mode sends the prompt, account, role, product duties, authorized delegations, portal type, purchasing privilege, recent conversation, selected record and authorized lookup results to the provider. It can incur charges. Review the [data controls](https://developers.openai.com/api/docs/guides/your-data) before enabling customer data. The adapter requests `store: false`. Server-side conversation history is stored separately. Local commands run without a provider call.
 
-**Offline demo.** [Galactique.html](Galactique.html) runs in desktop Chrome or Edge using a separate IndexedDB database. Use one tab at a time. This standalone file has no access to server credentials or hosted data. Clearing site data removes its records. Galactique keeps the original storage and lock names so earlier demos can reopen their records when the browser origin is unchanged.
+**Offline demo.** The generated `Galactique.html` runs in desktop Chrome or Edge using a separate IndexedDB database. Use one tab at a time. This standalone file has no access to server credentials or hosted data. Clearing site data removes its records. Galactique keeps the original storage and lock names so earlier demos can reopen their records when the browser origin is unchanged.
 
 ## Try these paths
 

@@ -70,7 +70,7 @@ function KeyForm({ managed }: { managed: boolean }) {
           <BrandMark />
           {productName}
         </h1>
-        <p>A nonprofit platform for service requests, approvals and team workflows.</p>
+        <p>An open-source platform for service requests, approvals and team workflows.</p>
         {[betaDomain, productDomain].includes(location.hostname) && (
           <p>
             Independent beta. Use synthetic data and a {productName} key only. This site is unaffiliated
