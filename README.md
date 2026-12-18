@@ -28,7 +28,7 @@ With Node.js 24.12 or newer and npm, run `npm ci` and `npm run portable`. Open t
 
 [New workflows and role guide](docs/WORKFLOWS.md) · [Product participants](docs/PARTICIPATION.md) · [Lightsail deployment](docs/DEPLOYMENT.md) · [Agent and API](docs/API.md) · [Workflow review](docs/enterprise/REVIEW.md) · [Coverage ledger](docs/COVERAGE.md) · [Project evidence](docs/REFERENCES.md) · [Contributing](CONTRIBUTING.md)
 
-**Enterprise roadmap** · [Collaboration, office tools and analytics](docs/enterprise/ROADMAP.md) · [Foundation assessment and proposed build order](docs/enterprise/README.md) · [Explore workflows and export a pilot scope](docs/enterprise/index.html) · [Migration and acceptance plan](docs/enterprise/MIGRATION.md). These are planning materials for future releases.
+**Enterprise roadmap** · [Automation across apps](docs/enterprise/ROADMAP.md#automation-across-apps) · [Collaboration, office tools and analytics](docs/enterprise/ROADMAP.md#available-in-team-space) · [Foundation assessment and proposed build order](docs/enterprise/README.md) · [Explore workflows and export a pilot scope](docs/enterprise/index.html) · [Migration and acceptance plan](docs/enterprise/MIGRATION.md). These are planning materials for future releases.
 
 ![Service availability, outage budget and investigation](docs/response.png)
 

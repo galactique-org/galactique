@@ -2,6 +2,36 @@
 
 Galactique Org wants a team to be able to run a company on software it can inspect, host and leave with all its data. A small team should be able to start with one workflow, keep its existing tools during the transition and retire a subscription when the workflow works end to end.
 
+## Automation across apps
+
+**Planned start · Week of December 21, 2026** · [Current P13 walkthrough](../AUTOMATIONS.md) · [Coverage ledger](../COVERAGE.md)
+
+A process owner should be able to describe a procedure once, check the expected work, and approve a version that runs whenever the event occurs. People should hear from the system when a decision is due or something needs attention. Routine steps should keep running with AI switched off.
+
+**Starting point.** The [inventory](../../shared/capabilities.ts) describes 106 built-in record types. The [recurring rule builder](../../shared/automations.ts) handles six events across incidents, employee journeys, purchase orders and invoices. It can route incidents, create tasks and post internal notices. The [playbook engine](../../server/apps.ts) separately supports dependencies, parallel steps, versioned runs, timers and retries.
+
+### First milestone · Launch a playbook from an event
+
+Use a critical incident to connect the two systems. A process owner describes the response, reviews the steps and tests a critical and a moderate example. An administrator activates the tested version. On the next critical incident, start [Service recovery](../../shared/apps.ts) with the existing incident as its first step. Creating another incident here could start a loop.
+
+- Start one run and one Customer Care task. Link both to the source. A moderate incident should start neither. Leave external communication with the assigned person.
+- Close the app, restart a worker and deliver the event twice. Check that the run resumes on its original version without duplicate work. Change a permission while it waits and verify that a blocked step reaches a named reviewer.
+- Show the trigger, steps, owner, waiting reason and saved outputs in Activity. Let an operator pause, repair and retry the affected step. Verify the result with the model disconnected.
+
+### Build order after the first milestone
+
+| Work | What to build and verify |
+| --- | --- |
+| Common API for every app | Have each app declare its events, actions, inputs, outputs, required permissions, preview and recovery behavior. Use the same definitions and checks from forms, Agent, automation, CLI and MCP. Mark unsupported operations explicitly. |
+| Work that spans days and teams | Add schedules, branching, field mapping, deadlines, escalations and waits for a person or another event. Define who authorizes each step, when authority expires and how to stop pending work. Recheck permissions and preserve independent approvals. |
+| Agent drafting and review | Accept a pasted procedure, retrieve only relevant authorized context, flag missing requirements and ask focused questions. Show changed steps, recipients, sample outputs and exceptions. Let the owner revise and replay examples before publishing. Test different model providers and keep manual editing available. |
+| Coverage beyond records | Extend onboarding and purchase-to-payment first. Then connect personal and shared mail, calendar, chat, documents, sheets and reports. Include the Company workspace, other packaged apps and custom apps. Test each connection across roles, including revoked access and private data. |
+| Volume and recovery | Index rules by event, queue slow work durably, prevent loops and reconcile uncertain external deliveries before retrying. Measure queue delay, completion time, failure rate and cost under bursts and concurrent writes. Rehearse outages and recovery. |
+
+### How to count coverage
+
+Track each [business outcome](WORKFLOWS.md) by app and role. Record separate evidence for discovery, drafting, preview, authorized execution, exception handling and recovery. Show what still needs a person and link the last passing test. Count an outcome as ready to replace an existing tool only after a process owner verifies the usual case, a denial, a correction and a failed run against expected records and side effects.
+
 ## Available in Team space
 
 [Try the workflow](https://beta.galactique.org/#team?kind=channels&code=DOCK) · [Read the walkthrough and export limits](TEAM.md) · [See the acceptance register](WORKFLOWS.md)
