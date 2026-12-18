@@ -30,7 +30,7 @@ const prompts = {
   ],
 }
 type Action = keyof typeof prompts
-type Delivery = { account: string; key: string }
+type Delivery = { account: string; key?: string; invitation?: string; email?: string }
 type Editor = Account | 'new'
 
 const countOpen = (u: Account) => Object.values(u.assignments || {}).reduce((sum, n) => sum + n, 0)
@@ -132,18 +132,34 @@ export function UsersPage({ id, params }: { id?: string; params: URLSearchParams
   if (delivery)
     return (
       <div className="chatPage">
-        <Heading title="Workspace key" sub={'Sign-in for ' + delivery.account} />
+        <Heading
+          title={delivery.invitation ? 'Passkey invitation' : 'Workspace key'}
+          sub={'Sign-in for ' + delivery.account}
+        />
         <section className="card pad stack">
-          <h2>Save this key now</h2>
-          <p>
-            Share it privately with {delivery.account}. Anyone with this key can sign in as them. You
-            won’t be able to view it again after you leave this page.
-          </p>
+          {delivery.invitation ? (
+            <>
+              <h2>Invite {delivery.email}</h2>
+              <p>
+                Verify the recipient before sharing this private link. Anyone with the link and matching
+                email can register the first passkey. It expires in 24 hours and works once. No email has
+                been sent.
+              </p>
+            </>
+          ) : (
+            <>
+              <h2>Save this key now</h2>
+              <p>
+                Share it privately with {delivery.account}. Anyone with this key can sign in as them. You
+                won’t be able to view it again after you leave this page.
+              </p>
+            </>
+          )}
           <label>
-            New workspace key
+            {delivery.invitation ? 'Private setup link' : 'New workspace key'}
             <input
               readOnly
-              value={delivery.key}
+              value={delivery.invitation || delivery.key}
               onFocus={(e) => e.target.select()}
               autoComplete="off"
               spellCheck={false}
@@ -154,7 +170,7 @@ export function UsersPage({ id, params }: { id?: string; params: URLSearchParams
               className="btn primary"
               onClick={async () => {
                 try {
-                  await navigator.clipboard.writeText(delivery.key)
+                  await navigator.clipboard.writeText(delivery.invitation || delivery.key!)
                   copy(true)
                 } catch {
                   document.querySelector<HTMLInputElement>('.chatPage input[readonly]')?.select()
@@ -162,7 +178,7 @@ export function UsersPage({ id, params }: { id?: string; params: URLSearchParams
               }}
             >
               {copied ? <Check /> : <Copy />}
-              {copied ? 'Copied' : 'Copy key'}
+              {copied ? 'Copied' : delivery.invitation ? 'Copy link' : 'Copy key'}
             </button>
             <button
               className="btn"
@@ -184,7 +200,7 @@ export function UsersPage({ id, params }: { id?: string; params: URLSearchParams
         latest={editing === 'new' ? undefined : rows.find((u) => u.account === editing.account)}
         done={(result) => {
           edit(undefined)
-          if (result?.key) {
+          if (result?.key || result?.invitation) {
             deliver(result)
             search('')
             filter('')
@@ -308,7 +324,38 @@ function UserEditor({
   latest?: Account
   done: (result?: Delivery) => void
 }) {
-  const { save, busy, schemas, byKey } = useApp()
+  const { save, busy, schemas, byKey, passkeys } = useApp()
+  const [email, setEmail] = useState(current?.email || '')
+  const labels = passkeys
+    ? {
+        reset: [
+          'Reset passkey',
+          'Verify the recipient first. This signs them out, revokes their current passkey and issues a new private setup link.',
+        ],
+        suspend: [
+          'Suspend user',
+          'This signs the user out and revokes their passkey and any pending invitations. Records stay in the workspace.',
+        ],
+        reactivate: [
+          'Reactivate user',
+          'Restore the previous permissions and issue a new passkey invitation.',
+        ],
+      }
+    : prompts
+  const address = (
+    <label>
+      Sign-in email
+      <input
+        name="email"
+        type="email"
+        autoComplete="off"
+        required
+        maxLength={254}
+        value={email}
+        onChange={(e) => setEmail(e.target.value)}
+      />
+    </label>
+  )
   const [account, name] = useState(current?.account || '')
   const [role, setRole] = useState(current?.role || 'employee')
   const [group, setGroup] = useState(current?.group || 'Operations')
@@ -360,7 +407,13 @@ function UserEditor({
         : undefined
     const result = await save(
       'users',
-      { action: kind, account, profile, revision: current?.revision || 0 },
+      {
+        action: kind,
+        account,
+        profile,
+        ...(passkeys && ['create', 'reset', 'reactivate'].includes(kind) ? { email: email.trim() } : {}),
+        revision: current?.revision || 0,
+      },
       kind === 'update' ? 'User updated' : kind === 'suspend' ? 'User suspended' : '',
     )
     if (result) done(result)
@@ -383,7 +436,9 @@ function UserEditor({
               current.group +
               ' · ' +
               (current.active ? 'Active' : 'Suspended')
-            : 'Create a workspace account and issue a private sign-in key.'
+            : passkeys
+              ? 'Choose a role and create a private passkey invitation.'
+              : 'Create a workspace account and issue a private sign-in key.'
         }
       />
       {openCount > 0 && action !== 'reset' && (
@@ -409,12 +464,17 @@ function UserEditor({
       {action ? (
         <section className="card pad stack">
           <h2>
-            {prompts[action][0]} for {account}?
+            {labels[action][0]} for {account}?
           </h2>
-          <p>{prompts[action][1]}</p>
+          <p>{labels[action][1]}</p>
+          {passkeys && action !== 'suspend' && address}
           <div className="row wrap">
-            <button className="btn primary" disabled={busy} onClick={() => submit(action)}>
-              Confirm {prompts[action][0].toLowerCase()}
+            <button
+              className="btn primary"
+              disabled={busy || !!(passkeys && action !== 'suspend' && !email.trim())}
+              onClick={() => submit(action)}
+            >
+              Confirm {labels[action][0].toLowerCase()}
             </button>
             <button className="btn" disabled={busy} onClick={() => ask(undefined)}>
               Cancel
@@ -451,6 +511,7 @@ function UserEditor({
                   </small>
                 </label>
               )}
+              {!current && passkeys && address}
               <div className="formgrid">
                 <label>
                   Role
@@ -546,7 +607,7 @@ function UserEditor({
               {current && (
                 <small>
                   Saving permissions ends this user’s sessions and clears their cached agent
-                  conversations. Their workspace key stays valid.
+                  conversations. Their {passkeys ? 'passkey' : 'workspace key'} stays valid.
                 </small>
               )}
               <div className="row wrap">
@@ -567,7 +628,7 @@ function UserEditor({
                   <>
                     <button className="btn" onClick={() => ask('reset')}>
                       <KeyRound />
-                      Reset key
+                      {labels.reset[0]}
                     </button>
                     <button className="btn danger" onClick={() => ask('suspend')}>
                       Suspend user
@@ -602,7 +663,8 @@ const verbs: Record<string, string> = {
   RETURN: 'Restored directory access for',
   CREATE: 'Created user',
   UPDATE: 'Updated user',
-  RESET: 'Reset key for',
+  RESET: 'Reset access for',
+  REGISTER_PASSKEY: 'Registered a passkey for',
   SUSPEND: 'Suspended user',
   REACTIVATE: 'Reactivated user',
 }

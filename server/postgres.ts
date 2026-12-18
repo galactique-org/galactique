@@ -59,6 +59,10 @@ export async function grants(db: Store, password: string) {
     await q('GRANT SELECT,INSERT,UPDATE,DELETE ON galactique_hosting TO galactique_runtime')
     await q('GRANT SELECT,INSERT,UPDATE ON galactique_host_costs TO galactique_runtime')
     await q(
+      'GRANT SELECT,INSERT,DELETE ON galactique_passkey_invites,galactique_passkey_challenges TO galactique_runtime',
+    )
+    await q('GRANT SELECT,INSERT,UPDATE(counter) ON galactique_passkeys TO galactique_runtime')
+    await q(
       'GRANT SELECT,INSERT,UPDATE ON galactique_trial_usage,galactique_model_usage TO galactique_runtime',
     )
     await q('GRANT SELECT,INSERT,DELETE ON galactique_impersonations TO galactique_runtime')

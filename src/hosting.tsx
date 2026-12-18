@@ -1,3 +1,4 @@
+import { PasskeyForm, enrolling } from './passkeys'
 import { useEffect, useState } from 'react'
 import { ArrowRight, ArrowUpRight, Check, RefreshCw, Server, ShieldCheck } from 'lucide-react'
 import { BrandMark } from './shell'
@@ -183,7 +184,7 @@ const instructions: Record<string, string> = {
   decline: 'Remove the pending request and contact details from the queue.',
   retry: 'I checked the previous attempt. Retry the same operation on the same deployment.',
   interrupt: 'I verified that the worker has stopped. Mark this job failed so it can be retried safely.',
-  delivered: 'I delivered the administrator key privately to the verified recipient.',
+  delivered: 'I delivered the administrator invitation privately to the verified recipient.',
   suspend: 'Stop public access and application processing. Storage and server charges continue.',
   resume: 'Restore application access and check HTTPS.',
   retire:
@@ -239,30 +240,14 @@ export function OwnerConsole() {
       {error}
     </p>
   )
-  if (!data)
+  if (!data || enrolling)
     return (
       <main className="loading hosting">
         <section className="card pad stack accessForm">
           <Brand />
           <h1>Hosting administration</h1>
-          {login ? (
-            <form
-              className="stack"
-              onSubmit={(e) => {
-                e.preventDefault()
-                void load('session', { key: new FormData(e.currentTarget).get('key') })
-                e.currentTarget.reset()
-              }}
-            >
-              <label>
-                Owner key
-                <input name="key" type="password" autoComplete="current-password" required />
-              </label>
-              {alert}
-              <button className="btn primary" disabled={busy}>
-                Sign in
-              </button>
-            </form>
+          {login || enrolling ? (
+            <PasskeyForm owner />
           ) : (
             <>
               {alert}
@@ -447,7 +432,9 @@ export function OwnerConsole() {
                   <p>Suspended and archived. Confirm resource removal and final billing separately.</p>
                 )}
                 <div className="row">
-                  {x.state === 'ready' && !x.delivered && action(x, 'delivered', 'Record key handoff')}
+                  {x.state === 'ready' &&
+                    !x.delivered &&
+                    action(x, 'delivered', 'Record invitation handoff')}
                   {x.state === 'failed' && action(x, 'retry', 'Retry')}
                   {x.state === 'running' &&
                     x.updated < Date.now() - 3600000 &&

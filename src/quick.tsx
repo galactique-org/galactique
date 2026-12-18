@@ -38,6 +38,7 @@ import type { Panel } from './common'
 export function Quick({ panel }: { panel: Panel }) {
   const {
     externalLogin,
+    passkeys,
     canRecover,
     canImpersonate,
     impersonatedBy,
@@ -143,8 +144,8 @@ export function Quick({ panel }: { panel: Panel }) {
                 (confirmOtherSessions ? (
                   <div className="stack">
                     <p>
-                      Keep this browser signed in and end your other sessions. Your workspace key will
-                      still work.
+                      Keep this browser signed in and end your other sessions. Your{' '}
+                      {passkeys ? 'passkey' : 'workspace key'} will still work.
                     </p>
                     <div className="row wrap">
                       <button
@@ -349,8 +350,8 @@ export function Quick({ panel }: { panel: Panel }) {
               <>
                 <h3>Manage access</h3>
                 <p>
-                  Open Users to add a teammate, change their permissions, reset a workspace key or see
-                  account activity.
+                  Open Users to add a teammate, change their permissions, reset a{' '}
+                  {passkeys ? 'passkey' : 'workspace key'} or see account activity.
                 </p>
                 <button className="btn" onClick={() => go('users')}>
                   Manage users

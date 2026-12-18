@@ -4107,6 +4107,15 @@ pre,
   min-height: 40px;
   font-size: 14px;
 }
+.hosting summary {
+  cursor: pointer;
+  color: var(--blue);
+  font-weight: 550;
+}
+.hosting details p {
+  font-size: 14px;
+  margin-top: 10px;
+}
 .hosting [role='alert'] {
   color: #a21733;
 }

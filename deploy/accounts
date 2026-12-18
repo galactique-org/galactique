@@ -33,7 +33,8 @@ if not re.fullmatch("[a-z][a-z0-9_.@-]{1,79}", args.account):
     cli.error("Invalid account")
 lock = (home / "accounts.lock").open("a")
 fcntl.flock(lock, fcntl.LOCK_EX)
-if "introspection" in json.loads((home / "config.json").read_text()):
+config = json.loads((home / "config.json").read_text())
+if "introspection" in config:
     cli.error("Manage provider subjects in directory.json")
 path = home / "directory.json"
 users = json.loads(path.read_text())
@@ -103,6 +104,9 @@ if args.action == "suspend":
             other["delegations"] = [d for d in other["delegations"] if d["person"] != args.account]
             if not other["delegations"]:
                 del other["delegations"]
+elif config.get("passkeys") or config["origin"].endswith(".galactique.org"):
+    found["digest"] = secrets.token_hex(32)
+    print("After sync, run deploy/enroll for this account to issue a private passkey invitation.")
 else:
     key = secrets.token_hex(32)
     found["digest"] = hashlib.sha256(key.encode("ascii")).hexdigest()

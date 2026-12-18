@@ -23,7 +23,7 @@ Use [the feature guide](FEATURES.md#find-a-use-case) for the full menu. The [wor
 | T06 · Change a weekly meeting | [Calendar](enterprise/TEAM.md#shared-mail-and-calendar) | Respond to the series, move one occurrence and cancel another. Verify the remaining dates in the calendar file. |
 | T07 · Review a month | [Reports](enterprise/TEAM.md#what-comes-out-of-the-workspace) | Sign off a UTC result, compare saved and current tasks and check the JSON. PowerPoint shows the current board and saved budget. |
 | T08 · Take a review copy | [Team space → Export](enterprise/TEAM.md#what-comes-out-of-the-workspace) | Inspect the ZIP for visible files and revisions. Use a database backup for recovery. |
-| P11 · Request a company instance | [Hosting guide](HOSTING.md) | The owner verifies the request and queues a separate installation. The first company administrator adds internal users. |
+| P11 · Request a company instance | [Hosting guide](HOSTING.md) | The owner signs in with an email and passkey, verifies the request and queues a separate installation. The first company administrator adds internal users. |
 | P12 · Estimate costs | [Agent studio → Monthly costs](#try-ai-and-check-monthly-costs) | Download an estimate with hosting, storage and reported AI usage. Check the missing counts. |
 
 ## From a message to a decision
@@ -94,7 +94,9 @@ The [decision tests](../tests/guides.test.ts) and [lifecycle tests](../tests/lif
 
 ## Recover access and protect a note
 
-Eligible locally managed team members can open **My account → Set up a recovery code**, confirm the current workspace key and store the single-use code privately. Use **Use a recovery code** on the sign-in page with the account name. Store the new key, sign in and generate a fresh code. Recovery invalidates earlier sessions. The code expires after 90 days and is replaced on enrollment or invalidated by an administrative change. Server-roster accounts, administrators, portal accounts and company sign-in users retain their existing recovery paths. The [saved-code guidance](https://pages.nist.gov/800-63-4/sp800-63b.html) informed this design. Independent review and external notifications remain outstanding.
+On hosted workspaces, verify the recipient and enter their email in **Users → Add user**. Select a role and deliver the private invitation. The recipient chooses **Create passkey** on the correct company address, then uses **Continue with passkey** on subsequent visits. If access is lost, verify their identity before using **Reset passkey**. This revokes their old sign-in and sessions. See [company access and owner recovery](HOSTING.md).
+
+On legacy key-based installations only, eligible locally managed team members can open **My account → Set up a recovery code**, confirm the current workspace key and store the single-use code privately. Use **Use a recovery code** on the sign-in page with the account name. Store the new key, sign in and generate a fresh code. Recovery invalidates earlier sessions. The code expires after 90 days and is replaced on enrollment or invalidated by an administrative change. Server-roster accounts, administrators, portal accounts and company sign-in users retain their existing recovery paths. The [saved-code guidance](https://pages.nist.gov/800-63-4/sp800-63b.html) informed this design. Independent review and external notifications remain outstanding.
 
 Open **Protected** on a staff record. Enter a sample note and optionally attach one file of up to 512 KiB. Save the two new keys separately before confirming the upload. Reopen the note as the same user with either key. Rotating creates a fresh encrypted revision and replaces both keys for the current copy. No server operation can recover a lost pair. Account recovery does not recover these keys. Ordinary fields, regular attachments and earlier backups remain outside this feature. The beta remains for synthetic data.
 

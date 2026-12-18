@@ -2,9 +2,9 @@
 
 [Open the demo](https://beta.galactique.org/) · [Request an instance](https://beta.galactique.org/request) · [Company hosting](HOSTING.md)
 
-**Try the live demo** opens an isolated tab immediately, without an account or key. Reload to start over. If you landed on the sign-in page, choose **Open public demo without a key**.
+**Try the live demo** opens an isolated tab immediately, without an account or key. Reload to start over. If you landed on the sign-in page, choose **Open the public demo**.
 
-**Request an instance** asks the hosting owner to review your company. After approval and setup, use the key privately delivered to your first administrator at your own company address. The demo never transfers records or users.
+**Request an instance** asks the hosting owner to review your company. After approval and setup, use the private passkey invitation delivered to your first administrator at your own company address. The demo never transfers records or users.
 
 ## Harbor demo accounts and data
 
@@ -24,23 +24,23 @@ An AI request can include the prompt, account context, recent conversation and a
 
 ## Review requests
 
-Only the hosting owner can [review company requests](https://admin.galactique.org/). Verify the administrator independently and agree on costs before approval. See [company hosting](HOSTING.md) for setup, handoff and operations. The five-turn allowance applies only to existing beta accounts.
+Only the hosting owner can [review company requests](https://admin.galactique.org/). Complete [owner setup](HOSTING.md#owner-review-and-operations) on the trusted deployment system, then sign in with your email and passkey.
 
 ## Sign in
 
-Use your own workspace key only on the verified HTTPS host. Rotating a key invalidates the old credential and its sessions. Impersonation in the authenticated beta is restricted to signed-in administrators. Changes there persist and the audit records both identities. Sign out when finished.
+Open your private invitation on the verified HTTPS host, enter your approved email and create a passkey. Existing users need an invitation before their first passkey sign-in. Use **Continue with passkey** on later visits. For lost access, ask your administrator to verify your identity and reset your passkey. Signed-in beta administrators can impersonate other users. Changes persist and the audit records both identities. Sign out when finished.
 
 ## Everyday workflows
 
 | Task | Where to go |
 | --- | --- |
-| Give someone access | Open [Users](https://beta.galactique.org/workspace#users) or choose **My account → Manage users**. Use **Add user**, assign a role and group, and share the new key privately. The key appears once. |
+| Give someone access | Open [Users](https://beta.galactique.org/workspace#users) or choose **My account → Manage users**. Use **Add user**, set the email, role and group, and deliver the single-use invitation privately. The link appears once and expires after 24 hours. |
 | Try another role | Choose [Impersonate user](#impersonate-a-user) from **My account** or **Users**. Select **Return to admin** in the banner when done. |
-| Review or change access | Search **Users** by name, role or group. Manage permissions, reset a key, suspend or reactivate an internal account. Your own account and server-managed identities are protected. |
+| Review or change access | Search **Users** by name, role or group. Manage permissions, reset a passkey, suspend or reactivate an internal account. Your own account and server-managed identities are protected. |
 | Investigate an account | In **Users → Account activity**, search by the person who acted or the account affected. Filter by action, page through older events or choose **Export filtered JSON** for up to 10,000 matching events. Protect the downloaded file as account history. |
 | Check a role before saving | In **Users → Manage**, choose a role and responsibilities. Group restrictions identify private record types that need a different group. Approvers can see which record types they can review. The independence check still applies to each decision. |
 | Hand off work | In [Users](https://beta.galactique.org/workspace#users), select the open record count under a name. Select records, choose an eligible assignee and click **Apply**. The list includes suspended accounts. In **Manage**, choose **Review and reassign** and then **Back to user** to keep pending edits. |
-| End sessions on other devices | Choose **My account → End other sessions** and confirm. This browser stays signed in. Reset the key separately if someone else has it. |
+| End sessions on other devices | Choose **My account → End other sessions** and confirm. This browser stays signed in. Ask for a passkey reset if you lose control of a device. |
 | Find a page or order a service | Press **⌘ K** or **Ctrl K**. Try “manage users” as an admin or “Laptop refresh” as an internal user. |
 | Follow up on a request | Open [My requests](https://beta.galactique.org/workspace#requests). Use **Copy link** on a record to share it with someone who already has permission. |
 | Correct a duplicate | Open your pending catalog request or a new unassigned incident you reported. Choose **Withdraw request** and enter a reason. Pending items close with their parent. Work already approved or in progress needs desk review. |

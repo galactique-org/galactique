@@ -78,7 +78,7 @@ Wave 3 · Partial · Service desk lead
 
 Wave 0 · Partial · Identity administrator
 
-- **Today** Managed directory changes revoke sessions and preserve account bindings.
+- **Today** Hosted team members use email and a passkey. Administrators assign roles, verify recipients and deliver single-use invitations privately. Reset and suspension revoke passkeys and sessions. Permission changes preserve the account and require a new sign-in.
 - **Test** Replay the full lifecycle through the customer identity provider. Reject identifier reuse and verify every device loses old access even after rehire.
 - **Agent** Explain the access delta and surface grants needing review.
 - **Carry over** Immutable person keys, memberships, delegation expiry and revocations.
@@ -188,8 +188,8 @@ Wave 1 · Partial · Demo facilitator
 
 Wave 1 · Partial · Hosting owner
 
-- **Today** A public request enters a private queue. Only the hosting owner can approve an address and queue a dedicated deployment. A separate worker handles setup. The owner monitors handoff, operations and recorded costs.
-- **Test** Submit a duplicate, reject a conflicting address and exercise failed setup, retry, delivery and suspension. Restore a backup in isolation. Confirm that company users do not consume beta AI allowances.
+- **Today** A public request enters a private queue. Only the hosting owner, signed in with an email and passkey, can approve an address and queue a dedicated deployment. A separate worker handles setup. The owner monitors handoff, operations and recorded costs.
+- **Test** Reject key-only login, mismatched emails, invitation and challenge replay, cross-origin use and worker credential substitution. Submit a duplicate, reject a conflicting address and exercise failed setup, retry, delivery and suspension. Restore a backup in isolation. Confirm that company users do not consume beta AI allowances.
 - **Agent** Explain the status. Leave verification, spending decisions and credential handoff to the operator.
 - **Carry over** Preserve the company binding, address, cost ledger and audit history. Keep operator and company credentials out of the queue.
 
