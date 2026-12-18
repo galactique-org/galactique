@@ -2,13 +2,13 @@
 
 Galactique is an open-source, AI-native platform for enterprise workflows. Start with a service request, route an approval and follow the work across teams.
 
-[Galactique Org](https://github.com/galactique-org) has a nonprofit mission. We want companies to be able to run their everyday work on open-source software. Self-host Galactique under the [MIT license](LICENSE). For a future hosted service, we plan to charge only for hosting and AI usage.
+[Galactique Org](https://github.com/galactique-org) has a nonprofit mission. We want companies to be able to run their everyday work on open-source software. Self-host Galactique under the [MIT license](LICENSE). Dedicated hosting is available by request at infrastructure and AI cost, without a per-seat fee.
 
-[Project homepage](https://galactique.org) · [Try the public demo](https://beta.galactique.org/) · [Request AI access](https://beta.galactique.org/access) · [Sign in with key](https://beta.galactique.org/workspace)
+[Project homepage](https://galactique.org) · [Try the public demo](https://beta.galactique.org/) · [Request an instance](https://beta.galactique.org/request) · [Hosting guide](docs/HOSTING.md)
 
 The public demo opens immediately without a key. Start as admin, switch roles and try [workflows across teams](docs/WORKFLOWS.md) with local Agent commands. Reloading resets your tab.
 
-The shared workspace saves changes separately. Approved AI trial users receive a private key for this workspace. See [beta access and limits](docs/BETA.md). Use fictional data only.
+For your company, request a dedicated address, server and database. After verification and setup, the first administrator receives a private key and can add internal users. Company installations start with local commands. The five-turn AI allowance is exclusive to [existing beta accounts](docs/BETA.md#agent-on-the-beta).
 
 ## Try Team space
 
@@ -84,7 +84,7 @@ Switch accounts from the profile menu in the local demo. Search by person, team 
 | Riley Park | [Developer workspace](docs/developer.png) | Build a site opening app with two parallel steps. Publish, then open the revision editor. |
 | Alex Morgan | [Operations overview](docs/overview.png) | Publish a team specialist in [Agent studio](docs/studio.png), review usage or check a record in Access analyzer. |
 
-The [public Agent](https://beta.galactique.org/#agent) runs local commands. The [signed-in Agent](https://beta.galactique.org/workspace#agent) uses `gpt-5.4-mini` for [approved AI trials](docs/BETA.md#agent-on-the-beta). Clear the OpenAI checkbox for local commands. To use the same model on a configured development machine, set `ST_OPENAI_MODEL=gpt-5.4-mini` when launching the local server. The model label indicates that a provider is configured. Verify live access by asking a read-only question. Local mode handles [priority questions, scoped reports and knowledge searches](docs/WORKFLOWS.md#start-with-the-work-that-needs-you), guided commands and record-number actions. Try “What should I work on today?” New conversations are private to the actor and permission scope. A proposal shows the supplied parameters and expected visible record changes. Review it carefully. Applying rechecks access and runs all steps in one transaction. Approval decisions belong on the record.
+The [public Agent](https://beta.galactique.org/#agent) runs local commands. A dedicated installation can use its own provider credentials. Clear the OpenAI checkbox for local commands. To use the same model on a configured development machine, set `ST_OPENAI_MODEL=gpt-5.4-mini` when launching the local server. The model label indicates that a provider is configured. Verify live access by asking a read-only question. Local mode handles [priority questions, scoped reports and knowledge searches](docs/WORKFLOWS.md#start-with-the-work-that-needs-you), guided commands and record-number actions. Try “What should I work on today?” New conversations are private to the actor and permission scope. A proposal shows the supplied parameters and expected visible record changes. Review it carefully. Applying rechecks access and runs all steps in one transaction. Approval decisions belong on the record.
 
 OpenAI mode sends the prompt, account, role, product duties, authorized delegations, portal type, purchasing privilege, recent conversation, selected record and authorized lookup results to the provider. It can incur charges. Review the [data controls](https://developers.openai.com/api/docs/guides/your-data) before enabling customer data. The adapter requests `store: false`. Server-side conversation history is stored separately. Local commands run without a provider call.
 

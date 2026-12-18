@@ -184,7 +184,7 @@ para(LEFT, 134, 519, "Choose one decision a team makes often. Follow it through 
 items = [
     ("0.5", "Employee and field service", "Order a laptop, transfer a task for approval or book a site visit. A technician can hold one unsent update while the tab stays open."),
     ("0.5", "Planning, risk and legal", "Compare funding options, open an issue after a failed control or route an agreement for review. Signing status is recorded manually."),
-    ("0.5", "Apps and Agent", "Test a playbook and publish a version. Request a five-turn AI trial or use local commands. Administrators can estimate monthly costs."),
+    ("0.5", "Apps and Agent", "Test a playbook and publish a version. Use local commands or configure AI for your installation. Administrators can estimate monthly costs."),
     ("MANAGED 0.5", "Identity and decisions", "Change a user’s duties, inspect access or route a supported approval to an independent reviewer. These checks depend on workspace configuration."),
     ("NEW IN BETA", "Hiring and pay", "Turn an accepted offer into an assignment and onboarding tasks. Review time corrections and compare fictional pay results. No statutory payroll or bank transfer runs."),
     ("NEW IN BETA", "Purchasing and billing", "Match partial receipts to supplier invoices. For customer billing, apply a $300 prepayment for three months. After month one, $100 is earned and $200 stays deferred."),

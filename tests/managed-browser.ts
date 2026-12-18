@@ -12,14 +12,20 @@ import { openAI } from '../server/openai.ts'
 const origin = 'https://workspace.example.org'
 type Input = { method: string; url: string; headers: Record<string, string>; body?: string | null }
 type Output = { status: number; headers: Record<string, string>; body: Buffer }
-export async function fixture() {
-  const config = { tenant: 'north', origin, issuer: origin, audience: 'workspace' }
+export async function fixture(hosting = false) {
+  const base = hosting ? 'https://beta.galactique.org' : origin
+  const config = {
+    tenant: hosting ? 'beta' : 'north',
+    origin: base,
+    issuer: base,
+    audience: 'workspace',
+  }
   const db = await connection('memory://')
   await migrateManaged(db, config)
   const roster = [
     { account: 'requester', role: 'employee', group: 'Operations' },
     { account: 'fulfiller', role: 'agent', group: 'Service Desk', models: ['incident', 'task'] },
-    { account: 'operator', role: 'admin', group: 'Operations' },
+    { account: hosting ? 'admin' : 'operator', role: 'admin', group: 'Operations' },
   ].map((row) => ({ ...row, subject: row.account, digest: digest('test-' + row.account) }))
   await provision(db, config, roster)
   const brain = openAI('fixture-credential', 'simulated-provider', async (_url, req) => {
@@ -60,7 +66,8 @@ export async function fixture() {
     close: app.close,
     send: async (input: Input) => {
       const url = new URL(input.url)
-      if (url.origin !== origin) throw Error('Unexpected test destination')
+      if (url.origin !== base && !(hosting && url.origin === 'https://admin.galactique.org'))
+        throw Error('Unexpected test destination')
       const req = Object.assign(Readable.from(input.body ? [Buffer.from(input.body)] : []), {
         url: url.pathname + url.search,
         method: input.method,

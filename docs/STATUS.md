@@ -4,6 +4,10 @@
 
 [Try the new workflows](WORKFLOWS.md) · [Product responsibilities](PARTICIPATION.md) · [Coverage ledger](COVERAGE.md)
 
+## December 18 company hosting
+
+[Request an instance](HOSTING.md) replaces public enrollment in shared AI trials. The owner console queues operations for a private worker. [Local tests](../tests/hosting.test.ts) cover approval and lifecycle transitions. A real company deployment, paid AI use and billing reconciliation still require an approved pilot.
+
 ## December 17 workflow documentation checks
 
 The [workflow guide](WORKFLOWS.md#choose-a-workflow) now connects the [Team space walkthrough](enterprise/TEAM.md), role switching, AI access and monthly estimates to the [searchable catalog](product/index.html) and [register](enterprise/WORKFLOWS.md). All 408 automated tests passed in the public checkout. Chrome checked the local evidence links, area filters, pilot CSV and feature searches on the generated pages. The sandbox walkthrough also verified that a guest could see the shared pickup hours while a new internal discussion and the task board stayed private. These checks used fictional data and no live AI.
@@ -14,7 +18,7 @@ The public checkout passed 405 automated tests. The [verification guide](enterpr
 
 ## December 17 public demo and AI trials
 
-The [project site](https://galactique.org) links to the [MIT source](https://github.com/galactique-org/galactique) and the public demo. The demo runs local commands only. A signed-in administrator reviews [AI access requests](BETA.md#review-requests). Approved accounts get five turns each. The beta shares 25 turns and 75 provider requests per UTC month.
+The [project site](https://galactique.org) linked to the [MIT source](https://github.com/galactique-org/galactique) and the public demo. The original trial enrollment flow was retired on December 18. [Beta limits](BETA.md#agent-on-the-beta) still apply to existing beta accounts.
 
 The public checkout built both demos and passed 392 tests, including [trial limits with a simulated provider](../tests/trials.test.ts) and [follow-up task permissions](../tests/company-collaboration.test.ts). An isolated Chrome session switched through all 31 demo roles. No paid requests were needed for these checks.
 

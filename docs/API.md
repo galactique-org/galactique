@@ -17,7 +17,9 @@ Use an `Idempotency-Key` of 12–100 letters, digits, underscores or hyphens on 
 | POST | /api/users | Local admin session only. Send `account`, `action` and `revision`. Create uses revision 0. Create and update require a profile. Create, reset and reactivate return a one-time key. |
 | GET | /api/users/activity | Local admin session only. Newest first. Filter with `q` and `verb`, page with `before` and `limit`. |
 
-The hosted beta also accepts same-origin JSON at `POST /api/trial-request` with `email` and `purpose`. This queues a request only. A local administrator session is required for `GET /api/trial-requests` and `POST /api/trial-requests` with `id` and a boolean `approve`. Approval creates an employee account and returns its key once. Never log this response. See [trial limits](BETA.md#agent-on-the-beta).
+The hosted beta accepts same-origin JSON at `POST /api/instance-request` with `company`, `slug`, `email` and `purpose`. Valid repeated submissions return the same generic receipt. Throttled requests receive 429. The retired shared trial endpoints return 410. See [company hosting](HOSTING.md).
+
+The operator origin has a separate owner session. `GET /api/hosting` lists pending requests, installations, costs and recent events. Decisions use `POST /api/hosting` with `id`, `version`, `action` and the selected address label. Approval requires verification and the current base estimate in cents. Cost entries instead provide a UTC month and separate integer amounts in cents. Refresh on a stale version. Only the deployment worker uses `/api/jobs` to list approved operations, claim a version and report a result. These endpoints never return customer credentials. They are unavailable on company installations.
 
 Activity search matches literal text in the actor or affected account, ignoring case. Filter by `LOGIN`, `LOGOUT`, `END_OTHERS`, `CREATE`, `UPDATE`, `SUSPEND`, `REACTIVATE` or `RESET`. Use the last event's string `id` as the exclusive `before` cursor and set `limit` from 1 to 100 (default 100). A successful explicit sign-out is logged once. Expiry does not generate a sign-out event.
 

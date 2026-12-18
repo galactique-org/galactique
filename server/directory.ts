@@ -1,3 +1,4 @@
+import { hostingSchema } from './hosting.ts'
 import { z } from 'zod'
 import { duties, delegateServices } from '../shared/participation.ts'
 import { groups } from '../shared/model.ts'
@@ -131,6 +132,7 @@ export async function migrateManaged(store: Store, binding: Binding) {
       'CREATE TABLE IF NOT EXISTS st_audit(id bigserial PRIMARY KEY,at_ms bigint NOT NULL,request text NOT NULL,actor text NOT NULL,verb text NOT NULL,route text NOT NULL)',
     )
     await migrateImpersonation(q)
+    await hostingSchema(q)
     await q(
       'CREATE TABLE IF NOT EXISTS st_trial_requests(id uuid PRIMARY KEY,email text UNIQUE NOT NULL,purpose text NOT NULL,created bigint NOT NULL)',
     )

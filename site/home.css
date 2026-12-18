@@ -149,7 +149,7 @@ header {
   box-shadow: 0 2px 5px #14224806;
 }
 .login {
-  padding: 9px 18px;
+  padding: 9px 14px;
   border-radius: 9px;
   font-size: 15px;
 }
@@ -1176,9 +1176,6 @@ footer {
   }
 }
 @media (max-width: 410px) {
-  .login svg {
-    display: none;
-  }
   .login {
     padding: 7px 9px;
   }
@@ -1201,6 +1198,22 @@ footer {
   }
   .end {
     gap: 6px;
+  }
+}
+@media (max-width: 360px) {
+  .brand {
+    font-size: 17px;
+    gap: 3px;
+  }
+  .brand svg {
+    width: 23px;
+  }
+  .login {
+    font-size: 12px;
+    padding: 8px 5px;
+  }
+  .end {
+    gap: 2px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

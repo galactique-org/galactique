@@ -1,5 +1,6 @@
 import { betaDomain } from '../shared/brand.ts'
-import { requestTrial, reviewTrials } from './trials.ts'
+import { operatorDomain } from '../shared/hosting.ts'
+import { requestInstance, hosting, expireRequests } from './hosting.ts'
 import { createServer } from 'node:http'
 import { readFile } from 'node:fs/promises'
 import { extname } from 'node:path'
@@ -72,6 +73,7 @@ export async function work(db: Store, config: Deployment, now = Date.now()) {
         if (!claim.length) return
         if (task === 'monthly reports') return scheduledReports(q, now)
         if (task === 'cleanup') {
+          await expireRequests(q, now)
           await q('DELETE FROM st_trial_requests WHERE created<$1', [now - 30 * 86400000])
           await q('DELETE FROM st_sessions WHERE expires<=$1', [now])
           await q('DELETE FROM st_agent_quota WHERE bucket::bigint<$1', [Math.floor(now / 3600000) - 48])
@@ -108,6 +110,7 @@ export async function customer({
   check(!!external === !!config.introspection, 'Invalid authentication configuration')
   const beta = config.tenant === 'beta' && config.origin === 'https://' + betaDomain && !external
   const sessions = new Sessions(db, config, external)
+  const operatorSessions = new Sessions(db, config, undefined, true)
   const checkDb = () =>
     db.transaction(async (q) => {
       await bound(q, config)
@@ -151,7 +154,9 @@ export async function customer({
       const send = (value: unknown) => res.end(JSON.stringify(value))
       try {
         const method = req.method || 'GET',
-          url = new URL(req.url || '/', config.origin)
+          operator = beta && req.headers.host === operatorDomain,
+          origin = operator ? 'https://' + operatorDomain : config.origin,
+          url = new URL(req.url || '/', origin)
         let path = url.pathname
         if (method === 'GET' && ['/health/live', '/health/ready'].includes(path)) {
           area = 'health'
@@ -167,13 +172,15 @@ export async function customer({
           return
         }
         check(!draining && active <= 100, 'Server busy', 503)
-        check(url.origin === config.origin && req.headers.host === url.host, 'Unexpected host', 403)
-        check(!req.headers.origin || req.headers.origin === config.origin, 'Unexpected origin', 403)
+        check(url.origin === origin && req.headers.host === url.host, 'Unexpected host', 403)
+        check(!req.headers.origin || req.headers.origin === origin, 'Unexpected origin', 403)
         check(['GET', 'POST', 'PATCH'].includes(method), 'Unsupported method', 405)
         if (!path.startsWith('/api/')) {
           check(method === 'GET', 'Unsupported method', 405)
           const file =
-            path === '/' || (beta && ['/workspace', '/access'].includes(path)) ? '/index.html' : path
+            path === '/' || (beta && !operator && ['/workspace', '/access', '/request'].includes(path))
+              ? '/index.html'
+              : path
           const type = types[extname(file)]
           check(/^\/(assets\/)?[\w.-]+$/.test(file) && type, 'Not found', 404)
           const bytes = await readFile('dist' + file).catch(() => {
@@ -188,22 +195,61 @@ export async function customer({
         area = 'api'
         const write = method !== 'GET'
         if (write && !req.headers.authorization)
-          check(req.headers.origin === config.origin, 'Same-origin write required', 403)
-        if (beta && path === '/api/trial-request') {
+          check(req.headers.origin === origin, 'Same-origin write required', 403)
+        if (operator) {
+          check(
+            !req.headers['x-st-impersonation'] && !req.headers['x-persona'] && method !== 'PATCH',
+            'Use the owner console',
+            403,
+          )
+          const runner = path === '/api/jobs'
+          if (runner)
+            check(
+              !!req.headers.authorization && !req.headers.cookie && !req.headers.origin,
+              'Worker authentication required',
+              403,
+            )
+          else check(!req.headers.authorization, 'Use operator sign-in', 403)
+          if (path === '/api/session' || path === '/api/session/end') {
+            check(write, 'POST required', 405)
+            throttle('operator-login', 12)
+            send(
+              await operatorSessions.session(req, res, await payload(req, 1024), path.endsWith('/end')),
+            )
+            return
+          }
+          check(runner || path === '/api/hosting', 'Not found', 404)
+          throttle('operator:' + (runner ? 'worker' : 'console'), 90)
+          const owner = await operatorSessions.identify(req, request)
+          const input = write ? await payload(req, 4096) : undefined
+          send(await db.transaction((q) => hosting(q, owner, runner, input)))
+          return
+        }
+        if (beta && path === '/api/instance-request') {
           check(
             method === 'POST' &&
               req.headers.origin === config.origin &&
               !req.headers.authorization &&
               !req.headers['x-st-impersonation'],
-            'Use the access form',
+            'Use the instance request form',
             403,
           )
-          throttle('trial', 12)
-          throttle('trial:' + digest(String(req.headers['x-real-ip'] || req.socket?.remoteAddress)), 2)
-          const form = await payload(req, 2048)
-          send(await db.transaction((q) => requestTrial(q, form)))
+          throttle('instance', 12)
+          throttle(
+            'instance:' + digest(String(req.headers['x-real-ip'] || req.socket?.remoteAddress)),
+            2,
+          )
+          const form = await payload(req, 4096)
+          send(
+            await db.transaction(async (q) => {
+              await bound(q, config)
+              return requestInstance(q, form)
+            }),
+          )
           return
         }
+        if (path === '/api/trial-request' || path === '/api/trial-requests')
+          throw new Fault('Use the instance request form', 410)
         const enabled = allowImpersonation && !external && !req.headers.authorization
         // Both the route prefix and the tab selector are mandatory. Losing
         // either in transit must never turn a user's action into an admin write.
@@ -221,6 +267,9 @@ export async function customer({
               'impersonation',
               'acting',
               'trial-requests',
+              'instance-request',
+              'hosting',
+              'jobs',
             ].includes(path.split('/')[2]),
             'Return to admin before managing access',
             403,
@@ -250,23 +299,7 @@ export async function customer({
         throttle('user:' + digest(actor.subject), 180)
         const body = write ? await payload(req) : null
         const route = path.split('/')[2]
-        if (route === 'trial-requests') {
-          check(
-            beta &&
-              !acting &&
-              !req.headers.authorization &&
-              path === '/api/trial-requests' &&
-              ['POST', 'GET'].includes(method),
-            'Use a beta administrator session',
-            403,
-          )
-          send(
-            await db.transaction((q) =>
-              reviewTrials(q, actor, sessions.cookie(req), write ? body : undefined),
-            ),
-          )
-          return
-        }
+        check(!['hosting', 'jobs', 'instance-request'].includes(route), 'Not found', 404)
         if (route === 'impersonation') {
           check(enabled, 'Use a beta administrator session', 403)
           const end = path === '/api/impersonation/end'

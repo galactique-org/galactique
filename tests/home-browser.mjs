@@ -54,8 +54,8 @@ try {
     assert.match(result.headers()['content-security-policy'], /default-src 'none'/)
     await checkImage('.visual img')
     await checkWidth()
-    const signIn = page.getByRole('link', { name: 'Sign in with key' })
-    assert.equal(await signIn.getAttribute('href'), 'https://beta.galactique.org/workspace')
+    const instanceRequest = page.getByRole('link', { name: 'Request an instance', exact: true })
+    assert.equal(await instanceRequest.getAttribute('href'), 'https://beta.galactique.org/request')
     const demo = page.getByRole('link', { name: 'Try the live demo' })
     assert.equal(await demo.getAttribute('href'), 'https://beta.galactique.org/')
     assert.equal(await page.locator('.hero .primary').getAttribute('href'), '/features.html')
@@ -97,7 +97,7 @@ try {
     await page.getByRole('link', { name: 'Explore all features' }).click()
     const rows = page.locator('.rows article:visible')
     await page.waitForURL(productOrigin + '/features.html')
-    assert.equal(await signIn.getAttribute('href'), 'https://beta.galactique.org/workspace')
+    assert.equal(await instanceRequest.getAttribute('href'), 'https://beta.galactique.org/request')
     await checkWidth()
     assert.equal(await rows.count(), expected)
     await page.fill('#query', 'T02')
@@ -110,9 +110,9 @@ try {
     await page.selectOption('#edition', 'demo')
     assert.equal(await rows.count(), sections.find((s) => s.id === 'team').features.length)
     await button('Reset').click()
-    await page.fill('#query', 'AI trial')
+    await page.fill('#query', 'Request a company instance')
     assert.equal(
-      await page.locator('.rows article:visible a[href="https://beta.galactique.org/access"]').count(),
+      await page.locator('.rows article:visible a[href="https://beta.galactique.org/request"]').count(),
       1,
     )
     await checkWidth()

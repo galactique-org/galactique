@@ -173,8 +173,8 @@ export function Quick({ panel }: { panel: Panel }) {
                     Independent beta. Use fictional data only. Galactique is unaffiliated with
                     ServiceNow.
                   </p>
-                  <a className="btn" href="/workspace">
-                    Sign in to shared workspace
+                  <a className="btn" href="/request">
+                    Request an instance
                   </a>
                 </>
               ) : impersonatedBy ? (

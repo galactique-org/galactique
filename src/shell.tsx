@@ -23,7 +23,6 @@ import { subjectsFor } from '../shared/reviews'
 import { SpecialistPage } from './specialists'
 import { AccessPage, PlanningPage } from './planning'
 import { productName } from '../shared/brand'
-import { TrialQueue } from './trials'
 import { UsersPage } from './users'
 import { EquipmentPage, FeedbackPage } from './service'
 import { Users } from 'lucide-react'
@@ -554,8 +553,6 @@ export function Shell({ route }: { route: string }) {
             <ReviewReports choices={reports} />
           ) : key === 'specialists' && admin ? (
             <SpecialistPage />
-          ) : key === 'access-requests' && manageUsers && !window.harbor && workspace === 'beta' ? (
-            <TrialQueue />
           ) : key === 'users' && manageUsers ? (
             <UsersPage id={id} params={new URLSearchParams(params)} />
           ) : key === 'access-review' && admin ? (

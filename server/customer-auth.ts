@@ -72,13 +72,16 @@ export class Sessions {
   db: Store
   config: Binding
   external?: ReturnType<typeof introspector>
-  constructor(db: Store, config: Binding, external?: ReturnType<typeof introspector>) {
+  operator: boolean
+  constructor(db: Store, config: Binding, external?: ReturnType<typeof introspector>, operator = false) {
+    this.operator = operator
     this.db = db
     this.config = { tenant: config.tenant, issuer: config.issuer, audience: config.audience }
     this.external = external
   }
   cookie(req: IncomingMessage) {
-    return digest(req.headers.cookie?.match(/(?:^|;\s*)__Host-st=([\w-]+)/)?.[1] || '')
+    const session = req.headers.cookie?.match(/(?:^|;\s*)__Host-st=([\w-]+)/)?.[1] || ''
+    return digest(this.operator ? 'operator:' + session : session)
   }
   async session(req: IncomingMessage, res: ServerResponse, body: unknown, end: boolean) {
     check(!this.external, 'Use your sign-in provider', 403)
@@ -102,12 +105,13 @@ export class Sessions {
       const { key } = z.object({ key: z.string().trim().min(1).max(256) }).parse(body)
       const credential = digest(key)
       const [login] = await q<{ subject: string; account: string }>(
-        'SELECT subject,account FROM st_logins JOIN st_principals USING(subject) WHERE active AND digest=$1',
+        'SELECT subject,account FROM st_logins JOIN st_principals USING(subject) WHERE active AND digest=$1' +
+          (this.operator ? " AND account='admin' AND role='admin' AND NOT ui_managed" : ''),
         [credential],
       )
       check(login, 'Invalid workspace key', 401)
       await q('INSERT INTO st_sessions VALUES($1,$2,$3,$4)', [
-        digest(token),
+        digest(this.operator ? 'operator:' + token : token),
         login.subject,
         credential,
         Date.now() + 28800000,

@@ -184,16 +184,16 @@ Wave 1 · Partial · Demo facilitator
 
 **Local evidence** [tests/harbor.mjs](../../tests/harbor.mjs)
 
-### P11 · Request and review a limited AI trial
+### P11 · Request and operate an isolated company instance
 
-Wave 1 · Partial · Beta administrator
+Wave 1 · Partial · Hosting owner
 
-- **Today** A request enters a private queue. After personal verification an administrator can issue an employee account and share its one-time key privately. Each account gets five turns in total. The beta shares 25 turns and 75 provider requests per UTC month. Failed attempts can count.
-- **Test** With a simulated provider, dismiss one request, approve another and retry at the account and shared limits. Check rollover and make sure local commands still work.
-- **Agent** Explain a limit without revealing another account’s activity. Leave verification and approval to a person.
-- **Carry over** Review decisions, restricted account bindings and usage counters. Exclude sign-in keys.
+- **Today** A public request enters a private queue. Only the hosting owner can approve an address and queue a dedicated deployment. A separate worker handles setup. The owner monitors handoff, operations and recorded costs.
+- **Test** Submit a duplicate, reject a conflicting address and exercise failed setup, retry, delivery and suspension. Restore a backup in isolation. Confirm that company users do not consume beta AI allowances.
+- **Agent** Explain the status. Leave verification, spending decisions and credential handoff to the operator.
+- **Carry over** Preserve the company binding, address, cost ledger and audit history. Keep operator and company credentials out of the queue.
 
-**Local evidence** [tests/trials.test.ts](../../tests/trials.test.ts)
+**Local evidence** [tests/hosting.test.ts](../../tests/hosting.test.ts)
 
 ### P12 · Estimate monthly hosting and AI costs
 

@@ -56,7 +56,7 @@ test('feature guide maps the register, library, apps and Company forms', () => {
   }
 })
 
-test('Team space, demo and trial workflows are discoverable from the role guide', () => {
+test('Team space, demo and hosting workflows are discoverable from the role guide', () => {
   const guide = read('WORKFLOWS.md')
   const rows = Array.from(guide.matchAll(/^\| ([A-Z]\d{2}) · (.+)$/gm), (m) => m[1])
   assert.equal(rows.length, new Set(rows).size)
@@ -80,7 +80,7 @@ test('Team space, demo and trial workflows are discoverable from the role guide'
       tasks.some((f) => f.outcomes.includes(id)),
       id,
     )
-  for (const route of ['/access', 'access-requests']) {
+  for (const route of ['/request', 'hosting']) {
     assert.equal(tasks.find((f) => f.route === route)?.edition, 'managed', route)
   }
 })
@@ -101,9 +101,13 @@ test('feature editions are current, self-contained and have valid destinations',
     sections
       .flatMap((s) => [...s.features, ...s.library])
       .map((f) => {
-        if (f.route === '/access') return 'https://beta.galactique.org/access'
-        const path = f.edition === 'managed' ? '/workspace#' : '/#'
-        return 'https://beta.galactique.org' + path + f.route
+        if (f.route === '/request') return 'https://beta.galactique.org/request'
+        if (f.edition === 'managed')
+          return (
+            'https://github.com/galactique-org/galactique/blob/main/docs/' +
+            (f.route === 'hosting' ? 'HOSTING.md' : 'DEPLOYMENT.md#people-and-permissions')
+          )
+        return 'https://beta.galactique.org/#' + f.route
       }),
   )
   for (const url of links) assert.ok(md.includes('](' + url + ')'), url)

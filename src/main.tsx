@@ -16,7 +16,8 @@ import '@fontsource/inter/latin-500.css'
 import '@fontsource/inter/latin-600.css'
 import '@fontsource/inter/latin-700.css'
 import './style.css'
-import { RequestAccess } from './trials'
+import { RequestInstance, OwnerConsole } from './hosting'
+import { operatorDomain } from '../shared/hosting'
 import { Recovery } from './recovery'
 function SignIn({ gateway, managed }: { gateway: boolean; managed: boolean }) {
   if (gateway)
@@ -79,11 +80,8 @@ function KeyForm({ managed }: { managed: boolean }) {
               </a>
               <p>Explore as admin. Reload to reset your changes.</p>
             </div>
-            <h2>Shared workspace sign-in</h2>
-            <p>
-              Use the private key you received from the team. This workspace saves changes separately
-              from the demo.
-            </p>
+            <h2>Beta staff and existing accounts</h2>
+            <p>Company administrators sign in at their own company address.</p>
           </>
         ) : (
           <p>An open-source platform for service requests, approvals and team workflows.</p>
@@ -104,8 +102,8 @@ function KeyForm({ managed }: { managed: boolean }) {
           Sign in
         </button>
         {hostedBeta && (
-          <a className="link" href="/access">
-            Request AI access
+          <a className="link" href="/request">
+            Request an instance
           </a>
         )}
         {managed && (
@@ -345,7 +343,15 @@ const root = createRoot(document.getElementById('root')!)
 let view = 0
 function renderApp() {
   root.render(
-    location.pathname === '/access' && !window.harbor ? <RequestAccess /> : <App key={++view} />,
+    !window.harbor && location.hostname === operatorDomain ? (
+      <OwnerConsole />
+    ) : !window.harbor &&
+      location.hostname === betaDomain &&
+      ['/request', '/access'].includes(location.pathname) ? (
+      <RequestInstance />
+    ) : (
+      <App key={++view} />
+    ),
   )
 }
 if (window.harbor) window.addEventListener('harbor-switch', renderApp)

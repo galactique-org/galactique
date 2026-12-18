@@ -4,7 +4,6 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import {
   ArrowRight,
   ArrowUpRight,
-  KeyRound,
   ChartNoAxesCombined,
   Check,
   ChevronLeft,
@@ -201,10 +200,9 @@ ${brand}
 <a href="/#tour">Product tour</a>
 <a href="/features.html"${features ? ' aria-current="page"' : ''}>Features</a>
 <a href="/#pricing">Pricing</a>
-<a href="${demo}access">AI trial</a>
 <a class="github" href="${repo}">${icon(GitFork, 17)} GitHub ${icon(ArrowUpRight, 14)}</a>
 </nav>
-<div class="end"><a class="login" href="${demo}workspace">${icon(KeyRound, 16)} Sign in with key</a>
+<div class="end"><a class="login" href="${demo}request">Request an instance</a>
 <button class="menu" aria-label="Menu" aria-expanded="false" aria-controls="nav">${icon(Menu, 23)}${icon(X, 23)}</button></div>
 </div></header>
 <main id="main">${body}</main>
@@ -290,19 +288,19 @@ ${principles.map(([symbol, name, detail]) => `<div><dt>${icon(symbol, 26)}${name
   <div class="wrap section">
     <p class="eyebrow">Pricing &amp; access</p>
     <h2>Free software. <em>Your choice of host.</em></h2>
-    <p class="lead">Galactique Org’s nonprofit mission is to make enterprise software accessible. You can run it yourself today. We plan to offer hosting at cost.</p>
+    <p class="lead">Galactique Org’s nonprofit mission is to make enterprise software accessible. You can run it yourself today. Request dedicated hosting at cost, with no per-seat fee.</p>
     <div class="plans">
       <article>${icon(CodeXml, 26)}<h3>Self-host today</h3>
       <p>Use and modify the source without a license fee. You control your data and pay your own infrastructure and AI costs.</p>
       <a href="${repo}" class="textLink">View on GitHub ${link}</a></article>
-      <article>${icon(Layers, 26)}<h3>At-cost hosting · Planned</h3>
-      <p>We plan to pass through hosting and AI costs without a markup. The cost estimator already lets you review usage, enter rates and check for missing data.</p>
-      <a href="${repo}/blob/main/docs/enterprise/CHECKS.md#estimate-an-installations-cost" class="textLink">How costs are estimated ${link}</a></article>
-      <article>${icon(Sparkles, 26)}<h3>Live AI trial</h3>
-      <p>We personally review requests for a shared beta workspace. Approved users receive a private key and <strong>5 live AI turns in total</strong>. The public demo uses local commands.</p>
-      <a class="textLink" href="${demo}access">Request AI access ${link}</a></article>
+      <article>${icon(Layers, 26)}<h3>Dedicated hosting</h3>
+      <p>Get a separate installation at your company’s address. Your administrator adds teammates and sets permissions. You cover infrastructure costs.</p>
+      <a href="${demo}request" class="textLink">Request your workspace ${link}</a></article>
+      <article>${icon(Sparkles, 26)}<h3>Optional AI</h3>
+      <p>Local commands work from day one. Enable live AI separately with a dedicated provider account. Track monthly usage for your company.</p>
+      <a class="textLink" href="${repo}/blob/main/docs/enterprise/CHECKS.md#estimate-an-installations-cost">Estimate your costs ${link}</a></article>
     </div>
-    <details class="caps"><summary>How do the shared AI trial limits work?</summary><p>All accounts share <strong>25 AI turns</strong> and <strong>75 provider requests</strong> per UTC month. A turn can make up to three requests. Failed attempts can count. Local commands stay available.</p></details>
+    <details class="caps"><summary>How does hosting approval work?</summary><p>We verify your company and agree on costs before setup. Your administrator receives a private key for your own address, such as acme.galactique.org. The public demo stays separate.</p></details>
   </div>
 </section>
 <div class="wrap finish"><div><h2>Run Galactique on your own infrastructure.</h2><p>Start with the source code and set up a workspace for your team.</p></div><a class="primary" href="${repo}/blob/main/docs/DEPLOYMENT.md">Self-host Galactique ${link}</a></div>`)
@@ -318,7 +316,7 @@ export function featureGuide() {
           .map(
             (f) => `<article data-edition="${f.edition}" data-ids="${f.outcomes.join(' ')}">
         <div><h3>${safe(f.name)}</h3><p>${safe(f.action)}</p>${prompts[f.name] ? `<p class="prompt">Ask Agent <q>${safe(prompts[f.name])}</q></p>` : ''}</div>
-        <a href="${safe(productUrl(f))}"><span>${f.route === '/access' ? 'Request form' : f.edition === 'managed' ? 'Workspace key required' : 'Open in demo'}</span>${safe(f.start)} ${link}</a>
+        <a href="${safe(productUrl(f))}"><span>${f.route === '/request' ? 'Request form' : f.edition === 'managed' ? 'Setup guide' : 'Open in demo'}</span>${safe(f.start)} ${link}</a>
         </article>`,
           )
           .join('\n')}
@@ -330,7 +328,7 @@ export function featureGuide() {
 <section class="directoryIntro"><div class="wrap">
 <p class="eyebrow">Feature guide</p>
 <h1>Explore all features</h1>
-<p class="lead">Search by team or task. Public demo links open without a key and reset on reload. Use fictional data only. Managed tools require a separate workspace sign-in.</p>
+<p class="lead">Search by team or task. Public demo links open without a key and reset on reload. Use fictional data only. Managed tools run on your company’s own installation.</p>
 </div></section>
 <div class="wrap directory">
 <div class="tools">
