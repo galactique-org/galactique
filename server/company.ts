@@ -115,6 +115,8 @@ export async function company(app: Platform, write: boolean, body: unknown, para
   if (!kind && !write) return definitions.map((d) => moduleFor(app, d))
   const spec = definitions.find((d) => d.key === kind)
   check(spec && kind, 'Unknown workflow', 404)
+  const team = params.get('team') === '1'
+  if (team) check(kind === 'channels' || kind === 'mail', 'Choose a channel or mailbox')
   const module = moduleFor(app, spec)
   const code = c?.code ?? (params.get('code') ? codeSchema.parse(params.get('code')) : '')
   const broad = spec.all?.(app) ?? false
@@ -122,6 +124,7 @@ export async function company(app: Platform, write: boolean, body: unknown, para
     return {
       actor,
       app,
+      team,
       code,
       kind: module.key,
       today: utcToday(),
@@ -159,6 +162,10 @@ export async function company(app: Platform, write: boolean, body: unknown, para
   const visible = existing ? await load(existing) : undefined
   if (!c) {
     if (code) check(existing && visible, 'Workspace unavailable', 404)
+    if (team) {
+      check(existing && visible?.team, 'Workspace unavailable', 404)
+      return { ...visible.team, version: existing.version }
+    }
     if (params.has('file')) {
       const hash = sha.parse(params.get('file'))
       check(

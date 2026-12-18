@@ -178,7 +178,12 @@ test('Create requests can be replayed without duplicating effects and audit rece
 test('Periodic work is claimed across replicas, health details restricted to administrators', async () => {
   await work(db, config)
   await work(db, config)
-  assert.equal((await ok('operations')).workers.length, 3)
+  assert.deepEqual((await ok('operations')).workers.map((w: { name: string }) => w.name).sort(), [
+    'breaches',
+    'cleanup',
+    'monthly reports',
+    'timers',
+  ])
   assert.equal((await send('operations', undefined, 3)).status, 403)
 })
 test('Introspection requires active audience, issuer, scope, expiry and approved client', async () => {
@@ -891,4 +896,54 @@ test('Beta picker includes external participants and drops access when membershi
   } finally {
     await provision(db, config, roster)
   }
+})
+
+test('Scheduled team snapshots run once under current owner grants and stop after suspension', async (t) => {
+  const owner = await connection('memory://')
+  await migrateManaged(owner, config)
+  await provision(owner, config, roster)
+  const runtime = await restricted(owner)
+  const teamApp = await customer({ db: runtime, config, log: () => {} })
+  t.after(() => teamApp.close())
+  const address = 'company?team=1&kind=channels&code=RUN'
+  const get = async (actor = 3) => send(address, undefined, actor, {}, 'GET', teamApp.server)
+  let version = 0
+  const write = async (action: string, values: Record<string, string>) => {
+    const r = await send(
+      address,
+      { action, values, kind: 'channels', code: 'RUN', token: crypto.randomUUID(), version },
+      3,
+      {},
+      'POST',
+      teamApp.server,
+    )
+    assert.equal(r.status, 200, JSON.stringify(r.data))
+    version = r.data.version
+  }
+  await write('start', { name: 'Dispatch', days: '365' })
+  await write('post', { id: 'DOCK', title: 'Hours', type: 'Message', text: 'Delay', audience: 'Team' })
+  await write('task', { item: 'DOCK', title: 'Check shipment' })
+  for (const to of ['In progress', 'Completed']) {
+    const { id, version } = (await get()).data.items[0].task
+    await write('advance', { task: id, version: String(version), to })
+  }
+  await write('metric', { name: 'Dispatch', schedule: 'On' })
+  const today = new Date()
+  const next = Date.UTC(today.getUTCFullYear(), today.getUTCMonth() + 1, 1)
+  await work(runtime, config, next)
+  await work(runtime, config, next + 4000000)
+  const after = (await get()).data
+  assert.equal(after.reports.length, 1)
+  assert.equal(after.reports[0].tasks.length, 1)
+  assert.equal(after.reports[0].by, '@worker')
+  await provision(
+    owner,
+    config,
+    roster.filter((p) => p.account !== 'desk'),
+  )
+  await work(runtime, config, Date.UTC(today.getUTCFullYear(), today.getUTCMonth() + 2, 1))
+  const actions = await runtime.transaction((q) =>
+    q("SELECT actor FROM st_company_actions WHERE action='monthly report'"),
+  )
+  assert.deepEqual(actions, [{ actor: '@worker' }])
 })

@@ -2,6 +2,7 @@ import { labelFor } from './locale'
 import { Practice } from './practice'
 import { Building2 } from 'lucide-react'
 import { practice } from './common'
+import { TeamSpace } from './team'
 import { Company } from './company'
 import { Books } from './ledger'
 import { controllerAccess } from '../shared/ledger'
@@ -93,6 +94,7 @@ const labels: Record<string, string> = {
   specialists: 'Agent studio',
   planning: 'Portfolio planning',
   practice: 'Practice company',
+  team: 'Team space',
   company: 'Company workspace',
   ledger: 'General ledger',
   staffing: 'People & leave',
@@ -245,6 +247,10 @@ export function Shell({ route }: { route: string }) {
           )}
           {!outside && (
             <>
+              <a className={key === 'team' ? 'selected' : ''} href="#team">
+                <MessageSquareText />
+                Team space
+              </a>
               <a className={key === 'company' ? 'selected' : ''} href="#company">
                 <Layers />
                 Company workspace
@@ -526,6 +532,8 @@ export function Shell({ route }: { route: string }) {
             <ProductHome section={key} />
           ) : key === 'learn' ? (
             <Learning />
+          ) : key === 'team' ? (
+            <TeamSpace key={user.name + '-' + params} params={params || ''} />
           ) : key === 'company' ? (
             <Company key={user.name} params={params || ''} />
           ) : key === 'staffing' ? (

@@ -2,26 +2,26 @@
 
 Galactique Org wants a team to be able to run a company on software it can inspect, host and leave with all its data. A small team should be able to start with one workflow, keep its existing tools during the transition and retire a subscription when the workflow works end to end.
 
-**Available in the beta** · [Create a task from a message, document, email or meeting](COMPANY.md#turn-a-conversation-into-a-task). The person creating the task writes its title. Source files and discussion stay in the original workspace.
+## Available in Team space
 
-## First milestone
+[Try the workflow](https://beta.galactique.org/#team?kind=channels&code=DOCK) · [Read the walkthrough and export limits](TEAM.md) · [See the acceptance register](WORKFLOWS.md)
 
-A teammate flags a delivery delay in a private channel. A coordinator turns it into a task with a title that is safe for the service desk. The desk resolves it. A team lead records the decision in a shared page. The dashboard counts one resolved delay and lets authorized viewers open the task. An assistant can draft the update from material the viewer can read. The same work is possible with AI turned off.
+A teammate flags a delivery delay in a private channel. A coordinator creates a task with a title that is safe for the service desk. The desk resolves it. A team lead reviews a draft and publishes a decision on a shared page. The report counts one completion and lets authorized viewers open the task. This entire flow works with AI switched off.
 
-For the first test, give a guest access to the announcement and a specialist access to the task. Neither should learn the contents of the private discussion. Replay the request, edit the message, revoke access and repeat the checks from search, exports, reports and the agent. Verify that a retry creates no duplicate task.
+The [permission tests](../../tests/team.test.ts) exercise guest visibility, duplicate requests, removed sources, stale proposals, sprint carryover and historical report access. The [browser test](../../tests/team-shared.ts) uses two authenticated sessions to test concurrent edits, a connection loss, conflict resolution and revocation.
 
-## Build sequence
+## What remains before a customer can switch
 
-These are proposed milestones. The [workflow register](WORKFLOWS.md) and [company walkthrough](COMPANY.md) describe the current implementation. Product names below identify workflows that customers may want to move.
+Each area has a working path for fictional data. Product names identify workflows that teams may want to move. Full migrations and production acceptance remain open.
 
-| Work a team wants to move | Starting point in Galactique | What a pilot must demonstrate |
+| Work a team wants to move | Available now | Next acceptance test |
 | --- | --- | --- |
-| 1. Issues and team knowledge from Jira and Confluence | Tasks, stories, sprint labels, knowledge and approvals | Turn a conversation into work. Plan a sprint, carry unfinished work forward, publish the decision as a versioned page and trace changes back to the issue. |
-| 2. Conversations from Slack, Teams and Lark | Internal channels, guest visibility, document revisions and attachments | Follow a live thread on two devices, recover missed messages, mute notifications and remove access immediately. Keep sensitive source text out of tasks and notifications. |
-| 3. Files and documents from Drive, Google Docs and Microsoft Office | Shared folders, file checksums and document history | Coedit a page, comment, suggest changes, resolve an offline conflict, restore an earlier version and export a readable copy with its attachments. |
-| 4. Spreadsheets and presentations from Google Workspace and Microsoft Office | Structured records, CSV import previews and operational reports | Recalculate a budget with formulas, connect a chart to permitted rows, present a dated review deck and round-trip representative files with a list of any losses. |
-| 5. Mail and calendars from Gmail and Outlook | Imported mail, delegation and recurring meetings with exceptions | Move a shared mailbox and calendar, reconcile folders and invitations, prove delivery and handle bounces and duplicate events. Test send permissions and abuse controls before allowing external mail. |
-| 6. Analytics from Tableau and Looker | Scoped queries and reports | Define a shared metric with a named owner, reproduce a signed monthly total and drill into only authorized rows. Recheck permissions when a scheduled report runs. |
+| Issues and knowledge from Jira and Confluence | Linked tasks, sprint scope, carryover, decisions, suggestions and page history | Import a representative project with dependencies and page links. Reproduce its backlog order, scope changes and historical permissions. |
+| Conversations from Slack, Teams and Lark | Threaded replies, unread counts, mute, search, attachment checks and updates across sessions | Test delivery at sustained volume, including interruptions, mobile background notifications and large channels. Add secure external guest identities. |
+| Files and documents from Drive, Google Docs and Microsoft Office | Versioned text, manual conflict resolution, restore, Word export and ZIP with visible files | Test simultaneous rich-text coediting, offline persistence, large files, exact formatting and restore into a fresh installation. |
+| Spreadsheets and presentations from Google Workspace and Microsoft Office | Budget formulas, JSON and CSV round trips, Excel export and PowerPoint charts | Reconcile a customer workbook and presentation after native import, editing and export. Track unsupported formulas, styles and layouts. |
+| Mail and calendars from Gmail and Outlook | Internal shared mailboxes, acknowledgment receipts, folders, recurring dates, exceptions, responses and calendar export | Validate incoming mail, delegated send rights, delivery retries, bounces, duplicate events and abuse controls in an isolated mail test environment before external delivery. |
+| Analytics from Tableau and Looker | Completed tasks by UTC month, owner sign-off, scoped drill-through, a checksum and optional monthly snapshots on the managed server | Reproduce multiple customer-defined metrics from independent sources. Test history after revocation, worker outages, backfill and reconciliation against signed reports. |
 
 ## How to decide when to switch
 

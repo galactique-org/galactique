@@ -10,6 +10,10 @@ The public demo starts as admin in an isolated copy of Harbor, a fictional compa
 
 Local Agent commands work in the demo. The shared beta requires manual approval and a private workspace key. See [beta access and limits](docs/BETA.md). Use fictional data only.
 
+## Try Team space
+
+[Open Dock rollout](https://beta.galactique.org/#team?kind=channels&code=DOCK). Turn a message into a task, put it in a sprint, record a decision and open the result in a monthly report. You can also edit a budget, export Word, Excel and PowerPoint files, or switch to a shared inbox and calendar. Follow the [Team space walkthrough](docs/enterprise/TEAM.md) for an example and the limits of each export.
+
 ## Quick start
 
 With Node.js 24.12 or newer and npm, run `npm ci` and `npm run portable`. Open the generated `Galactique.html` in Chrome or Edge for a persistent local workspace. To build the separate disposable Harbor demo, run `npm run demo` after the portable build. `node tests/harbor.mjs` exercises it in Chrome with the sandbox policy used by the public site.

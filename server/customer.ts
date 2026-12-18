@@ -17,6 +17,7 @@ import { digest } from './access.ts'
 import { dispatch } from './router.ts'
 import { agent, agentEnabled } from './agent.ts'
 import type { Brain } from './agent.ts'
+import { scheduledReports } from './team-reports.ts'
 import { Platform, check, Fault } from './platform.ts'
 import { Apps } from './apps.ts'
 
@@ -59,16 +60,17 @@ async function command(
 export async function work(db: Store, config: Deployment, now = Date.now()) {
   // Isolate periodic jobs so a broken escalation cannot starve playbooks.
   const errors: unknown[] = []
-  for (const task of ['timers', 'breaches', 'cleanup']) {
+  for (const task of ['timers', 'breaches', 'cleanup', 'monthly reports']) {
     try {
       await db.transaction(async (q) => {
         await bound(q, config)
         const claim = await q(
           `INSERT INTO st_runstate VALUES($1,$2) ON CONFLICT(name) DO UPDATE SET at_ms=EXCLUDED.at_ms
  WHERE st_runstate.at_ms <= $3 RETURNING name`,
-          [task, now, now - (task === 'cleanup' ? 3600000 : 30000)],
+          [task, now, now - (task === 'cleanup' || task === 'monthly reports' ? 3600000 : 30000)],
         )
         if (!claim.length) return
+        if (task === 'monthly reports') return scheduledReports(q, now)
         if (task === 'cleanup') {
           await q('DELETE FROM st_trial_requests WHERE created<$1', [now - 30 * 86400000])
           await q('DELETE FROM st_sessions WHERE expires<=$1', [now])

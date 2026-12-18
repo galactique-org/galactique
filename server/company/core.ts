@@ -11,6 +11,7 @@ export type Context = {
   app: Platform
   code: string
   kind: string
+  team?: boolean
   actor: string
   today: string
   reserve: (scope: string, key: string) => Promise<void>
@@ -126,6 +127,7 @@ export type Panel = {
   facts: Record<string, string | number>
   rows: Row[]
   actions: Step[]
+  team?: Omit<import('../../shared/team.ts').TeamView, 'version'>
 }
 export function panel(
   title: string,
