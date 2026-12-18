@@ -26,7 +26,7 @@ With Node.js 24.12 or newer and npm, run `npm ci` and `npm run portable`. Open t
 
 ## Try the new beta workflows
 
-See the [demo walkthrough](docs/BETA-DEMO.md) for suggested handoffs.
+Try [turning a channel message into a task](docs/enterprise/COMPANY.md#turn-a-conversation-into-a-task) or follow the [demo walkthrough](docs/BETA-DEMO.md) for other handoffs.
 
 Open [Company workspace](https://beta.galactique.org/#company) for the personal review queue, guided forms and CSV import preview. The [workflow guide](docs/enterprise/COMPANY.md) includes examples for equipment, payroll, partial receipts, programs and collaboration. The [workflow register](docs/enterprise/WORKFLOWS.md) tracks 85 partially implemented outcomes. None has passed a customer retirement review.
 

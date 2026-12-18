@@ -18,7 +18,7 @@ export type Field = {
   initial?: string
 }
 export type Form = { id: string; label: string; fields: Field[] }
-export type Row = { title: string; detail: string; tag?: string; file?: string }
+export type Row = { title: string; detail: string; tag?: string; file?: string; task?: string }
 export type Summary = { code: string; title: string; status: string; version: number }
 export type Detail = Summary & { facts: Record<string, string | number>; rows: Row[]; actions: Form[] }
 export type Module = { key: string; section: string; title: string; description: string; start?: Form }
