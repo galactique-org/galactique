@@ -243,7 +243,7 @@ function RecordView({
 }) {
   const [action, choose] = useState(step || d.actions[0]?.id || '')
   const [term, search] = useState('')
-  const { notify } = useApp()
+  const { notify, show } = useApp()
   const form = d.actions.find((a) => a.id === action) ?? d.actions[0]
   const rows = d.rows.filter((r) =>
     [r.title, r.detail, r.tag].join(' ').toLowerCase().includes(term.trim().toLowerCase()),
@@ -291,6 +291,11 @@ function RecordView({
               {r.tag && <span className="badge">{r.tag}</span>}
             </div>
             <p style={{ whiteSpace: 'pre-wrap' }}>{r.detail}</p>
+            {r.task && (
+              <button className="link" onClick={() => show(r.task!)}>
+                Open task {r.task}
+              </button>
+            )}
             {r.file && (
               <button className="link" onClick={() => file(r.file!)}>
                 <Download size={14} />

@@ -2,6 +2,8 @@
 
 Galactique Org wants a team to be able to run a company on software it can inspect, host and leave with all its data. A small team should be able to start with one workflow, keep its existing tools during the transition and retire a subscription when the workflow works end to end.
 
+**Available in the beta** · [Create a task from a message, document, email or meeting](COMPANY.md#turn-a-conversation-into-a-task). The person creating the task writes its title. Source files and discussion stay in the original workspace.
+
 ## First milestone
 
 A teammate flags a delivery delay in a private channel. A coordinator turns it into a task with a title that is safe for the service desk. The desk resolves it. A team lead records the decision in a shared page. The dashboard counts one resolved delay and lets authorized viewers open the task. An assistant can draft the update from material the viewer can read. The same work is possible with AI turned off.

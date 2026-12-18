@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { mayWork } from '../../shared/model.ts'
 import { digest, fingerprint } from '../../shared/staging.ts'
 import {
   act,
@@ -48,6 +49,7 @@ type Entry = Omit<z.infer<typeof entry>, 'history'> & {
   history: Revision[]
   source?: string
   removed?: string
+  task?: string
 }
 type Space = {
   owner: string
@@ -111,6 +113,7 @@ function space(channel: boolean) {
       if (!role) return
       const edit = owner || role === 'Delegate'
       const guest = role === 'Guest'
+      const taskAccess = !guest && mayWork(ctx.app.schema('task'), ctx.app.user)
       const visible: Entry[] = [],
         rows: Row[] = []
       for (const item of s.items) {
@@ -127,27 +130,28 @@ function space(channel: boolean) {
             : rev === last
               ? item.type
               : 'Prior version'
-          rows.push(
-            row(
-              item.id + ' · ' + item.title,
-              [
-                rev.date + ' · ' + rev.author + ' · ' + item.audience,
-                rev.text,
-                item.type === 'Meeting' ? calendar(item) : '',
-                rev.file ? 'SHA-256 ' + rev.file : '',
-              ]
-                .filter(Boolean)
-                .join('\n'),
-              label,
-              rev.file,
-            ),
+          const line = row(
+            item.id + ' · ' + item.title,
+            [
+              rev.date + ' · ' + rev.author + ' · ' + item.audience,
+              rev.text,
+              item.type === 'Meeting' ? calendar(item) : '',
+              rev.file ? 'SHA-256 ' + rev.file : '',
+            ]
+              .filter(Boolean)
+              .join('\n'),
+            label,
+            rev.file,
           )
+          if (taskAccess && item.task && !hidden && rev === last) line.task = item.task
+          rows.push(line)
         }
       }
       if (owner) {
         rows.push(...s.members.map((m) => row(m.name, 'Internal account', m.role)))
         rows.push(...s.log.map((event) => row('Activity', event)))
       }
+      const unlinked = visible.filter((i) => !i.task)
       const source = visible.filter((i) => i.type === 'Document' || i.type === 'Message')
       const meetings = visible.filter((i) => i.type === 'Meeting')
       const options = (list: Entry[]) =>
@@ -235,6 +239,24 @@ function space(channel: boolean) {
                 ]
                 calendar(item)
                 log('Updated ' + item.id + ' ' + v.occurrence)
+              },
+            ),
+          edit &&
+            taskAccess &&
+            unlinked.length > 0 &&
+            act(
+              'task',
+              'Create follow-up task',
+              [
+                options(unlinked),
+                f('title', 'Task title · visible to task readers outside this workspace'),
+              ],
+              async (v) => {
+                const item = unlinked.find((i) => i.id === v.item)!
+                // Keep the link on the source only. Tasks can have a wider audience.
+                const task = await ctx.app.create('task', { title: v.title })
+                item.task = task.id
+                log('Created a follow-up task for ' + item.id)
               },
             ),
           edit &&

@@ -51,6 +51,14 @@ The key in the second column is accepted by the API and the general Agent after 
 | [Mailbox, calendar and files](../../tests/company-collaboration.test.ts) | mail | Create a shared workspace with a long visibility period such as 3650 days. As an administrator import the [example archive](mail-example.json). Inspect the revision, moved meeting, cancellation and attachment. Delegate access and rename the workspace. |
 | Team channels | channels | Post messages or documents. Grant an internal test account the Guest role and mark selected items Guests. Change a message with an attachment. Verify the old bytes, removed content and team-only rows are unavailable to the guest. |
 
+## Turn a conversation into a task
+
+1. As Alex Morgan, open [Team channels](https://beta.galactique.org/#company?kind=channels). Create a channel with code `DELIVERY`, post a message with code `LATE` and choose **Team** visibility. Use fictional details.
+2. Choose **Create follow-up task**, select the message and enter “Confirm delivery date”. Anyone with access to the task may see this title. The original conversation and files stay in the channel.
+3. Choose **Open task** on the message to assign the work. The same action works for documents, mail and meeting series in a [shared folder](https://beta.galactique.org/#company?kind=mail).
+
+An owner or delegate with task permissions can create one task per visible item. The latest visible revision shows the link to non-guest members with task permissions. Removing the source or expiring its visibility hides the link. The task remains in the work queue under its own permissions.
+
 ## Evidence and recovery
 
 Run `npm run rehearse:company` to repeat the [local restore drill](company-rehearsal.json). The script imports 1,000 orders across ten batches with a restricted runtime role, changes one order and imports the sample mailbox. It takes a compressed in-memory database snapshot, opens a fresh instance, checks content and permissions, then retries every import. All 1,001 cases and 1,005 action receipts matched. The digest includes generated IDs and times so compare the three stages within a run. This exercise leaves network failover and concurrent PostgreSQL recovery untested.

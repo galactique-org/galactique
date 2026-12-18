@@ -157,3 +157,85 @@ test('Agent uses the same local workflow validator for preview, confirmation, pe
   assert.match(inbox.messages[0].answer, /1 records? with a review/)
   assert.doesNotMatch(JSON.stringify(inbox), /Technical training|Resume/)
 })
+
+test('Channel follow-up creates one independent task and respects both permissions', async (t) => {
+  const { desk, call, db } = await setup(t)
+  const d = desk('channels')
+  await d.action(alex, 'start', { name: 'Private delivery team', days: '10' })
+  await d.action(alex, 'post', {
+    id: 'FREIGHT',
+    type: 'Message',
+    audience: 'Guests',
+    title: 'Carrier dispute',
+    text: 'Internal conversation',
+    bytes: btoa('Original file'),
+  })
+  const values = { item: 'FREIGHT', title: 'Check delivery status' }
+  await d.action(alex, 'delegate', { name: other, role: 'Guest' })
+  await d.action(alex, 'delegate', { name: sam, role: 'Delegate' })
+  await assert.rejects(d.action(other, 'task', values), /unavailable/)
+  await assert.rejects(d.action(sam, 'task', values), /unavailable/)
+  await d.action(alex, 'delegate', { name: other, role: 'Reader' })
+  await assert.rejects(d.action(other, 'task', values), /unavailable/)
+  await d.action(alex, 'delegate', { name: other, role: 'Delegate' })
+  const version = (await d.read(other)).version
+  const token = crypto.randomUUID()
+  await d.action(other, 'task', values, version, token)
+  await d.action(other, 'task', values, version, token)
+  await assert.rejects(d.action(alex, 'task', values, version), /changed/)
+  await assert.rejects(d.action(alex, 'task', values), /unavailable/)
+  const task = (await d.read(alex)).rows[0].task!
+  assert.match(task, /^TASK\d+$/)
+  const rows = await db.transaction((q) =>
+    q("SELECT id FROM st_records WHERE entity='task' AND doc->>'title'=$1", [values.title]),
+  )
+  assert.deepEqual(rows, [{ id: task }])
+  const record = await call(alex, 'records/' + task)
+  assert.equal(record.title, values.title)
+  assert.equal(record.openedBy, other)
+  assert.doesNotMatch(
+    JSON.stringify(record),
+    /Private delivery|FREIGHT|dispute|Internal conversation|Original file/,
+  )
+  assert.equal(record.description, '')
+  assert.equal((await d.read(sam)).rows[0].task, undefined)
+  await assert.rejects(call(sam, 'records/' + task), /unavailable/)
+  await d.action(alex, 'delegate', { name: other, role: 'Guest' })
+  assert.equal(JSON.stringify(await d.read(other)).includes(task), false)
+  await d.action(alex, 'edit', { item: 'FREIGHT', text: 'Corrected statement' })
+  assert.equal((await d.read(alex)).rows.filter((r) => r.task === task).length, 1)
+  await d.action(alex, 'hold', { proof: 'CHECK' })
+  await d.action(alex, 'remove', { item: 'FREIGHT' })
+  assert.equal(JSON.stringify(await d.read(alex)).includes(task), false)
+  assert.equal((await call(alex, 'records/' + task)).title, values.title)
+})
+
+test('Mail, documents and meeting series allow follow-up only on visible items', async (t) => {
+  const { desk, advance } = await setup(t)
+  const d = desk('mail')
+  await d.action(alex, 'start', { name: 'Office', days: '5' })
+  await d.action(
+    alex,
+    'import',
+    archive([
+      file,
+      { ...file, id: 'NOTE', type: 'Mail' },
+      { ...file, id: 'PLAN', type: 'Meeting', weeks: 3 },
+    ]),
+  )
+  for (const item of ['NOTE', 'PLAN'])
+    await d.action(alex, 'task', { item, title: 'Follow up on ' + item })
+  const view = await d.read(alex)
+  assert.equal(view.rows.filter((r) => r.task).length, 2)
+  await assert.rejects(d.action(alex, 'task', { item: 'PLAN', title: 'Duplicate' }), /current option/)
+  assert.deepEqual(view.actions.find((a) => a.id === 'task')!.fields[0].options, [
+    ['REPORT', 'REPORT · Roadmap'],
+  ])
+  await d.action(alex, 'hold', { proof: 'REVIEW' })
+  advance(3)
+  assert.equal(
+    (await d.read(alex)).rows.some((r) => r.task),
+    false,
+  )
+  await assert.rejects(d.action(alex, 'task', { item: 'REPORT', title: 'Too late' }), /unavailable/)
+})
