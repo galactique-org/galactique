@@ -1,3 +1,4 @@
+import { Costs } from './costs'
 import { useState } from 'react'
 import { Plus, Settings2 } from 'lucide-react'
 import { useApp, Heading, Empty } from './common'
@@ -94,7 +95,7 @@ export function SpecialistPage() {
       </Heading>
       <section className="card responsePage">
         <div className="productTabs">
-          {['Specialists', 'Activity', 'Token costs'].map((k) => (
+          {['Specialists', 'Activity', 'Monthly costs', 'Token costs'].map((k) => (
             <button key={k} aria-pressed={mode === k} onClick={() => select(k)}>
               {k}
             </button>
@@ -230,6 +231,8 @@ export function SpecialistPage() {
               ))}
               {!data?.bySkill.length && <Empty>No saved activity yet.</Empty>}
             </>
+          ) : mode === 'Monthly costs' ? (
+            data && <Costs monthly={data.monthly} />
           ) : (
             <>
               <h2>Token cost estimator</h2>

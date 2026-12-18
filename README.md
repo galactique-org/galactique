@@ -12,7 +12,7 @@ Local Agent commands work in the demo. The shared beta requires manual approval 
 
 ## Try Team space
 
-[Open Dock rollout](https://beta.galactique.org/#team?kind=channels&code=DOCK). Turn a message into a task, put it in a sprint, record a decision and open the result in a monthly report. You can also edit a budget, export Word, Excel and PowerPoint files, or switch to a shared inbox and calendar. Follow the [Team space walkthrough](docs/enterprise/TEAM.md) for an example and the limits of each export.
+[Open Dock rollout](https://beta.galactique.org/#team?kind=channels&code=DOCK). Turn a message into a task, put it in a sprint, record a decision and open the result in a monthly report. You can also edit a budget, export Word, Excel and PowerPoint files, or switch to a shared inbox and calendar. Follow the [Team space walkthrough](docs/enterprise/TEAM.md) to bring in a backlog, Word paragraphs, a single Excel budget or a plain text email. [See what was tested](docs/enterprise/CHECKS.md) and try the monthly cost estimate in Agent studio.
 
 ## Quick start
 

@@ -4,6 +4,7 @@ import { act, check, f, select, integer, ref, date, qty, dayDiff, month } from '
 import { mayWork } from '../../shared/model.ts'
 import type { WorkItem, Ticket, RSVP, Report } from '../../shared/team.ts'
 import { monthlyTasks } from '../../shared/team.ts'
+import { backlog } from '../../shared/backlog.ts'
 import { budget } from '../../shared/team-sheet.ts'
 import { fingerprint } from '../../shared/staging.ts'
 
@@ -41,6 +42,29 @@ export async function extendTeam(
       tasks.set(id, { id, title, owner, state, ended, version })
     }
   }
+  const imported = new Map(
+    visible.flatMap((i) =>
+      i.backlog && i.task && tasks.has(i.task) ? [[i.backlog.key, tasks.get(i.task)!] as const] : [],
+    ),
+  )
+  for (const entry of visible) {
+    const source = entry.backlog
+    if (!source) continue
+    const ticket = imported.get(source.key)
+    if (!ticket) continue
+    const prerequisites = source.requires.flatMap((key) => {
+      const prior = imported.get(key)
+      return prior ? [{ key, task: prior.id, done: prior.state === 'Completed' }] : []
+    })
+    ticket.backlog = {
+      key: source.key,
+      position: source.position,
+      page: entry.type === 'Document' ? entry.id : undefined,
+      prerequisites,
+      unavailable: source.requires.length - prerequisites.length,
+      signature: owner ? source.signature : undefined,
+    }
+  }
   const items: WorkItem[] = visible.map((item) => {
     const { id, title, audience, type, history } = item
     const muted = !!item.mutes?.includes(actor)
@@ -62,6 +86,7 @@ export async function extendTeam(
       proposals: guest ? [] : item.proposals || [],
       ...(type === 'Meeting'
         ? {
+            startsOn: item.history[0].date,
             calendar: calendar(item),
             weeks: item.weeks,
             exceptions: item.exceptions,
@@ -237,6 +262,58 @@ export async function extendTeam(
     }),
   )
   if (!plans) return
+  if (owner && ctx.kind === 'channels') {
+    p.actions.push(
+      act(
+        'backlog',
+        'Import reviewed backlog',
+        [f('csv', 'Backlog CSV', 'notes'), f('digest', 'Reviewed checksum')],
+        async (v) => {
+          let rows: ReturnType<typeof backlog>
+          try {
+            rows = backlog(v.csv)
+          } catch (err) {
+            check(false, (err as Error).message)
+          }
+          check(v.digest === (await fingerprint(rows)), 'Review this file again.', 409)
+          const additions = []
+          let position = s.items.filter((i) => i.backlog).length
+          for (const [idx, row] of rows.entries()) {
+            const id = 'ISSUE-' + row.key
+            const signature = await fingerprint([idx, row])
+            const existing = s.items.find((item) => item.id === id)
+            if (existing) {
+              check(
+                existing.backlog?.signature === signature && imported.has(row.key),
+                'Conflict or unavailable issue ' + row.key + '. Check the original import.',
+                409,
+              )
+              continue
+            }
+            additions.push({ id, row, signature })
+          }
+          for (const { id, row, signature } of additions) {
+            // Only the reviewed summary crosses the channel boundary. No inferred
+            // editor, historical status, attachment, or permission is imported.
+            const task = await app.create('task', { title: row.summary })
+            s.items.push({
+              id,
+              title: row.title || row.key + ' · ' + row.summary,
+              type: row.title ? 'Document' : 'Message',
+              audience: 'Team',
+              task: task.id,
+              history: [{ text: row.body || row.summary, author: actor, date: today }],
+              backlog: { key: row.key, requires: row.requires, signature, position: ++position },
+            })
+          }
+          if (additions.length)
+            s.log.push(
+              today + ' · ' + actor + ' · Imported ' + additions.length + ' open tasks · ' + v.digest,
+            )
+        },
+      ),
+    )
+  }
   const ticket = select('task', 'Task', Array.from(tasks.keys()))
   if (tasks.size) {
     p.actions.push(
@@ -250,6 +327,11 @@ export async function extendTeam(
         ],
         async (v) => {
           const task = tasks.get(v.task)!
+          check(
+            !task.backlog?.unavailable && !task.backlog?.prerequisites.some((p) => !p.done),
+            'Review unfinished or unavailable prerequisites.',
+            409,
+          )
           check(
             !task.ended && v.to === (task.state === 'New' ? 'In progress' : 'Completed'),
             'Refresh the task',
@@ -280,6 +362,13 @@ export async function extendTeam(
   }
   if (s.active) {
     const active = s.active
+    if (!active.tasks.some((id) => tasks.has(id)))
+      p.actions.push(
+        act('cancelSprint', 'Cancel empty sprint', [], () => {
+          check(owner || !active.tasks.length, 'Ask the owner to review unavailable work.', 403)
+          delete s.active
+        }),
+      )
     if (tasks.size)
       p.actions.push(
         act('plan', 'Change scope', [ticket, select('scope', 'Scope', ['Add', 'Remove'])], (v) => {

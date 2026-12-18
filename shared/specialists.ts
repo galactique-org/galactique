@@ -46,6 +46,7 @@ export type StudioStats = {
     dismissed: number
     pending: number
   }[]
+  monthly: (Usage & { month: string })[]
   usage: Usage[]
 }
 export type UsageRecord = Usage

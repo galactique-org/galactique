@@ -49,6 +49,7 @@ export function Pages({ id, select }: { id: string; select: (id: string) => void
           >
             <FileText size={15} />
             {d.title}
+            {!!d.unread && <small>{d.unread} unread</small>}
           </button>
         ))}
       </div>

@@ -5,6 +5,14 @@ export type Suggestion = Reply & { base: number; id: string }
 export type RSVP = 'Accepted' | 'Tentative' | 'Declined'
 export type Invite = { name: string; response: RSVP }
 export type Ticket = {
+  backlog?: {
+    key: string
+    position: number
+    page?: string
+    prerequisites: { key: string; task: string; done: boolean }[]
+    unavailable: number
+    signature?: string
+  }
   id: string
   title: string
   state: string
@@ -24,6 +32,7 @@ export type WorkItem = {
   unread: number
   task?: Ticket
   decisionFor?: string
+  startsOn?: string
   calendar?: string
   weeks?: number
   exceptions?: { occurrence: string; moved?: string }[]

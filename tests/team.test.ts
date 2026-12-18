@@ -182,6 +182,10 @@ test('Mailbox folder moves, weekly exceptions and invitation responses survive r
     weeks: '3',
     audience: 'Team',
   })
+  await assert.rejects(
+    send(alex, 'move', { item: 'PLAN', occurrence: '2027-05-07', moved: '2027-05-14' }),
+    /already in the series/,
+  )
   await send(alex, 'move', { item: 'PLAN', occurrence: '2027-05-07', moved: '2027-05-08' })
   await send(alex, 'move', { item: 'PLAN', occurrence: '2027-05-14', moved: '' })
   await send(alex, 'delegate', { name: other, role: 'Reader' })
@@ -194,4 +198,68 @@ test('Mailbox folder moves, weekly exceptions and invitation responses survive r
   assert.equal(mail.receipts![0].name, other)
   assert.deepEqual(series.responses, [{ name: other, response: 'Accepted' }])
   assert.match(series.calendar!, /2027-05-08.*Canceled/)
+})
+
+import { backlog, template } from '../shared/backlog.ts'
+
+test('Only reviewed open work imports, in order with linked pages and no private notes on tasks', async (t) => {
+  const { send, get } = await fixture(t)
+  const digest = await fingerprint(backlog(template))
+  const upload = (csv = template) => send(alex, 'backlog', { csv, digest })
+  await send(alex, 'delegate', { name: sam, role: 'Guest' })
+  await send(alex, 'delegate', { name: ada, role: 'Delegate' })
+  await assert.rejects(send(sam, 'backlog', { csv: template, digest }), /unavailable/)
+  await assert.rejects(send(ada, 'backlog', { csv: template, digest }), /unavailable/)
+  await assert.rejects(upload(template.replace('date', 'other')), /Review this file/)
+  assert.equal((await get()).items.length, 0)
+  await upload()
+  const initial = (await get()).items
+  assert.equal(initial.length, 2)
+  assert.deepEqual(
+    initial.map((i) => i.task?.backlog?.position),
+    [1, 2],
+  )
+  assert.equal(initial[0].task?.backlog?.page, initial[0].id)
+  assert.equal(initial[0].history[0].text, 'Confirm local pickup before noon.')
+  assert.doesNotMatch(JSON.stringify(initial.map((i) => i.task)), /before noon/)
+  assert.deepEqual((await get(sam)).items, [])
+  assert.equal((await get(ada)).items[0].task?.backlog?.signature, undefined)
+  await upload()
+  assert.deepEqual((await get()).items, initial)
+  const changed = template.replace('date', 'other')
+  await assert.rejects(
+    send(alex, 'backlog', { csv: changed, digest: await fingerprint(backlog(changed)) }),
+    /Conflict/,
+  )
+  const advance = async (i: number, to = 'In progress') => {
+    const task = (await get()).items[i].task!
+    return send(alex, 'advance', { task: task.id, to, version: String(task.version) })
+  }
+  await assert.rejects(advance(1), /prerequisites/)
+  await advance(0)
+  await advance(0, 'Completed')
+  assert.ok((await get()).items[1].task!.backlog!.prerequisites[0].done)
+  await advance(1)
+  await send(alex, 'remove', { item: initial[0].id })
+  const current = (await get()).items[0].task!.backlog!
+  assert.equal(current.unavailable, 1)
+  assert.deepEqual(current.prerequisites, [])
+  await assert.rejects(upload(), /unavailable/)
+})
+test('Reject ambiguous or incomplete backlog imports before creating any task', () => {
+  for (const csv of [
+    template.replace('Summary', 'Assignee'),
+    template.replace('DOCK-2', 'DOCK-1'),
+    template.replace(',,Pickup', ',DOCK-2,Pickup'),
+    template.replace('DOCK-1,,\n', 'OTHER,,\n'),
+    template.replace('Pickup times', ''),
+  ])
+    assert.throws(() => backlog(csv))
+})
+test('An empty sprint can be canceled without a fabricated completion', async (t) => {
+  const { send, get } = await fixture(t)
+  await send(alex, 'sprint', { name: 'Pilot', start: '2027-04-30', end: '2027-05-03' })
+  await send(alex, 'cancelSprint')
+  assert.equal((await get()).active, undefined)
+  assert.deepEqual((await get()).reviews, [])
 })
