@@ -22,7 +22,7 @@ With Node.js 24.12 or newer and npm, run `npm ci` and `npm run portable`. Open t
 
 **Release status** · The [Lightsail beta](https://beta.galactique.org) is available for synthetic data. See [sign-in and updates](docs/BETA.md) and [verification and open work](docs/STATUS.md) before using customer data.
 
-[New workflows and role guide](docs/WORKFLOWS.md) · [Product participants](docs/PARTICIPATION.md) · [Lightsail deployment](docs/DEPLOYMENT.md) · [Agent and API](docs/API.md) · [Coverage ledger](docs/COVERAGE.md) · [Research](docs/REFERENCES.md)
+[New workflows and role guide](docs/WORKFLOWS.md) · [Product participants](docs/PARTICIPATION.md) · [Lightsail deployment](docs/DEPLOYMENT.md) · [Agent and API](docs/API.md) · [Coverage ledger](docs/COVERAGE.md) · [Project evidence](docs/REFERENCES.md) · [Contributing](CONTRIBUTING.md)
 
 **Enterprise roadmap** · [Collaboration, office tools and analytics](docs/enterprise/ROADMAP.md) · [Foundation assessment and proposed build order](docs/enterprise/README.md) · [Explore workflows and export a pilot scope](docs/enterprise/index.html) · [Migration and acceptance plan](docs/enterprise/MIGRATION.md). These are planning materials for future releases.
 
@@ -41,7 +41,7 @@ Open the generated `Galactique.html` in Chrome or Edge as Alex Morgan. Choose **
 * In the rebuilt [local demo](#quick-start), use Alex Morgan and ask **Assess an incident migration**, or open **Platform studio → Migration**. [Review the synthetic example](docs/enterprise/INCIDENT-REVIEW.md), correct its choice mappings and compare the source clocks without importing any records. Administrators can also open [Migration](https://beta.galactique.org/#studio/migration) and [Staging](https://beta.galactique.org/#studio/staging) on the beta. In the public demo, staged data disappears on reload. Use fictional data only.
 * Ask the [Agent](https://beta.galactique.org/#agent) “what are my top priority work to do today”. An old conversation can retry the saved question. The local answer uses the signed-in account’s current assignments, review authority and requested replies.
 * Try the [37 guided workflows](docs/WORKFLOWS.md#follow-a-guided-workflow), [task transfers and field visits](docs/WORKFLOWS.md#transfer-tasks-and-complete-field-work) and [one-hour sandbox](docs/WORKFLOWS.md#build-in-an-isolated-sandbox). Use fictional data throughout.
-* Check [what still needs acceptance](docs/COVERAGE.md#remaining-acceptance-work-from-the-last-12-open-headings) before relying on a capability.
+* Check [what still needs acceptance](docs/COVERAGE.md#open-acceptance-work) before relying on a capability.
 
 ## Start the server
 
@@ -166,6 +166,7 @@ npm run portable
 npm run test:browser
 npm run scale
 npm run inventory
+npm run enterprise
 ```
 
-The browser runner uses installed Chrome. Set BROWSER_CHANNEL to another installed Playwright channel if needed. [Platform](tests/scenarios.ts), [product](tests/product-browser.ts) and [response scenarios](tests/response-browser.ts) can use local route fulfillment where sockets are disabled. The scale script creates disposable in-memory data and writes [measurements](docs/measurements.json). The inventory script uses the saved release index. See [verification notes](docs/STATUS.md) for the environment and exclusions.
+The browser runner uses installed Chrome. Set BROWSER_CHANNEL to another installed Playwright channel if needed. [Platform](tests/scenarios.ts), [product](tests/product-browser.ts) and [response scenarios](tests/response-browser.ts) can use local route fulfillment where sockets are disabled. The scale script creates disposable in-memory data and writes [measurements](docs/measurements.json). The inventory script reads the built-in models, guides and workflow requirements. Run `npm run enterprise` to refresh the offline explorer after a workflow change. See [verification notes](docs/STATUS.md) for the environment and exclusions.

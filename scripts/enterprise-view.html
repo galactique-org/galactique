@@ -411,14 +411,14 @@
         <b>Galactique</b>
         <div>
           <a href="README.md">Roadmap</a><a href="MIGRATION.md">Migration guide</a
-          ><a href="WORKFLOWS.md">Source register</a>
+          ><a href="WORKFLOWS.md">Workflow requirements</a>
         </div>
       </nav>
     </header>
     <main>
       <div class="heading">
         <div>
-          <div class="eyebrow">Product research &nbsp; / &nbsp; v0.5 &nbsp; / &nbsp; 13 Dec 2026</div>
+          <div class="eyebrow">Galactique &nbsp; / &nbsp; Workflow planning &nbsp; / &nbsp; v0.5</div>
           <h1>Enterprise workflow register</h1>
           <p>
             Choose the work a customer needs to move. Open any row to see the evidence and what still has
@@ -449,8 +449,8 @@
               placeholder="Try transfer, payroll or X01"
           /></label>
           <label
-            >Reference vendor<select id="vendor">
-              <option value="">All vendors</option>
+            >Business area<select id="area">
+              <option value="">All areas</option>
             </select></label
           >
           <label
@@ -477,7 +477,7 @@
       <div id="list"></div>
       <footer>
         <span>Partial means related behavior exists. Gap means the core workflow is missing.</span
-        ><span id="sourceCount"></span>
+        ><span id="areaCount"></span>
       </footer>
     </main>
     <script type="application/json" id="data">
@@ -485,7 +485,7 @@
     </script>
     <script>
       const $ = (id) => document.getElementById(id)
-      const { entries, waves, pilot, sources } = JSON.parse($('data').textContent)
+      const { entries, waves, pilot } = JSON.parse($('data').textContent)
       const scope = new Set()
       const create = (tag, text = '', cls = '') => {
         const node = document.createElement(tag)
@@ -497,9 +497,9 @@
       $('total').textContent = entries.length + ' workflows'
       $('partial').textContent = partial + ' partial'
       $('gaps').textContent = entries.length - partial + ' gaps'
-      $('sourceCount').textContent = sources + ' official references'
-      for (const vendor of [...new Set(entries.flatMap((r) => r.vendors))].sort())
-        $('vendor').add(new Option(vendor, vendor))
+      const areas = [...new Set(entries.map((entry) => entry.area))].sort()
+      $('areaCount').textContent = areas.length + ' business areas'
+      for (const area of areas) $('area').add(new Option(area, area))
       waves.forEach((label, i) => $('wave').add(new Option(i + ' · ' + label, i)))
       function count() {
         $('scope').textContent = scope.size + ' in scope'
@@ -531,13 +531,11 @@
           grid.append(block)
         }
         const links = create('div', '', 'links')
-        for (const ref of [...r.refs, r.evidence]) {
-          const a = create('a', ref.label)
-          a.href = ref.href
-          a.target = '_blank'
-          a.rel = 'noopener noreferrer'
-          links.append(a)
-        }
+        const evidence = create('a', 'Local evidence · ' + r.evidence.label)
+        evidence.href = r.evidence.href
+        evidence.target = '_blank'
+        evidence.rel = 'noopener noreferrer'
+        links.append(evidence)
         const button = create('button')
         function sync() {
           const chosen = scope.has(r.id)
@@ -567,10 +565,10 @@
         const search = $('search').value.trim().toLowerCase().split(/\s+/)
         const rows = entries.filter((r) => {
           if ($('selected').checked && !scope.has(r.id)) return false
-          if ($('vendor').value && !r.vendors.includes($('vendor').value)) return false
+          if ($('area').value && r.area !== $('area').value) return false
           if ($('wave').value && String(r.wave) !== $('wave').value) return false
           if ($('status').value && r.status !== $('status').value) return false
-          const words = [r.id, r.area, r.title, r.role, r.today, r.test, r.agent, r.carry, ...r.vendors]
+          const words = [r.id, r.area, r.title, r.role, r.today, r.test, r.agent, r.carry, r.evidence.label]
             .join(' ')
             .toLowerCase()
           return search.every((word) => words.includes(word))
@@ -586,9 +584,9 @@
           $('list').append(empty)
         } else $('list').firstChild.open = true
       }
-      for (const id of ['search', 'vendor', 'wave', 'status', 'selected']) $(id).oninput = render
+      for (const id of ['search', 'area', 'wave', 'status', 'selected']) $(id).oninput = render
       function reset(only) {
-        for (const id of ['search', 'vendor', 'wave', 'status']) $(id).value = ''
+        for (const id of ['search', 'area', 'wave', 'status']) $(id).value = ''
         $('selected').checked = only
         render()
       }
@@ -614,7 +612,7 @@
           'Required test',
           'Agent target',
           'Carry over',
-          'References',
+          'Evidence type',
           'Local evidence',
           'Required variant',
           'Volume per cycle',
@@ -638,7 +636,7 @@
             r.test,
             r.agent,
             r.carry,
-            r.refs.map((s) => s.href).join(' '),
+            r.evidence.label.startsWith('tests/') ? 'Test' : 'Implementation',
             r.evidence.label,
             '',
             '',

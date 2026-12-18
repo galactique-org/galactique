@@ -8,7 +8,7 @@ The sample accounts below work in the local demo and portable HTML. Customer ins
 
 ## Start with the work that needs you
 
-In the [Agent](https://galactique.org/#agent), ask “what are my top priority work to do today”. If a saved answer still suggests connecting OpenAI, select **Try this question again**. A saved answer records the earlier conversation. Retrying reads current records without modifying them.
+In the [Agent](https://beta.galactique.org/#agent), ask “what are my top priority work to do today”. If a saved answer still suggests connecting OpenAI, select **Try this question again**. A saved answer records the earlier conversation. Retrying reads current records without modifying them.
 
 The personal list includes assigned tasks, eligible approvals and requests waiting for your reply. Critical work, overdue work and work due today rise to the top. Paused tasks and items waiting on other approvers come last. Optional feedback and equipment confirmations appear separately. An empty personal queue can coexist with unassigned work. Staff can ask “What are my team's top 3 priorities?” to check their group. “What's due today?” narrows deadlines to the browser’s calendar day.
 
@@ -16,7 +16,7 @@ Other local questions include “How many open incidents by group in the last 7 
 
 ## Follow a guided workflow
 
-1. In the [Workflow library](https://galactique.org/#guides), search for “Minimum Mbps” and open **Service tests**. The [data catalog](https://galactique.org/#guides/all) also lists visible fields and links for models without a guide.
+1. In the [Workflow library](https://beta.galactique.org/#guides), search for “Minimum Mbps” and open **Service tests**. The [data catalog](https://beta.galactique.org/#guides/all) also lists visible fields and links for models without a guide.
 2. Choose **New service test** and enter a short description and test location. In **Fill details from text**, paste the four lines below. Review the matching values and line numbers, then choose **Apply 4 matches**. Only the selected form values are saved when the record is created. Duplicate labels, filled fields and reference lookups are skipped.
 
    ```text
@@ -32,7 +32,7 @@ The [37 guides](COVERAGE.md#guided-workflows) include release promotions, audit 
 
 ## Verify business outcomes
 
-Use the [workflow library](https://galactique.org/#guides) to find each guide. After creating a record, enter the fields required by the next stage and check the explanation when an action is blocked. In a managed workspace a reviewer needs access to the record and approval authority. A requester, creator or contributor cannot independently approve their own work.
+Use the [workflow library](https://beta.galactique.org/#guides) to find each guide. After creating a record, enter the fields required by the next stage and check the explanation when an action is blocked. In a managed workspace a reviewer needs access to the record and approval authority. A requester, creator or contributor cannot independently approve their own work.
 
 | Workflow | What to try | Limit |
 | --- | --- | --- |
@@ -84,10 +84,10 @@ In **Platform studio → Data & API → Compare inventory snapshot**, paste a JS
 ## Find evidence and follow up
 
 - **Connections** on a staff record shows accessible links up to two steps away, with at most 50 per step. Incidents and cases may include similar closed examples and a suggested team. The suggestion needs at least two supporting examples and 60% agreement among the selected matches. It never reassigns work.
-- [Work insights](https://galactique.org/#analysis) surfaces repeated tasks, alert spikes and submitted exposure reports. Review the evidence and open a draft to follow up. Repeated titles and elapsed time are signals for review. Elapsed time includes waiting. **Alert patterns** compares the last 24 hours with the prior seven days using a restricted set of operational terms. Values outside the vocabulary are masked. Opening a source record shows its actual content to authorized operators.
-- [Learning and updates](https://galactique.org/#learn) searches up to 1,000 visible, recently updated publications and suggests relevant services. Authors can publish a lesson or announcement. **Feature for team** orders equal matches. **Audience** controls visibility. Acknowledgments are per revision and repeat submissions count once. Staff see aggregate totals. Administrators can use **Search vocabulary** to add words to a synonym group, compare a test query before and after the edit, then publish. The preview reflects administrator visibility. Employees keep their own publication access.
+- [Work insights](https://beta.galactique.org/#analysis) surfaces repeated tasks, alert spikes and submitted exposure reports. Review the evidence and open a draft to follow up. Repeated titles and elapsed time are signals for review. Elapsed time includes waiting. **Alert patterns** compares the last 24 hours with the prior seven days using a restricted set of operational terms. Values outside the vocabulary are masked. Opening a source record shows its actual content to authorized operators.
+- [Learning and updates](https://beta.galactique.org/#learn) searches up to 1,000 visible, recently updated publications and suggests relevant services. Authors can publish a lesson or announcement. **Feature for team** orders equal matches. **Audience** controls visibility. Acknowledgments are per revision and repeat submissions count once. Staff see aggregate totals. Administrators can use **Search vocabulary** to add words to a synonym group, compare a test query before and after the edit, then publish. The preview reflects administrator visibility. Employees keep their own publication access.
 - **Sales operations** lists opportunities by close date. On a phone, check **Accounts**, then **Accepted** to open a buyer-approved quote. Choose **Sales order** and verify the locked buyer and amount before creating the order.
-- [MCP tools](https://galactique.org/#tools) previews read-only searches under your own permissions. Expand **Live reporting API** for a dashboard URL and a preview of scoped aggregate counts. See the [API guide](API.md#read-only-work-tools) to use a dedicated account with a local client.
+- [MCP tools](https://beta.galactique.org/#tools) previews read-only searches under your own permissions. Expand **Live reporting API** for a dashboard URL and a preview of scoped aggregate counts. See the [API guide](API.md#read-only-work-tools) to use a dedicated account with a local client.
 
 ## Get help and follow a conversation
 
@@ -100,7 +100,7 @@ Each support worker can opt into one to ten active conversations per queue for a
 
 Chat messages are public record activity. A named account contact's company support administrators can see activity for that account. The dedicated chat view is restricted to the original requester and eligible staff. It displays the latest 100 messages. Use the record for earlier activity. Never put credentials in a support message.
 
-Design references include [Virtual Agent interactions](https://www.servicenow.com/docs/r/conversational-interfaces/virtual-agent/va-interactions.html), [chat integration features](https://www.servicenow.com/docs/r/conversational-interfaces/virtual-agent/va-features-custom-chat-integrations.html) and [workforce task tracking](https://www.servicenow.com/docs/r/it-service-management/workforce-optimization-for-it-service-management/track-tasks-teams-wfo-itsm.html). This implementation has no external messaging adapter, shift forecast or speech channel.
+This implementation has no external messaging adapter, shift forecast or speech channel.
 
 ## Confirm equipment and investigate a discrepancy
 
@@ -108,7 +108,7 @@ Design references include [Virtual Agent interactions](https://www.servicenow.co
 2. Find it in **Equipment audit** and choose **Request confirmation**. As the holder, open **My equipment**, compare the serial number, select an answer and choose **Send response**. The holder sees a device summary without the internal journal. **Report an issue with this device** starts a separate incident.
 3. If the holder answered no, filter for **Missing** in the audit. Investigate, enter the outcome and choose **Complete review**. Correct the record separately if needed. A change of model, serial number or holder, or leaving **In use**, clears the previous confirmation. A reviewed or confirmed device can be checked again.
 
-This covers [holder confirmation](https://www.servicenow.com/docs/r/it-asset-management/hardware-asset-management/confirm-assets-on-emp-center.html). For a regulatory audit, open the separate [asset evidence guide](https://galactique.org/#guides/evidence). Link the audit, compare the verified and expected population, document exceptions and send the evidence for review.
+For a regulatory audit, open the separate [asset evidence guide](https://beta.galactique.org/#guides/evidence). Link the audit, compare the verified and expected population, document exceptions and send the evidence for review.
 
 ## Rate a completed service
 
@@ -116,7 +116,7 @@ This covers [holder confirmation](https://www.servicenow.com/docs/r/it-asset-man
 2. Choose a rating from 1 to 5, optionally pick a topic, then submit. To dismiss the invitation permanently, choose **Skip** and confirm. Responses are tied to the account and cannot be edited. Skipped surveys do not affect scores.
 3. As a staff member, open **Service feedback** to see average scores, low ratings (1 or 2) and topic counts for services you can work on. Results include the last 90 days of responses. Small groups can make individual answers easy to infer.
 
-The invitation follows the [post-service survey pattern](https://www.servicenow.com/docs/r/washingtondc/employee-service-management/listening-posts/auto-initiate-cnd.html?contentId=WAdFTYHtGw0I14x4mU4h_w). The question and eligibility rules are fixed. For administrator event history, see [account exports](BETA.md#everyday-workflows). These downloads cover account activity only. There is no continuous [log export service](https://www.servicenow.com/docs/r/platform-security/les-log-sources-export.html).
+The question and eligibility rules are fixed. For administrator event history, see [account exports](BETA.md#everyday-workflows). These downloads cover account activity only. There is no continuous log export service.
 
 ## Respond to an interruption
 
@@ -133,7 +133,7 @@ The availability calculation clips logged intervals to 7, 30 or 90 elapsed days.
 
 The service page covers up to 250 active services. More than 5,000 matching outages requires a shorter window. Up to 100 outage rows are available for detail across services. The roster accepts up to 1,000 matching shifts. Other lists show up to 250 candidates. A case update covers at most 50 versioned cases per transaction.
 
-The design draws on [service level objectives](https://www.servicenow.com/docs/r/it-operations-management/service-level-objective-management/sr-create-slo-sli.html), [on-call schedules](https://www.servicenow.com/docs/r/it-service-management/on-call-scheduling/update-schedule-oncall.html), [customer problem management](https://www.servicenow.com/docs/r/release-notes/customer-service-problem-management-rn.html) and [recovery objectives](https://www.servicenow.com/docs/r/governance-risk-compliance/rto-rpo-recovery-tiers.html).
+Check the [service calendar tests](../tests/service-calendar.test.ts) for pauses and deadline changes, and the [response tests](../tests/response.test.ts) for coordination across teams.
 
 ## Compare investments
 
@@ -147,7 +147,7 @@ Select a scenario and choose **Export PowerPoint** to download editable slides w
 
 Scenario inputs use USD. The API stores line totals in integer cents. Supply the budget limit in dollars. Up to 50 approved demands fit a scenario. The page loads up to 250 active goals, 250 eligible demands and 100 recent scenarios.
 
-References include [application rationalization](https://www.servicenow.com/docs/r/application-portfolio-management/eaw-rationalize-business-applications.html) and [portfolio scenario planning](https://www.servicenow.com/docs/r/it-business-management/portfolio-planning/scenario-planning-in-portfolio-planning.html).
+Verify the scenario against the [planning checks](../tests/response.test.ts) before using its totals.
 
 ## Review costs, equipment and reporting
 
@@ -155,10 +155,10 @@ References include [application rationalization](https://www.servicenow.com/docs
 
 | Account and local command | What to check |
 | --- | --- |
-| **Morgan Ellis** · Review hardware warranties | Expired warranties and those due today or within 60 days for open assets. Missing dates are flagged. See [asset record fields](https://www.servicenow.com/docs/r/it-asset-management/hardware-asset-management/asset-record-fields.html). |
-| **Morgan Ellis** · Review software licenses | Seat shortfalls, unassigned seats and approaching or overdue renewals on active licenses. Seats in one product never offset a shortage in another. See [software usage and renewals](https://www.servicenow.com/docs/r/release-notes/servicenow-otto-sam-rn.html). |
-| **Reese Patel** · Review cloud budgets | Open budget records, spend and sum of overruns in USD. Check for overlapping reporting periods. See [cloud budget views](https://www.servicenow.com/docs/r/it-asset-management/cloud-cost-management/budget-view-ws.html). |
-| **Casey Wong** · Compare verified emissions | Energy and reported emissions across two calendar years. Only approved, verified readings qualify. Duplicate site and date pairs are excluded for correction. A missing or zero baseline produces no percentage. Compare site and period coverage before interpreting changes. See [sustainability reporting](https://www.servicenow.com/docs/r/xanadu/environmental-social-governance/operational-sustainability-management/esg-reporting-framework.html). |
+| **Morgan Ellis** · Review hardware warranties | Expired warranties and those due today or within 60 days for open assets. Missing dates are flagged. |
+| **Morgan Ellis** · Review software licenses | Seat shortfalls, unassigned seats and approaching or overdue renewals on active licenses. Seats in one product never offset a shortage in another. |
+| **Reese Patel** · Review cloud budgets | Open budget records, spend and sum of overruns in USD. Check for overlapping reporting periods. |
+| **Casey Wong** · Compare verified emissions | Energy and reported emissions across two calendar years. Only approved, verified readings qualify. Duplicate site and date pairs are excluded for correction. A missing or zero baseline produces no percentage. Compare site and period coverage before interpreting changes. |
 | **Alexis Grant** · Review business applications | Annual cost by disposition and migration and retirement candidates. Implementation cost needs an explicit estimate. |
 
 These reports use manually entered or imported values. Device discovery, vendor statements, automated reclamation, emissions factor libraries and external attestation remain outside the implementation.
@@ -173,7 +173,7 @@ These reports use manually entered or imported values. Device discovery, vendor 
 
 The portable build uses built-in commands. Free-form guidance requires a configured server provider. Provider requests can include the specialist name, guidance and allowed tools in addition to conversation data. Review the [agent data flow](../README.md#try-the-different-roles) before connecting a provider.
 
-References include [skill configuration](https://www.servicenow.com/docs/r/intelligent-experiences/configure-a-now-assist-skill.html), [approval summaries](https://www.servicenow.com/docs/r/employee-service-management/employee-experience-foundation/view-summarization-approvals.html), [access analysis](https://www.servicenow.com/docs/r/xanadu/platform-security/identity/use-access-analyzer.html) and [Responses usage fields](https://developers.openai.com/api/reference/resources/responses/methods/create).
+See the [Agent tests](../tests/agent.test.ts) for permission checks and the [cost walkthrough](enterprise/CHECKS.md#estimate-an-installations-cost) for usage reporting.
 
 ## API quick reference
 

@@ -35,13 +35,16 @@ The [participant tests](../tests/participants.test.ts) exercise the managed serv
 
 The current model handles a single external organization per identity. It does not yet cover partner hierarchies, mixed external and internal identities, automatic HR organizational relationships, employee relations investigations, dispatch optimization, inventory reconciliation for parts, multiple currencies, partial invoices, actual payments, electronic signatures or a complete supplier onboarding process. The staff directory shown in the picker is limited to 500 managed entries. Agent responses still need provider evaluation. See [verification and open work](STATUS.md).
 
-## Workflow references
+## How to review a role
 
-These ServiceNow guides informed the participant distinctions. The local data model, workflows and permissions are independent design choices.
+Use two fictional accounts in the same rehearsal. Give each person only the duties needed for the exercise. Check the record view, search results, files and Agent answers for both accounts.
 
-* [Customer service roles](https://www.servicenow.com/docs/r/roles-by-product/roles_customerservicemanagement.html) informed the distinction between individual consumers, business contacts, account support and internal agents.
-* [Creating HR cases](https://www.servicenow.com/docs/r/employee-service-management/hr-service-delivery/create-ur-hr-case.html) and [employee relations](https://www.servicenow.com/docs/r/employee-service-management/hr-service-delivery/hr-er-using.html) informed the distinction between an inquirer and an employee discussed in a case.
-* [Delegated catalog requests](https://www.servicenow.com/docs/r/servicenow-platform/service-catalog/delegated-request-exp.html) and [workplace reservations](https://www.servicenow.com/docs/r/employee-service-management/safe-workplace/managing-workplace-reservations.html) informed recipient-specific actions.
-* [Field service roles](https://www.servicenow.com/docs/r/field-service-management/r_UserRoleInstallWFieldSrvMgmnt.html) informed the handoff from dispatch to an assigned field technician.
-* [Supplier collaboration](https://www.servicenow.com/docs/r/source-to-pay-operations/accounts-payable-operations/using-supplier-collaboration-portal.html), [invoice submission](https://www.servicenow.com/docs/r/source-to-pay-operations/accounts-payable-operations/submit-new-invoice.html) and [company profile changes](https://www.servicenow.com/docs/r/source-to-pay-operations/supplier-lifecycle-operations/update-supp-profile.html) informed distinct supplier, purchasing and payables workflows.
-* [Quote approval](https://www.servicenow.com/docs/r/order-management/review-and-approve-quote.html) informed the internal review stage. The local purchasing grant and named-buyer decision follow it.
+| Handoff | Evidence to collect |
+| --- | --- |
+| Requester to support worker | The requester can see the reply. A staff note stays private. |
+| Manager to HR | The right manager can decide the request without gaining access to unrelated personnel records. |
+| Dispatcher to technician | Reassign a visit, then confirm that a stale offline draft cannot replace the new assignment. |
+| Supplier to purchasing | A supplier can see its own submission. The reviewer’s decision cannot expose another supplier’s details. |
+| Seller to buyer | Verify that the person proposing a quote cannot supply the buyer’s acceptance. |
+
+Record the expected result, the observed result and any unresolved difference. Keep customer identities and real extracts out of the repository.

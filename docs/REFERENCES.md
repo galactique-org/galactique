@@ -1,33 +1,23 @@
-# Workflow research
+# How to verify a Galactique workflow
 
-The product map comes from ServiceNow's [product directory](https://www.servicenow.com/products-by-category.html), [Brazil release page](https://www.servicenow.com/platform/latest-release.html) and [release index](https://www.servicenow.com/docs/r/release-notes). [The index snapshot](brazil.json) contains local row IDs, feature labels and reference links. It excludes upgrade instructions, release summaries and standalone date or patch headings. The [coverage ledger](COVERAGE.md) describes exactly what this implementation attempts.
+Use this guide to find the implementation, reproduce an example and identify the work that remains. Start with the decision someone needs to make. Choose a normal case and an exception that could change the decision.
 
-The [0.5 workflow guide](WORKFLOWS.md) links the sources used for support chat, service operations, planning, access reviews and agent administration. Specific ServiceNow Otto release pages for cloud costs and hardware assets were inaccessible during this pass. Their cross-references describe only analogous local agent reports grounded in the available product guides.
+## Follow a request through the project
 
-The individual workflow guides below informed design. Some guides were indexed under earlier releases, including Australia. ServiceNow can update the version served by its unversioned links. These are reference points for an independent implementation. They cannot establish exhaustive behavioral equivalence.
-
-| Topic | Official reference | Local interpretation |
+| Question | What to inspect | What to try |
 | --- | --- | --- |
-| Shared records | [Task table](https://www.servicenow.com/docs/r/platform-administration/table-administration-and-data-management/c_TaskTable.html) | A single task contract plus a versioned document and typed per-table fields |
-| Automation | [Flow triggers and actions](https://www.servicenow.com/docs/r/build-workflows/workflow-studio/exploring-flows.html) | Four triggers, exact matches and ordered operations |
-| Incident resolution | [Incident lifecycle](https://www.servicenow.com/docs/r/it-service-management/incident-management/c_IncidentManagementStateModel.html) and [resolution](https://www.servicenow.com/docs/r/it-service-management/incident-management/resolve-and-close-an-incident.html) | Hold reasons, resolution notes, reopening and closure |
-| Change management | [Change model states](https://www.servicenow.com/docs/r/it-service-management/change-management/normal-standard-emergency-states.html) | Three paths with a scheduled window and approval for normal and emergency changes |
-| Service levels | [SLA transitions](https://www.servicenow.com/docs/r/it-service-management/service-level-management/r_SLATransitions.html) | Elapsed deadlines, pauses and scheduled breach checks |
-| Fulfillment | [Service catalog](https://www.servicenow.com/docs/r/servicenow-platform/service-catalog/request-fulfillment.html) and [catalog task](https://www.servicenow.com/docs/r/it-service-management/procurement/t_ViewAndEditACatalogTask.html) | Order, approval, task creation and completion rollup |
-| Knowledge | [Article states](https://www.servicenow.com/docs/r/servicenow-platform/knowledge-management/knowledge-article-states.html) | Draft, reviewed, published and retired articles |
-| Configuration | [Identification API](https://www.servicenow.com/docs/r/api-reference/rest-apis/c_IdentifyReconcileAPI.html) and [reconciliation rules](https://www.servicenow.com/docs/r/servicenow-platform/configuration-management-database-cmdb/create-reconciliation-rule.html) | Serial matching, source priorities and freshness per attribute |
-| Event management | [Event identifiers](https://www.servicenow.com/docs/r/it-operations-management/event-management/c_EMEventIdentifier.html) | Repeated observations share one open alert per source and message key |
-| People | [Employee lifecycle events](https://www.servicenow.com/docs/r/employee-service-management/lifecycle-events/hr-lifecycle-event-configuration.html) | Starting a journey generates three tasks |
-| Field work | [Work orders](https://www.servicenow.com/docs/r/field-service-management/work-order-management/work-order-states.html) and [task stages](https://www.servicenow.com/docs/r/field-service-management/work-order-management/work-order-task-states.html) | Dispatch validation and dated visits |
-| Commercial operations | [Order capture](https://www.servicenow.com/docs/r/order-management/sales-and-order-management/order-capture-methods-som.html) and [opportunity sync](https://www.servicenow.com/docs/r/order-management/synchronise_quote_and_opportunity.html) | A linked opportunity closes on quote acceptance and can feed a sales order |
-| Procurement | [Invoice exceptions](https://www.servicenow.com/docs/r/source-to-pay-operations/accounts-payable-operations/work-with-invoice-exceptions.html) | Receipt, supplier and amount checks plus duplicate-payment detection |
+| Can a requester see a restricted note? | [Participation rules](../shared/participation.ts) and [role tests](../tests/participants.test.ts) | Read the same case as a requester and a support worker. Compare the journal, files and search results. |
+| When does a deadline move? | [Service clock](../shared/incident-clock.ts) and [calendar tests](../tests/service-calendar.test.ts) | Pause an incident before a holiday. Resume it in the next service window and verify the remaining time. |
+| Will a transfer overwrite a newer change? | [Seller handoff](../tests/enterprise-transfer.test.ts) and [staffing decisions](../tests/staffing.test.ts) | Change one record after preparing the handoff. Confirm that the stale batch leaves the other records unchanged. |
+| What happens to a duplicate submission? | [Team tests](../tests/team.test.ts) and [intake tests](../tests/connect.test.ts) | Retry the same action, then change the payload. Check the receipt and count the resulting records. |
+| Can two editors recover after a disconnect? | [Shared page exercise](../tests/team-shared.ts) | Disconnect one editor, publish a revision from the other session, reconnect and merge. Revoke access and try reading the page again. |
+| Can an administrator explain a monthly estimate? | [Usage tests](../tests/costs.test.ts) and [trial limits](../tests/trials.test.ts) | Compare recorded counts before and after conversation cleanup. Verify that requests with missing counts remain visible. |
 
-The synthetic data, UI, code, sample articles, fields, time limits and simplified approval rules are project choices. No customer instance, credentials, proprietary code or ServiceNow assets are required.
+## Record requirements and evidence
 
-## Guided workflows and scope decisions
+- The [workflow register](enterprise/WORKFLOWS.md) is the editable list of business outcomes. Each entry names a responsible role, describes current behavior and proposes an acceptance test, an Agent role and data to carry over. The evidence link points to a project file.
+- The [offline explorer](enterprise/index.html) filters the register by business area, rollout wave and coverage. Select a pilot and export its CSV. Each customer decision starts blocked. The process owner records local proof and a rollback plan before sign-off.
+- The [coverage ledger](COVERAGE.md) draws from the [record definitions](../shared/catalog.ts), [application packages](../shared/apps.ts), [guides](../shared/guides.ts), workflow register and [open acceptance checks](scope.ts). Change the inputs and regenerate the views as described in [Contributing](../CONTRIBUTING.md).
+- The [verification guide](enterprise/CHECKS.md) lists reproducible checks with synthetic data. The [migration plan](enterprise/MIGRATION.md) explains what still requires independent evidence from the customer.
 
-The [asset audit workflow](https://www.servicenow.com/docs/r/it-asset-management/asset-audits/exploring-asset-audit-response.html) informed requests for evidence and review of discrepancies. The [service test guide](https://www.servicenow.com/docs/r/telecom-media-technology/stm-landing-page.html) informed scheduling and evaluation of measured outcomes. [ReleaseOps](https://www.servicenow.com/docs/r/application-development/releaseops/configuring-releaseops.html) informed the distinction between environments, review and promotion evidence. The local guides operate on entered data.
-
-[Learning Posts](https://www.servicenow.com/docs/r/xanadu/employee-service-management/hr-service-delivery/learning-post-app.html) and [sales agreements](https://www.servicenow.com/docs/r/order-management/sales-agreement-mgmt.html) informed the internal learning and negotiated pricing examples. See the [business scope table](COVERAGE.md#business-scope) for limits and acceptance targets.
-
-The [Lux development ecosystem](https://www.servicenow.com/community/lux-blogs/lux-center-of-excellence/ba-p/3615803) and [ServiceNow Impact subscription](https://www.servicenow.com/legal/servicenow-impact.html) are vendor-specific offerings. Galactique keeps application design, partner transactions and customer adoption in scope independently of those offerings.
+Earlier planning included external product research. The current register tracks Galactique’s own workflows and links to local evidence. Keep third-party license and attribution information in the [notices](THIRD_PARTY_NOTICES.txt).
