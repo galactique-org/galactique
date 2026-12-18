@@ -44,4 +44,10 @@ Use the menu for each role. Opening a link in another tab starts a fresh demo.
 
 For more examples, open [Workflow library](https://beta.galactique.org/#guides) or the [Company workspace](https://beta.galactique.org/#company). Company also has compensation, calibration, benefits, pay, projects, equipment, grants, partial receipts, admissions, campaigns, mail and channels. As admin, [Incident staging](https://beta.galactique.org/#studio/staging) has a verified snapshot with a pending simulated change. These copies stay separate from the active queue.
 
+## Watch an AI example
+
+As demo admin, choose [Watch AI demos](https://beta.galactique.org/#agent?replay=1) in the top bar. Choose **Office opening** and follow the prompt, lookups and proposed workflow. Laptop preparation and desk setup run in parallel. The final walkthrough depends on both. Nothing gets published. **Pause**, **Resume**, **Show answer** and **Replay** let you control playback. With reduced motion enabled, the complete answer appears immediately.
+
+Select **Change risk** for a pending approval, **Licenses** for seat counts or **Customer reply** for an unsent draft. These are fixed examples from fictional Harbor data. Edits in your tab stay separate. If you are viewing another role, choose **Return to admin** first. Close with **Escape** to continue working.
+
 The Agent uses local commands in this demo. See [company hosting](HOSTING.md) to request a separate installation.

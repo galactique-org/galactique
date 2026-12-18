@@ -16,7 +16,11 @@ Choose **Impersonate user** and search for a team, task or account. Select **Ret
 
 ## Agent on the beta
 
-The public demo uses local Agent commands. It makes no external AI requests. Dedicated company instances have separate provider settings. The following limits apply only to internal testing with fictional data.
+The public demo uses local Agent commands. As demo admin, choose [Watch AI demos](BETA-DEMO.md#watch-an-ai-example) for four recorded examples. Neither mode makes external AI requests or consumes an allowance.
+
+The recordings use a fresh fictional Harbor seed. An AI assistant supplied the prompts and model responses in a development session using the Agent’s lookup and proposal validation tools. Only selected display text and preview details ship in the demo. Playback cannot send a reply, publish an app or modify a conversation. See the [recordings](../shared/agent-recordings.ts) and [browser checks](../tests/harbor.mjs).
+
+Dedicated company instances have separate provider settings. The following limits apply only to internal testing with fictional data.
 
 In internal testing, each account has five live AI turns in total. The whole beta has 25 turns and 75 provider requests per UTC calendar month, including administrators. A turn can use up to three provider requests, each limited to 48,000 bytes of request JSON and 1,200 output tokens. Reservations are made before provider use and failed attempts can count. These limits bound usage, not the exact cost. Local commands remain available. Impersonation is local-command only.
 

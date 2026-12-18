@@ -10,6 +10,7 @@ import { betaDomain, productDomain, productName } from '../shared/brand'
 import { RecordEditor, RecordView } from './records'
 import { Order } from './products'
 import { StudioPanel } from './studio'
+import { AgentReplay } from './agent-replay'
 import { Quick } from './quick'
 import '@fontsource/inter/latin-400.css'
 import '@fontsource/inter/latin-500.css'
@@ -157,6 +158,13 @@ function App() {
       return () => clearTimeout(timer)
     }
   }, [toast])
+  // Consume the demo link once so closing or switching roles leaves the local Agent.
+  useEffect(() => {
+    if (!window.harbor || !window.agentRecordings?.length || !data || route !== 'agent?replay=1') return
+    history.replaceState(null, '', '#agent')
+    setRoute('agent')
+    if (data.user.name === 'admin') setStack([{ type: 'replay' }])
+  }, [route, data])
   const modal = stack.at(-1)
   function open(p: Panel) {
     setStack((prev) => [...prev, p])
@@ -343,6 +351,10 @@ function App() {
             <Order name={modal.id!} />
           ) : ['schema', 'flow', 'import', 'reconcile'].includes(modal.type) ? (
             <StudioPanel panel={modal} />
+          ) : modal.type === 'replay' ? (
+            window.harbor && data.user.name === 'admin' && window.agentRecordings?.length ? (
+              <AgentReplay recordings={window.agentRecordings} />
+            ) : null
           ) : (
             <Quick panel={modal} />
           )}

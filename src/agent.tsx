@@ -198,7 +198,7 @@ export function Agent({
   mini?: boolean
   duty?: Duty
 }) {
-  const { user, go, busy, save, show, byKey } = useApp()
+  const { user, go, busy, save, show, byKey, open, impersonatedBy } = useApp()
   const contextual = useData<Item>(
     record && /^[A-Z]{2,8}[0-9]+$/.test(record) ? 'records/' + record : '',
   )
@@ -277,8 +277,13 @@ export function Agent({
         )}
       </div>
       {window.harbor && (
-        <small>
-          Local commands run in this tab.{' '}
+        <small className="replayLinks">
+          <span>Local commands run in this tab.</span>
+          {!impersonatedBy && !!window.agentRecordings?.length && (
+            <button className="link" onClick={() => open({ type: 'replay' })}>
+              Play recorded AI examples
+            </button>
+          )}
           <a className="link" href="/request">
             Request a company instance
           </a>

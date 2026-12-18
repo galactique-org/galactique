@@ -157,9 +157,9 @@ export const tour = [
     id: 'agent',
     name: 'Agent',
     icon: Sparkles,
-    route: 'agent',
+    route: 'agent?replay=1',
     title: 'Give AI a clear role.',
-    copy: 'Ask the Agent to find urgent work or draft a change. It checks permissions and record versions again when you confirm an action.',
+    copy: 'Watch the Agent draft a workflow or flag a risky change in four recorded examples. When you use live AI, Galactique checks permissions and record versions again before applying a proposal.',
     features: [
       'Review proposed changes before applying them',
       'Use built-in commands without an AI provider',
@@ -268,7 +268,7 @@ ${principles.map(([symbol, name, detail]) => `<div><dt>${icon(symbol, 26)}${name
       <h3>${safe(t.title)}</h3>
       <p>${safe(t.copy)}</p>
       <ul class="benefits">${t.features.map((text) => `<li>${icon(Check, 17)}${safe(text)}</li>`).join('')}</ul>
-      <a class="textLink" href="${demo}#${safe(t.route)}">Open in demo ${link}</a>
+      <a class="textLink" href="${demo}#${safe(t.route)}">${t.id === 'agent' ? 'Watch recorded AI demos' : 'Open in demo'} ${link}</a>
     </div>
     <button class="preview" aria-label="Enlarge ${t.name} example" aria-haspopup="dialog">
       <img width="1112" height="751" loading="lazy" src="/${t.id}.png" alt="${safe(t.alt)}"/>

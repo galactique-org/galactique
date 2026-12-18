@@ -53,6 +53,76 @@ try {
       .count(),
     0,
   )
+  // Public recordings stay separate from the visitor's drafts, Agent threads and mutable data.
+  const player = page.getByRole('dialog', { name: 'Recorded AI demos' })
+  const control = (name) => player.getByRole('button', { name, exact: true })
+  const watch = admin.getByRole('button', { name: 'Watch AI demos' })
+  const viewport = page.viewportSize()
+  await page.evaluate(() => {
+    const original = window.harbor
+    window.demoWrites = []
+    window.harbor = (path, method, body) => {
+      if (method !== 'GET') window.demoWrites.push([path, method])
+      return original(path, method, body)
+    }
+  })
+  await watch.click()
+  await control('Pause').click()
+  assert.ok(await control('Resume').isVisible())
+  assert.equal(await player.getByText('Prepare laptops', { exact: true }).count(), 0)
+  await control('Resume').click()
+  await player.getByText('Run final walkthrough').waitFor()
+  await control('Replay').click()
+  await control('Show answer').click()
+  await player.getByText(/Proposed workflow · Unpublished/).waitFor()
+  await control('Next demo').click()
+  await control('Show answer').click()
+  await player.getByText(/The decision is still yours/).waitFor()
+  await page.setViewportSize({ width: 375, height: 740 })
+  await control('Licenses').click()
+  await control('Show answer').click()
+  await player.getByText(/18 seats are unassigned/).waitFor()
+  // Compare the recording with the fresh seed so that drift breaks the demo check.
+  const seats = await page.evaluate(async () => {
+    const example = window.agentRecordings.find((r) => r.id === 'licenses')
+    return Promise.all(
+      example.findings.map(async (f) => {
+        const { title, fields } = await window.harbor('records/' + f.record, 'GET')
+        return [title, fields['Assigned seats'] + ' of ' + fields['Purchased seats'] + ' assigned']
+      }),
+    )
+  })
+  for (const [title, value] of seats) {
+    await player.getByText(title, { exact: true }).waitFor()
+    await player.getByText(value, { exact: true }).waitFor()
+  }
+  await control('Customer reply').click()
+  await control('Show answer').click()
+  await player.getByText(/keep the invitation link private/).waitFor()
+  assert.equal(await player.getByRole('button', { name: /apply|confirm|send|publish/i }).count(), 0)
+  assert.ok(
+    await player.evaluate((el) =>
+      [el, ...el.querySelectorAll('div')].every((d) => d.scrollWidth <= d.clientWidth + 1),
+    ),
+  )
+  await page.keyboard.press('Escape')
+  await player.waitFor({ state: 'hidden' })
+  await page.setViewportSize(viewport)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto(site + '#agent?replay=1')
+  await player.getByText('Prepare laptops', { exact: true }).waitFor()
+  assert.equal(page.url(), site + '#agent')
+  await control('Close').click()
+  const draft = page.getByRole('textbox', { name: 'Message agent' })
+  await draft.fill('My local draft')
+  await page.getByRole('button', { name: 'Play recorded AI examples' }).click()
+  await control('Customer reply').click()
+  await player.getByText(/Unsent draft/).waitFor()
+  await control('Close').click()
+  assert.equal(await draft.inputValue(), 'My local draft')
+  assert.deepEqual(await page.evaluate(() => window.demoWrites), [])
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto(site + '#overview')
   const count = () =>
     page.evaluate(async () => (await window.harbor('query?table=incident', 'GET')).total)
   const before = await count()
@@ -69,6 +139,10 @@ try {
   await page.getByRole('button', { name: /demo\.sam\b/ }).click()
   const banner = page.getByRole('region', { name: 'Impersonation' })
   await banner.getByText('demo.sam', { exact: true }).waitFor()
+  assert.equal(
+    await page.getByRole('button', { name: /Watch AI demos|Play recorded AI examples/ }).count(),
+    0,
+  )
   assert.equal(await page.getByRole('link', { name: 'Users', exact: true }).count(), 0)
   await banner.getByRole('button', { name: 'Return to admin' }).click()
   await admin.waitFor()
@@ -81,7 +155,7 @@ try {
   else if (!live) await (await import('./team-browser.mjs')).teamScenarios(page)
   assert.deepEqual(failures, [])
   console.log(
-    'Public demo is sandboxed. Admin, role switching, private edit, reset and zero external requests passed.',
+    'Public demo is sandboxed. Recorded AI, admin, role switching, private edit, reset and zero external requests passed.',
   )
 } finally {
   await browser.close()
