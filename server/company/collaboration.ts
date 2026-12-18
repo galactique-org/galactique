@@ -22,6 +22,16 @@ import {
   select,
 } from './core.ts'
 import type { Context } from './core.ts'
+import { extendTeam } from './team.ts'
+import type {
+  Reply,
+  Suggestion,
+  Sprint,
+  Review,
+  Invite,
+  Report,
+  SheetRevision,
+} from '../../shared/team.ts'
 import type { Row } from '../../shared/company.ts'
 
 const short = z.string().trim().min(1).max(180)
@@ -45,13 +55,28 @@ const entry = z.strictObject({
 })
 const manifest = z.array(entry).min(1).max(250)
 type Revision = Omit<z.infer<typeof revision>, 'bytes'> & { file?: string }
-type Entry = Omit<z.infer<typeof entry>, 'history'> & {
+export type Entry = Omit<z.infer<typeof entry>, 'history'> & {
   history: Revision[]
   source?: string
   removed?: string
   task?: string
+  decisionFor?: string
+  replies?: Reply[]
+  proposals?: Suggestion[]
+  mutes?: string[]
+  seen?: { name: string; count: number }[]
+  responses?: Invite[]
+  folder?: string
+  receipts?: { name: string; at: number }[]
 }
-type Space = {
+export type Space = {
+  active?: Sprint
+  reviews?: Review[]
+  reports?: Report[]
+  metric?: string
+  sheets?: SheetRevision[]
+  schedule?: boolean
+  lastReviewMonth?: string
   owner: string
   name: string
   days: number
@@ -166,7 +191,7 @@ function space(channel: boolean) {
       function log(event: string) {
         s.log.push(today + ' · ' + actor + ' · ' + event)
       }
-      return panel(
+      const result = panel(
         s.name,
         role,
         {
@@ -387,6 +412,8 @@ function space(channel: boolean) {
             ),
         ],
       )
+      if (ctx.team) await extendTeam(ctx, s, visible, role, result, calendar)
+      return result
     },
   })
 }

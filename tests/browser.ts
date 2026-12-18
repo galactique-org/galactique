@@ -7,6 +7,7 @@ import { migrationBrowser } from './migration-browser.ts'
 import { retryLocalAnswer } from './agent-retry.ts'
 import { responseScenarios } from './response-browser.ts'
 import { productScenarios } from './product-browser.ts'
+import { sharedTeam } from './team-shared.ts'
 import { managedBrowser } from './managed-browser.ts'
 import { chromium } from 'playwright'
 import { resolve } from 'node:path'
@@ -22,6 +23,7 @@ try {
   console.log(await responseScenarios(page))
   await page.close()
   await managedBrowser(await browser.newPage())
+  await sharedTeam(browser)
   const retryPage = await browser.newPage()
   await retryPage.goto(portable)
   await retryLocalAnswer(retryPage)

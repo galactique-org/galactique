@@ -86,9 +86,12 @@ export function Runtime() {
         <p>
           {jobs.failed} failed jobs · {jobs.overdue} overdue
         </p>
-        {['timers', 'breaches', 'cleanup'].map((name) => {
+        {['timers', 'breaches', 'cleanup', 'monthly reports'].map((name) => {
           const worker = workers.find((x) => x.name === name)
-          const late = !worker || Date.now() - worker.at > (name === 'cleanup' ? 3700000 : 120000)
+          const late =
+            !worker ||
+            Date.now() - worker.at >
+              (name === 'cleanup' || name === 'monthly reports' ? 3700000 : 120000)
           return (
             <div key={name} className="appLine">
               <b>{name}</b>

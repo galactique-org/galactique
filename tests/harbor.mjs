@@ -26,7 +26,7 @@ try {
       contentType: 'text/html',
       headers: {
         'Content-Security-Policy':
-          "sandbox allow-scripts allow-downloads; default-src 'none'; script-src 'wasm-unsafe-eval' " +
+          "sandbox allow-scripts allow-downloads allow-forms; default-src 'none'; script-src 'wasm-unsafe-eval' " +
           hashes +
           "; style-src 'unsafe-inline'; font-src data:; img-src data: blob:; connect-src 'none'; frame-ancestors 'none'; form-action 'none'; base-uri 'none'",
       },
@@ -35,7 +35,12 @@ try {
   })
   page.setDefaultTimeout(12000)
   const response = await page.goto(site)
-  assert.match(response.headers()['content-security-policy'], /sandbox allow-scripts allow-downloads;/)
+  assert.match(
+    response.headers()['content-security-policy'],
+    /sandbox allow-scripts allow-downloads allow-forms;/,
+  )
+  assert.match(response.headers()['content-security-policy'], /form-action 'none'/)
+  assert.match(response.headers()['content-security-policy'], /connect-src 'none'/)
   assert.equal(await page.evaluate(() => self.origin), 'null')
   const admin = page.getByRole('region', { name: 'Public demo' })
   await admin.waitFor().catch(async (err) => {
@@ -65,6 +70,7 @@ try {
   await page.reload()
   await admin.waitFor()
   assert.equal(await count(), before)
+  if (!live) await (await import('./team-browser.mjs')).teamScenarios(page)
   assert.deepEqual(failures, [])
   console.log(
     'Public demo is sandboxed. Admin, role switching, private edit, reset and zero external requests passed.',

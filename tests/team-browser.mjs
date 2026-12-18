@@ -1,0 +1,122 @@
+import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
+import Zip from 'jszip'
+
+export async function teamScenarios(page) {
+  const main = page.locator('main')
+  const btn = (name) => main.getByRole('button', { name, exact: typeof name === 'string' })
+  const click = (name) => btn(name).click()
+  const label = (name) => main.getByLabel(name, { exact: true })
+  const see = (text) => main.getByText(text, { exact: true }).first().waitFor()
+  async function file(button) {
+    const [dl] = await Promise.all([page.waitForEvent('download'), click(button)])
+    assert.equal(await dl.failure(), null)
+    return readFile(await dl.path())
+  }
+  async function layout() {
+    await page.setViewportSize({ width: 375, height: 812 })
+    await page.evaluate(() => document.fonts.ready)
+    assert.ok(
+      await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
+      'Mobile overflow',
+    )
+    await page.setViewportSize({ width: 1400, height: 960 })
+  }
+  await page.getByRole('link', { name: 'Team space', exact: true }).click()
+  await see('Dock 4 pickup hours')
+  await layout()
+  await click('New message')
+  await label('Subject').fill('Delayed arrival')
+  await label('Body').fill('Private packing details')
+  await click('Post')
+  await see('Private packing details')
+  const post = main.locator('.tsPost').filter({ hasText: 'Delayed arrival' })
+  await post.getByLabel('Team reply').fill('Dispatch confirmed')
+  await post.getByRole('button', { name: 'Reply', exact: true }).click()
+  await see('Dispatch confirmed')
+  await see('1 reply')
+  await post.getByRole('button', { name: 'Create task', exact: true }).click()
+  await post.getByLabel(/Task title/).fill('Confirm arrival')
+  await post.getByRole('button', { name: 'Create task', exact: true }).click()
+  await post.getByRole('button', { name: /TASK/ }).waitFor()
+  await click('Board')
+  await click('Start sprint')
+  await label('Sprint name').fill('Dock week')
+  await click('Begin sprint')
+  await click('Discussion')
+  await see('0 of 0 complete')
+  await click('Board')
+  await click('Add to sprint')
+  await click('Start work')
+  await click('Complete task')
+  await click('Write decision')
+  await label('Page title').fill('Delivery policy')
+  await click('Draft from task')
+  await main.locator('textarea').filter({ visible: true }).first().waitFor()
+  await page.waitForFunction(() =>
+    document.querySelector('main textarea')?.value.includes('Confirm arrival'),
+  )
+  await click('Publish decision')
+  await see('Delivery policy')
+  await click('Edit page')
+  await main.getByLabel(/Your draft/).fill('Confirm by noon')
+  await click('Publish revision')
+  await see('Confirm by noon')
+  const doc = await Zip.loadAsync(await file('Export Word'))
+  assert.match(await doc.file('word/document.xml').async('text'), /Confirm by noon/)
+  await label('Revision').selectOption('1')
+  await click('Restore as new revision')
+  await main.getByText('Revision 3 · current', { exact: true }).waitFor({ state: 'attached' })
+  await layout()
+  await click('Board')
+  await click('Close sprint')
+  await see('Dock week · 1 of 1 complete · 0 carried forward')
+  await click('Budget')
+  await label('Item 1').fill('Shipping')
+  await label('A1').fill('8')
+  await label('B1').fill('12.25')
+  await click('Save budget')
+  await see('Revision 1')
+  await layout()
+  const csv = await file('CSV values')
+  assert.match(csv.toString(), /Shipping.*,8.00,12.25,98.00/)
+  const workbook = await Zip.loadAsync(await file('Excel workbook'))
+  assert.match(await workbook.file('xl/worksheets/sheet1.xml').async('text'), /ROUND\(A1\*B1,2\)/)
+  const budget = await file('Budget JSON')
+  await label('Load JSON or CSV').setInputFiles({
+    name: 'budget.csv',
+    mimeType: 'text/csv',
+    buffer: csv,
+  })
+  await main.getByText('Discard edits', { exact: true }).waitFor()
+  assert.equal(await label('C1').inputValue(), '98.00')
+  await click('Discard edits')
+  await label('Load JSON or CSV').setInputFiles({
+    name: 'budget.json',
+    mimeType: 'application/json',
+    buffer: budget,
+  })
+  await main.getByText('Discard edits', { exact: true }).waitFor()
+  assert.equal(await label('C1').inputValue(), '=A1*B1')
+  await click('Discard edits')
+  await click('Reports')
+  await click('Sign off result')
+  await main.getByText(/Reviewed by admin/).waitFor()
+  await layout()
+  const slides = await Zip.loadAsync(await file('Export PowerPoint'))
+  assert.ok(slides.file('ppt/charts/chart1.xml'))
+  const zip = await Zip.loadAsync(await file('Export'))
+  assert.ok(zip.file('workspace.json') && zip.file('budget.json'))
+  assert.ok(Object.keys(zip.files).some((n) => n.endsWith('.bin')))
+  await main.getByRole('link', { name: 'Mail & calendar' }).click()
+  await see('Dock 4 pickup hours')
+  await click('Confirm receipt')
+  await see('Receipt confirmed')
+  await click('Calendar')
+  await click(/^Accepted/)
+  await btn(/^Accepted · 1$/).waitFor()
+  const ics = (await file('Calendar file')).toString()
+  assert.equal(ics.match(/BEGIN:VEVENT/g)?.length, 4)
+  await layout()
+  console.log('Team discussion, sprint, decision history, budget, calendar, ZIP and PowerPoint passed.')
+}

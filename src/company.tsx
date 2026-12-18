@@ -130,6 +130,11 @@ function Desk({ kind, code, step }: { kind: string; code: string; step: string }
       </div>
       {data ? (
         <>
+          {data.detail && ['mail', 'channels'].includes(kind) && (
+            <a className="link" href={'#team?kind=' + kind + '&code=' + data.detail.code}>
+              Open in Team space <ArrowRight size={14} />
+            </a>
+          )}
           <Heading title={data.module.title} sub={data.module.description}>
             {data.module.start && (
               <button className="btn primary" onClick={() => toggle(!creating)}>
@@ -367,7 +372,7 @@ function Input({ field: x }: { field: Field }) {
     </label>
   )
 }
-function CommandForm({
+export function CommandForm({
   kind,
   form,
   detail,
