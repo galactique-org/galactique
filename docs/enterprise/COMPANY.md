@@ -2,7 +2,7 @@
 
 [Open the local app](../../Galactique.html#company) · [Practice walkthrough](PRACTICE.md) · [Workflow register](WORKFLOWS.md) · [API](../API.md)
 
-Open [Company workspace on the hosted beta](https://beta.galactique.org/#company) with your own account. The beta persists changes. The walkthrough below uses the separate portable practice company for fictional records and role switching. Use synthetic data in both environments. They cover parts of 85 tracked enterprise outcomes. The register includes the remaining work for each outcome. The examples provide no basis for retiring a system, issuing payroll, transmitting payments or storing regulated data.
+Open [Company workspace in the public demo](https://beta.galactique.org/#company) as admin without signing in. Changes reset on reload. Changes in the [signed-in workspace](https://beta.galactique.org/workspace#company) persist. The walkthrough below uses the separate portable practice company for fictional records and role switching. Use synthetic data in both environments. They cover parts of 85 tracked enterprise outcomes. The register includes the remaining work for each outcome. The examples provide no basis for retiring a system, issuing payroll, transmitting payments or storing regulated data.
 
 ## Follow one order across roles
 
@@ -53,7 +53,7 @@ The key in the second column is accepted by the API and the general Agent after 
 
 ## Turn a conversation into a task
 
-1. As Alex Morgan, open [Team channels](https://beta.galactique.org/#company?kind=channels). Create a channel with code `DELIVERY`, post a message with code `LATE` and choose **Team** visibility. Use fictional details.
+1. As the public demo admin, open [Team channels](https://beta.galactique.org/#company?kind=channels). Create a channel with code `DELIVERY`, post a message with code `LATE` and choose **Team** visibility. Use fictional details.
 2. Choose **Create follow-up task**, select the message and enter “Confirm delivery date”. Anyone with access to the task may see this title. The original conversation and files stay in the channel.
 3. Choose **Open task** on the message to assign the work. The same action works for documents, mail and meeting series in a [shared folder](https://beta.galactique.org/#company?kind=mail).
 

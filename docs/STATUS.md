@@ -1,8 +1,14 @@
 # Galactique 0.5 verification
 
-**December 15, 2026** · The [hosted beta](https://beta.galactique.org/#company) supports [administrator impersonation](BETA.md#impersonate-a-user) for the shared demo. Continue with fictional data only. Production sign-off remains open.
+**December 17, 2026** · Explore 31 roles in the [public demo](https://beta.galactique.org/). Each tab starts with a fresh, fictional company. The [signed-in beta](BETA.md) uses a separate persistent database. Use fictional data only. Production sign-off remains open.
 
 [Try the new workflows](WORKFLOWS.md) · [Product responsibilities](PARTICIPATION.md) · [Coverage ledger](COVERAGE.md)
+
+## December 17 public demo and AI trials
+
+The [project site](https://galactique.org) links to the [MIT source](https://github.com/galactique-org/galactique) and the public demo. The demo runs local commands only. A signed-in administrator reviews [AI access requests](BETA.md#review-requests). Approved accounts get five turns each. The beta shares 25 turns and 75 provider requests per UTC month.
+
+The public checkout built both demos and passed 392 tests, including [trial limits with a simulated provider](../tests/trials.test.ts) and [follow-up task permissions](../tests/company-collaboration.test.ts). An isolated Chrome session switched through all 31 demo roles. No paid requests were needed for these checks.
 
 ## December 16 local rename
 

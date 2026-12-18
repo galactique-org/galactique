@@ -662,7 +662,7 @@ export const areas: Area[] = [
     intro:
       'Start with a question, inspect a proposed change and keep the decision with someone authorized to make it.',
     scope:
-      'The beta supports free-form OpenAI requests and built-in commands. OpenAI requests are billable and can include conversation and record context. Clear the OpenAI checkbox for local commands. The portable demo uses local commands. An Agent specialist inherits the user’s access limits. Access rules and independent review apply to specific records and actions.',
+      'The public and portable demos use local commands. Approved accounts in the shared beta can try five OpenAI turns subject to monthly limits. OpenAI requests can include conversation and record context. Clear the OpenAI checkbox for local commands. An Agent specialist inherits the user’s access limits. Access rules and independent review apply to specific records and actions.',
     workflows: '',
     features: [
       core(
@@ -788,14 +788,14 @@ export const areas: Area[] = [
     features: [
       company(
         'Rebuild a shared workspace',
-        'Import mail, weekly meetings with exceptions and document versions. Retain delegates across a rename and check the files on download.',
+        'Import mail, weekly meetings with exceptions and document versions. Check delegated access after a rename. Create a task with a separate title while keeping the source files in the folder.',
         'Mailbox, calendar and files',
         'mail',
         'B01',
       ),
       company(
         'Review a channel archive',
-        'Preserve message revisions and attachments. Restrict internal guests to currently shared content. Check access again on search and download after expiry or revocation.',
+        'Preserve message revisions and attachments. Turn a message into a follow-up task without copying its contents. Restrict internal guests to currently shared content. Check access again on search and download after expiry or revocation.',
         'Team channels',
         'channels',
         'B02',
@@ -889,7 +889,7 @@ export const availability = {
   managed:
     'Requires a managed workspace and the relevant permissions. The portable demo allows role switching and self-approval on sample records.',
   preview:
-    'These workflows are on the hosted beta and in the portable build. Beta administrators can use Impersonate user or separate demo sign-ins. The portable demo includes one-click role switching.',
+    'These workflows are on the hosted beta and in the portable build. In the public demo, choose Impersonate user to switch roles in the same tab. Reloading resets the demo. The portable demo includes one-click role switching.',
 }
 export const summary =
   'Galactique is an open-source platform for managing service requests and approvals. Ask Agent what needs attention, review a proposed change and follow a request through to completion.'

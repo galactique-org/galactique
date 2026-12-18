@@ -150,7 +150,7 @@ for x, heading, text in [
     line(x, 615, heading, BOLD, 12, BLUE)
     para(x, 635, 246, text, 10.5, 14.2, until=682)
 box(LEFT, 699, 524, 35, TINT, 7)
-line(56, 721, "Coming to galactique.org. Use fictional records only in the beta.", MED, 10, INK)
+line(56, 721, "Try beta.galactique.org. Reload to start over. Use fictional records only.", MED, 10, INK)
 canvas.linkURL("https://galactique.org/", (LEFT, H-734, RIGHT, H-699), relative=0)
 canvas.showPage()
 
@@ -168,7 +168,7 @@ example(3, "A new owner for the same deal", "New in beta     /     People and sa
         [("$48,500", "Opportunity value"), ("60%", "Probability of winning"), ("$29,100", "Weighted pipeline")],
         [("Before the move", "The outgoing and incoming managers each approve the transfer. An administrator checks open tasks and deals again. If a record has changed, the transfer stops for a fresh review."),
          ("After the move", "June takes over the sale. Compare the new forecast with the saved snapshot. Credit for the open deal moves once and team pipeline stays flat. Jordan’s new manager receives the pending leave decision.")],
-        "The sample accounts are in the portable demo. The beta uses your own team and records. Each deal has one owner. Directory access changes remain a separate step.")
+        "The public demo uses fictional accounts. Switch roles in the same tab. Each deal has one owner. Directory access changes remain a separate step.")
 
 example(4, "Which kits used that lot?", "New in beta     /     Manufacturing",
         "An order for five kits is short two clips. Ada receives four more and records a production run. Later, the team learns that the first lot needs inspection.",
@@ -176,7 +176,7 @@ example(4, "Which kits used that lot?", "New in beta     /     Manufacturing",
         [("12 clips", "Available after receipt"), ("5 kits", "Finished, plus one scrap"), ("0 kits", "Available after quarantine")],
         [("Receive the missing parts", "Ada previews a receipt in Agent or uses the material form. Each unit needs two clips and a carton. The run consumes six cartons and twelve clips, starting with the oldest lot."),
          ("Trace the affected output", "Alex looks up the first clip lot and records the reason for quarantine. All five finished kits share that lot. The order keeps the counts and source lots so the team can follow up.")],
-        "The portable demo includes the DOCK-1 sample. On the beta, open Company workspace and create a fictional order. Each order tracks its own lots and one level of components.")
+        "Find DOCK-1 in the portable practice company or in the public demo as demo.ada. Each order tracks its own lots and one level of components.")
 
 page(5, "Where else can teams start?", "Evaluation guide     /     Product coverage")
 line(LEFT, 106, "Where else can teams start?", BOLD, 28)
@@ -184,7 +184,7 @@ para(LEFT, 134, 519, "Choose one decision a team makes often. Follow it through 
 items = [
     ("0.5", "Employee and field service", "Order a laptop, transfer a task for approval or book a site visit. A technician can hold one unsent update while the tab stays open."),
     ("0.5", "Planning, risk and legal", "Compare funding options, open an issue after a failed control or route an agreement for review. Signing status is recorded manually."),
-    ("0.5", "Apps and Agent", "Draft a playbook, test the first steps and publish a version. Choose built-in commands or billable OpenAI requests on the beta."),
+    ("0.5", "Apps and Agent", "Draft a playbook, test the first steps and publish a version. Use local commands or request a live AI trial."),
     ("MANAGED 0.5", "Identity and decisions", "Change a user’s duties, inspect access or route a supported approval to an independent reviewer. These checks depend on workspace configuration."),
     ("NEW IN BETA", "Hiring and pay", "Turn an accepted offer into an assignment and onboarding tasks. Review time corrections and compare fictional pay results. No statutory payroll or bank transfer runs."),
     ("NEW IN BETA", "Purchasing and billing", "Match partial receipts to supplier invoices. For customer billing, apply a $300 prepayment for three months. After month one, $100 is earned and $200 stays deferred."),
