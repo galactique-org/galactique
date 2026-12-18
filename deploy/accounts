@@ -1,0 +1,120 @@
+#!/usr/bin/env python3
+"""Manage local workspace credentials on the customer host. Never print key material."""
+import argparse
+import fcntl
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import secrets
+import stat
+import tempfile
+import uuid
+
+os.umask(0o077)
+cli = argparse.ArgumentParser(description=__doc__)
+cli.add_argument("action", choices=("add", "rotate", "suspend"))
+cli.add_argument("account")
+cli.add_argument("--role", choices=("employee", "agent", "admin", "developer", "approver", "external"))
+cli.add_argument("--group")
+cli.add_argument("--models", help="Comma-separated model keys")
+cli.add_argument("--duties", help="Comma-separated product duties")
+cli.add_argument("--approvals", help="Comma-separated models this staff member can approve")
+cli.add_argument("--delegate", action="append", help="Recipient and services, e.g. casey:catalog,hr")
+cli.add_argument("--kind", choices=("contact", "consumer", "customer_admin", "supplier"))
+cli.add_argument("--organization", help="Active account or supplier record ID")
+cli.add_argument("--purchasing", action="store_true", help="Allow personally addressed quote decisions")
+args = cli.parse_args()
+home = Path(os.environ.get("ST_HOME", "/etc/servicetomorrow"))
+if not home.is_absolute() or stat.S_IMODE(home.stat().st_mode) != 0o700:
+    cli.error("Expected a private configuration directory")
+if not re.fullmatch("[a-z][a-z0-9_.@-]{1,79}", args.account):
+    cli.error("Invalid account")
+lock = (home / "accounts.lock").open("a")
+fcntl.flock(lock, fcntl.LOCK_EX)
+if "introspection" in json.loads((home / "config.json").read_text()):
+    cli.error("Manage provider subjects in directory.json")
+path = home / "directory.json"
+users = json.loads(path.read_text())
+found = next((u for u in users if u["account"] == args.account), None)
+if args.action == "add":
+    if found or not args.role or not args.group:
+        cli.error("Use a new account, --role and --group")
+    found = dict(account=args.account, subject=str(uuid.uuid4()), role=args.role, group=args.group)
+    if not args.group.strip() or len(args.group.strip()) > 100:
+        cli.error("Invalid group")
+    if args.role == "external":
+        if not args.kind or args.models or args.approvals or args.duties or args.delegate:
+            cli.error("External participants require --kind and cannot hold internal privileges")
+        profile = found["external"] = {"kind": args.kind}
+        if args.kind == "consumer":
+            if args.organization:
+                cli.error("A consumer cannot have an organization")
+        elif not re.fullmatch("[A-Z]{2,8}[0-9]+", args.organization or ""):
+            cli.error("Use --organization with an active record ID")
+        else:
+            profile["organization"] = args.organization
+        if args.purchasing:
+            if args.kind not in ("contact", "customer_admin"):
+                cli.error("Purchasing requires an account contact or account administrator")
+            profile["purchasing"] = True
+    elif args.kind or args.organization or args.purchasing:
+        cli.error("Use a separate external identity for portal access")
+    if args.role in ("agent", "developer", "approver"):
+        if not args.models and not args.duties:
+            cli.error("Specify --models or --duties for staff")
+        for prop in ("models", "duties", "approvals"):
+            raw = getattr(args, prop)
+            if raw:
+                values = raw.split(",")
+                if len(values) > 300 or any(not re.fullmatch("[a-z][a-z0-9_]{1,39}", v) for v in values):
+                    cli.error("Invalid " + prop)
+                if prop == "duties" and (len(values) > 30 or set(values) - set(
+                        "service_desk fulfillment customer_support people_ops workplace dispatcher technician buyer payables operations assets sustainability security compliance portfolio delivery sales counsel".split())):
+                    cli.error("Unknown product duty")
+                found[prop] = values
+    elif args.models or args.duties or args.approvals:
+        cli.error("Use a staff role for models, duties or approvals")
+    if args.delegate and len(args.delegate) > 100:
+        cli.error("Too many delegation recipients")
+    for grant in args.delegate or []:
+        person, _, raw = grant.partition(":")
+        services = raw.split(",")
+        if not any(u["account"] == person and u["role"] != "external" for u in users):
+            cli.error("Delegates must represent existing internal accounts")
+        if len(services) > 4 or set(services) - {"catalog", "hr", "incident", "workplace"}:
+            cli.error("Invalid delegation service")
+        found.setdefault("delegations", []).append(dict(person=person, services=services))
+    users.append(found)
+elif not found:
+    cli.error("Unknown account")
+elif any(value for key, value in vars(args).items() if key not in ("account", "action")):
+    cli.error("Change role assignments directly in directory.json")
+if args.action == "suspend":
+    if found["role"] == "admin" and not any(u is not found and u["role"]=="admin" and u.get("digest") for u in users):
+        cli.error("Cannot suspend the last administrator")
+    # Keep the immutable subject in a private register for later reinstatement.
+    archived = home / ("suspended-" + args.account + ".json")
+    archived.write_text(json.dumps({k:v for k,v in found.items() if k!="digest"})+"\n")
+    users.remove(found)
+    for other in users:
+        if "delegations" in other:
+            other["delegations"] = [d for d in other["delegations"] if d["person"] != args.account]
+            if not other["delegations"]:
+                del other["delegations"]
+else:
+    key = secrets.token_hex(32)
+    found["digest"] = hashlib.sha256(key.encode("ascii")).hexdigest()
+    delivery = home / (args.account + "-" + secrets.token_hex(6) + ".key")
+    with delivery.open("x") as out:
+        out.write(key + "\n")
+    print("Deliver this private file once and remove after receipt:", delivery)
+with tempfile.NamedTemporaryFile("w",dir=home,delete=False) as out:
+    json.dump(users,out,indent=2)
+    out.write("\n")
+    out.flush()
+    os.fsync(out.fileno())
+    os.fchmod(out.fileno(),0o444)
+os.replace(out.name,path)
+print("Run deploy/st sync to apply the directory change.")

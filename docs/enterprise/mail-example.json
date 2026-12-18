@@ -1,0 +1,57 @@
+[
+  {
+    "id": "MAIL-01",
+    "type": "Mail",
+    "title": "Dock handover",
+    "audience": "Team",
+    "history": [
+      {
+        "author": "Harbor operations",
+        "date": "2026-12-01",
+        "text": "Packing list attached.",
+        "bytes": "S2l0cyA1Cg=="
+      }
+    ]
+  },
+  {
+    "id": "DOC-01",
+    "type": "Document",
+    "title": "Packing list",
+    "audience": "Guests",
+    "history": [
+      {
+        "author": "Harbor operations",
+        "date": "2026-12-01",
+        "text": "Review quantity."
+      },
+      {
+        "author": "Harbor operations",
+        "date": "2026-12-02",
+        "text": "Five kits."
+      }
+    ]
+  },
+  {
+    "id": "MEET-01",
+    "type": "Meeting",
+    "title": "Handover",
+    "audience": "Team",
+    "history": [
+      {
+        "author": "Harbor operations",
+        "date": "2026-12-01",
+        "text": "Dock meeting at 16:00 UTC."
+      }
+    ],
+    "weeks": 4,
+    "exceptions": [
+      {
+        "occurrence": "2026-12-08",
+        "moved": "2026-12-09"
+      },
+      {
+        "occurrence": "2026-12-15"
+      }
+    ]
+  }
+]

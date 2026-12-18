@@ -1,0 +1,891 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Galactique · Product guide</title>
+    <style>
+      :root {
+        --ink: #122342;
+        --muted: #4a5d7a;
+        --blue: #284ed2;
+        --line: #dbe2ee;
+        --tint: #f4f7fc;
+        --paper: white;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font:
+          16px/1.55 -apple-system,
+          BlinkMacSystemFont,
+          'Segoe UI',
+          Arial,
+          sans-serif;
+        color: var(--ink);
+        background: var(--paper);
+      }
+      .wrap {
+        max-width: 1224px;
+        padding: 0 42px;
+        margin: auto;
+      }
+      a {
+        color: var(--blue);
+        text-underline-offset: 4px;
+        text-decoration: none;
+        font-weight: 600;
+      }
+      a:hover {
+        text-decoration: underline;
+      }
+      button,
+      input {
+        font: inherit;
+        color: inherit;
+      }
+      button {
+        cursor: pointer;
+        border: none;
+        background: none;
+        padding: 0;
+      }
+      input {
+        min-width: 0;
+      }
+      p,
+      h1,
+      h2,
+      h3,
+      h4 {
+        margin: 0;
+      }
+      p {
+        color: var(--muted);
+      }
+      h1,
+      h2 {
+        letter-spacing: -0.04em;
+        line-height: 1.12;
+      }
+      h1 {
+        font-size: clamp(38px, 5vw, 62px);
+        font-weight: 720;
+      }
+      h2 {
+        font-size: 34px;
+      }
+      h3,
+      .eyebrow,
+      nav strong {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        font-weight: 750;
+        color: var(--blue);
+      }
+      h4 {
+        font-size: 17px;
+        line-height: 1.3;
+        letter-spacing: -0.012em;
+      }
+      header,
+      .band {
+        background: var(--tint);
+      }
+      .bar,
+      .wordmark,
+      .controls,
+      .switch,
+      .filters,
+      .meta {
+        display: flex;
+        align-items: center;
+      }
+      .bar,
+      .meta {
+        justify-content: space-between;
+        gap: 16px;
+      }
+      .bar {
+        padding-top: 19px;
+        padding-bottom: 19px;
+        border-bottom: 1px solid var(--line);
+        font-size: 14px;
+      }
+      .wordmark {
+        gap: 9px;
+        letter-spacing: -0.045em;
+        color: var(--ink);
+        font-weight: 750;
+        font-size: 21px;
+      }
+      .band {
+        padding: 44px 0 42px;
+      }
+      .intro {
+        display: grid;
+        grid-template-columns: 1.1fr 1fr;
+        align-items: center;
+        gap: 42px;
+      }
+      .intro p {
+        font-size: 18px;
+        line-height: 1.5;
+      }
+      .intro .eyebrow {
+        margin-bottom: 11px;
+      }
+      .showcase {
+        background: #10254a;
+        color: white;
+        border-radius: 22px;
+        overflow: hidden;
+        margin: 34px 0 28px;
+      }
+      .story {
+        display: grid;
+        grid-template-columns: 1fr 1.08fr;
+        align-items: center;
+        gap: 48px;
+        padding: 34px 44px 0;
+      }
+      .story > div {
+        padding-bottom: 30px;
+      }
+      .story h2 {
+        margin: 16px 0 12px;
+        font-size: 30px;
+      }
+      .story p {
+        color: #dae4f8;
+        font-size: 16px;
+        margin-bottom: 16px;
+      }
+      .story a {
+        color: #9fe9dc;
+        font-size: 14px;
+      }
+      .photo {
+        border-radius: 11px 11px 0 0;
+        overflow: hidden;
+        display: block;
+        align-self: end;
+        cursor: zoom-in;
+      }
+      .photo img {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      .switch {
+        background: #0c1d3a;
+        gap: 24px;
+        justify-content: center;
+      }
+      .switch button {
+        font-size: 14px;
+        color: #c8d6f1;
+        font-weight: 600;
+        padding: 15px 2px 13px;
+        border-bottom: 3px solid transparent;
+      }
+      .switch button[aria-pressed='true'] {
+        color: white;
+        border-color: #8ce1d1;
+      }
+      .editions {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 36px;
+        font-size: 14px;
+      }
+      .editions p {
+        margin-top: 8px;
+      }
+      .tag {
+        display: inline-block;
+        white-space: nowrap;
+        font-size: 11px;
+        letter-spacing: 0.025em;
+        line-height: 1.65;
+        padding: 2px 9px;
+        border-radius: 5px;
+        font-weight: 700;
+      }
+      .core {
+        background: #e4ebff;
+        color: #234cc8;
+      }
+      .managed {
+        background: #e2f5ef;
+        color: #066955;
+      }
+      .preview {
+        background: #faebd9;
+        color: #874300;
+      }
+      .note {
+        font-size: 14px;
+        margin-top: 22px;
+        border-top: 1px solid var(--line);
+        padding-top: 19px;
+        color: #364d6b;
+      }
+      #browse {
+        padding-top: 38px;
+        scroll-margin-top: 8px;
+      }
+      .controls {
+        gap: 16px;
+        margin-top: 22px;
+      }
+      .search {
+        border: 1px solid #a6b4c9;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        border-radius: 10px;
+        padding: 0 16px;
+        flex: 1;
+        min-width: 0;
+      }
+      .search:focus-within {
+        outline: 2px solid var(--blue);
+      }
+      .search input {
+        height: 50px;
+        flex: 1;
+        border: none;
+        outline: none;
+        background: white;
+      }
+      .filters {
+        gap: 4px;
+        background: var(--tint);
+        padding: 5px;
+        border-radius: 10px;
+      }
+      .filters button {
+        font-weight: 600;
+        font-size: 14px;
+        color: var(--muted);
+        padding: 10px 14px;
+        border-radius: 7px;
+      }
+      .filters button[aria-pressed='true'] {
+        background: var(--ink);
+        color: white;
+      }
+      .filters button:hover,
+      .switch button:hover {
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+      .meta {
+        font-size: 14px;
+        margin-top: 12px;
+        color: var(--muted);
+      }
+      .reset {
+        font-weight: 650;
+        color: var(--blue);
+      }
+      .body {
+        display: grid;
+        grid-template-columns: 242px minmax(0, 1fr);
+        gap: 56px;
+        margin: 29px 0 50px;
+      }
+      nav {
+        position: sticky;
+        top: 18px;
+        align-self: start;
+        max-height: calc(100vh - 36px);
+        overflow: auto;
+        font-size: 14px;
+      }
+      nav strong {
+        display: block;
+        margin: 3px 10px 10px;
+        color: var(--muted);
+      }
+      nav a {
+        display: block;
+        line-height: 1.35;
+        padding: 8px 10px;
+        border-radius: 6px;
+        font-weight: 500;
+        color: var(--muted);
+      }
+      nav a[aria-current],
+      nav a:hover {
+        background: #eef2ff;
+        color: var(--blue);
+        text-decoration: none;
+      }
+      section {
+        padding-top: 8px;
+        scroll-margin-top: 18px;
+      }
+      section + section {
+        margin-top: 54px;
+      }
+      section h2 {
+        margin: 8px 0 12px;
+      }
+      .lede {
+        font-size: 17px;
+        max-width: 680px;
+      }
+      .list {
+        margin: 24px 0 18px;
+      }
+      .list h3 {
+        background: var(--tint);
+        color: #516886;
+        padding: 8px 12px;
+        border-radius: 6px;
+      }
+      article {
+        display: grid;
+        grid-template-columns: 30% 1fr;
+        gap: 22px;
+        padding: 19px 12px;
+        border-bottom: 1px solid var(--line);
+        font-size: 15px;
+      }
+      article p {
+        color: #334661;
+      }
+      .prompt {
+        margin-top: 10px;
+        padding: 9px 12px;
+        font-size: 13px;
+        color: #213e89;
+        background: #f1f6ff;
+        border-radius: 6px;
+        overflow-wrap: anywhere;
+      }
+      .prompt b {
+        display: block;
+        margin-bottom: 2px;
+      }
+      .prompt code {
+        user-select: all;
+      }
+      #ask {
+        font-weight: 650;
+        color: var(--blue);
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        padding: 6px 11px;
+      }
+      #ask[aria-pressed='true'] {
+        background: #e4edff;
+        border-color: #83a3fc;
+      }
+      .meta {
+        flex-wrap: wrap;
+      }
+      .meta output {
+        margin-right: auto;
+      }
+      #tip {
+        margin-top: 10px;
+        font-size: 14px;
+      }
+      article small {
+        display: block;
+        margin-top: 6px;
+        color: #516886;
+        font-size: 13px;
+        font-weight: 500;
+      }
+      article .tag {
+        margin-top: 9px;
+      }
+      aside {
+        font-size: 14px;
+        color: var(--muted);
+        border-left: 3px solid #9db2f4;
+        padding-left: 14px;
+        margin: 20px 0 12px;
+      }
+      aside b {
+        color: var(--ink);
+        margin-right: 6px;
+      }
+      .up {
+        font-size: 13px;
+      }
+      .how {
+        font-size: 15px;
+        margin-top: 10px;
+        max-width: 780px;
+      }
+      #empty {
+        padding: 32px;
+        border-radius: 12px;
+        background: var(--tint);
+      }
+      #empty p {
+        margin: 10px 0;
+      }
+      footer {
+        border-top: 1px solid var(--line);
+        padding: 24px 0;
+        color: var(--muted);
+        font-size: 14px;
+      }
+      dialog {
+        padding: 10px;
+        max-width: 98vw;
+        border: 0;
+        border-radius: 12px;
+      }
+      dialog::backdrop {
+        background: #08142dcc;
+      }
+      dialog img {
+        max-width: 94vw;
+        max-height: 78vh;
+        display: block;
+      }
+      dialog button {
+        font-weight: 600;
+        color: var(--blue);
+        padding: 6px 12px;
+        margin-bottom: 5px;
+        float: right;
+      }
+      button:focus-visible,
+      a:focus-visible {
+        outline: 3px solid #5b88ff;
+        outline-offset: 2px;
+      }
+      button.photo:focus-visible {
+        outline-color: white;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      @media (max-width: 950px) {
+        .wrap {
+          padding-left: 24px;
+          padding-right: 24px;
+        }
+        .intro {
+          grid-template-columns: auto;
+          gap: 14px;
+        }
+        .story {
+          gap: 24px;
+          padding: 26px 28px 0;
+          grid-template-columns: 1fr 1fr;
+        }
+        .photo {
+          align-self: center;
+          border-radius: 8px;
+          margin-bottom: 26px;
+        }
+        .body {
+          grid-template-columns: 200px minmax(0, 1fr);
+          gap: 22px;
+        }
+        .controls {
+          flex-wrap: wrap;
+        }
+        .search {
+          flex-basis: 100%;
+        }
+        .editions {
+          gap: 16px;
+        }
+      }
+      @media (max-width: 730px) {
+        .wrap {
+          padding-left: 18px;
+          padding-right: 18px;
+        }
+        .wordmark {
+          font-size: 18px;
+          gap: 4px;
+        }
+        .bar {
+          padding-top: 12px;
+          padding-bottom: 12px;
+        }
+        .bar a:last-child {
+          font-size: 13px;
+        }
+        .band {
+          padding: 26px 0;
+        }
+        .intro p,
+        .lede {
+          font-size: 16px;
+        }
+        .story,
+        .editions,
+        .body,
+        article {
+          display: block;
+        }
+        .story {
+          padding: 24px 20px 0;
+        }
+        .story h2 {
+          font-size: 25px;
+        }
+        .story p {
+          font-size: 15px;
+        }
+        .story > div {
+          padding-bottom: 19px;
+        }
+        .photo {
+          margin: 0;
+          border-radius: 7px 7px 0 0;
+        }
+        .showcase {
+          margin: 22px 0;
+        }
+        .switch {
+          gap: 3px;
+          align-items: stretch;
+        }
+        .switch button {
+          flex: 1;
+          padding: 12px 4px;
+          font-size: 12px;
+          line-height: 1.25;
+        }
+        .editions > div + div {
+          margin-top: 14px;
+        }
+        .editions p {
+          margin: 5px 0;
+        }
+        .filters {
+          width: 100%;
+          justify-content: space-between;
+        }
+        .filters button {
+          font-size: 12px;
+          padding: 10px 6px;
+        }
+        .meta {
+          font-size: 13px;
+        }
+        nav {
+          position: static;
+          max-height: none;
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 2px;
+          margin-bottom: 30px;
+        }
+        nav strong {
+          grid-column: 1/-1;
+        }
+        nav a {
+          font-size: 13px;
+          padding: 7px;
+          background: var(--tint);
+        }
+        article {
+          padding: 16px 5px;
+        }
+        .task {
+          display: flex;
+          gap: 12px;
+          align-items: flex-start;
+          justify-content: space-between;
+          margin-bottom: 8px;
+        }
+        .task .tag {
+          margin: 0;
+        }
+        h2 {
+          font-size: 29px;
+        }
+        .how {
+          font-size: 14px;
+        }
+        section + section {
+          margin-top: 30px;
+        }
+        #browse {
+          padding-top: 26px;
+        }
+        .search input {
+          font-size: 16px;
+        }
+        .showcase {
+          border-radius: 14px;
+        }
+      }
+      @media print {
+        .wrap {
+          padding: 0;
+        }
+        .bar > a:last-child,
+        .switch,
+        .photo,
+        .controls,
+        .meta,
+        nav,
+        .up,
+        dialog,
+        #browse,
+        .showcase {
+          display: none;
+        }
+        .body {
+          display: block;
+        }
+        .band {
+          padding: 16px 0;
+        }
+        section {
+          break-before: page;
+        }
+        article,
+        aside {
+          break-inside: avoid;
+        }
+        article {
+          padding: 10px 0;
+          font-size: 12px;
+        }
+        h4 {
+          font-size: 14px;
+        }
+      }
+    </style>
+  </head>
+  <body id="top">
+    <header>
+      <div class="wrap bar">
+        <a href="#top" class="wordmark"
+          ><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+            <path d="M2 12 15 4a2 2 0 0 1 2 0l13 8-7 4.3L16 12l-7 4.3Z" fill="#345cf6" />
+            <path d="M2 19.7 9 15.4 16 19.7 23 15.4 30 19.7 17 28a2 2 0 0 1-2 0Z" fill="#345cf6" />
+            <path d="m9 15.4 7-4.3 7 4.3-7 4.3Z" fill="#83abff" /></svg
+          >Galactique</a
+        ><a href="#browse">Find a feature ↓</a>
+      </div>
+    </header>
+    <main>
+      <div class="band">
+        <div class="wrap">
+          <div class="intro">
+            <div>
+              <div class="eyebrow">Product guide &nbsp;/&nbsp; December 16, 2026</div>
+              <h1>What your teams<br />can do today</h1>
+            </div>
+            <p><!--summary--></p>
+          </div>
+          <div class="showcase">
+            <!--examples-->
+            <div class="switch" role="group" aria-label="Example workflows"><!--tabs--></div>
+          </div>
+          <div class="editions"><!--availability--></div>
+          <p class="note"><!--limits--></p>
+        </div>
+      </div>
+      <div class="wrap">
+        <div id="browse">
+          <h2>Find a feature</h2>
+          <p class="how">
+            <!--directory-->
+            Search by team, task or workflow. Menu links point to galactique.org.
+            Until launch, follow the menu paths in your existing beta workspace.
+          </p>
+          <div class="controls">
+            <label class="search"
+              ><svg
+                width="19"
+                height="19"
+                viewBox="0 0 22 22"
+                aria-hidden="true"
+                fill="none"
+                stroke="#526985"
+                stroke-width="2"
+              >
+                <circle cx="9" cy="9" r="7" />
+                <path d="m14 14 6 6" /></svg
+              ><input
+                id="query"
+                type="search"
+                aria-label="Search tasks, workflows and applications"
+                placeholder="Try payroll, CRM or approvals"
+            /></label>
+            <div class="filters" role="group" aria-label="Availability">
+              <button data-mode="" aria-pressed="true">All</button><!--filters-->
+            </div>
+          </div>
+          <div class="meta">
+            <output aria-live="polite"></output
+            ><button id="ask" aria-pressed="false">Agent prompts only</button
+            ><button class="reset" hidden>Clear filters</button>
+          </div>
+          <p id="tip" hidden>
+            Use these prompts in a general Agent conversation. Substitute your workspace’s dates, book
+            codes and record numbers. Review proposed changes before confirming.
+          </p>
+        </div>
+        <div class="body">
+          <nav aria-label="Product areas"><strong>Explore by area</strong><!--nav--></nav>
+          <div>
+            <div id="empty" hidden>
+              <h2>No matches</h2>
+              <p>Try a shorter phrase or include other releases.</p>
+              <button class="reset">Show everything</button>
+            </div>
+            <!--areas-->
+          </div>
+        </div>
+      </div>
+    </main>
+    <footer>
+      <div class="wrap">
+        Galactique &nbsp; / &nbsp; 0.5 and hosted beta &nbsp; · &nbsp; Examples use fictional
+        records. <a href="#top">Back to top ↑</a>
+      </div>
+    </footer>
+    <dialog aria-label="Product screenshot"><button>Close ×</button><img alt="" /></dialog>
+    <script>
+      const all = (selector, root = document) => Array.from(root.querySelectorAll(selector))
+      const one = (selector, root = document) => root.querySelector(selector)
+      const choose = (buttons, active) =>
+        buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === active)))
+      const tabs = all('.switch button'),
+        filters = all('.filters button'),
+        query = one('#query')
+      tabs.forEach(
+        (b) =>
+          (b.onclick = () => {
+            choose(tabs, b)
+            all('.story').forEach((e) => (e.hidden = e.id !== b.getAttribute('aria-controls')))
+          }),
+      )
+      const dialog = one('dialog')
+      all('.photo').forEach(
+        (b) =>
+          (b.onclick = () => {
+            const img = one('img', b)
+            one('img', dialog).src = img.src
+            one('img', dialog).alt = img.alt
+            dialog.showModal()
+          }),
+      )
+      one('button', dialog).onclick = () => dialog.close()
+      const norm = (s) =>
+        s
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, ' ')
+          .trim()
+      const areas = all('section').map((s) => {
+        const nav = one('nav a[href="#' + s.id + '"]')
+        const name = norm(
+          one('h2', s).textContent + ' ' + one('.eyebrow', s).textContent + ' ' + s.dataset.terms,
+        )
+        const lists = all('.list', s).map((group) => ({
+          group,
+          rows: all('article', group).map((row) => ({
+            row,
+            prompt: one('.prompt', row),
+            text: norm(
+              ['h4', 'p', 'small', '.prompt'].map((k) => one(k, row)?.textContent || '').join(' ') +
+                ' ' +
+                row.dataset.ids,
+            ),
+          })),
+        }))
+        return { s, nav, name, lists }
+      })
+      let mode = '',
+        agentOnly = false
+      one('#ask').onclick = () => {
+        agentOnly = !agentOnly
+        update()
+      }
+      function update() {
+        const words = norm(query.value).split(' ')
+        one('#ask').setAttribute('aria-pressed', String(agentOnly))
+        one('#tip').hidden = !agentOnly
+        const counts = [0, 0, 0]
+        const match = (text, word) =>
+          word && word.length <= 3
+            ? text.split(' ').some((token) => token.startsWith(word))
+            : text.includes(word)
+        for (const { s, nav, name, lists } of areas) {
+          // Narrow topic searches to specific tasks when the task itself contains the word.
+          const required = words.filter(
+            (word) =>
+              !match(name, word) ||
+              lists.some((group) => group.rows.some((item) => match(item.text, word))),
+          )
+          let hits = 0
+          for (const [i, { group, rows }] of lists.entries()) {
+            let seen = 0
+            for (const { row, text, prompt } of rows) {
+              row.hidden =
+                (agentOnly && !prompt) ||
+                Boolean(mode && row.dataset.edition !== mode) ||
+                !required.every((word) => match(text, word))
+              if (!row.hidden) seen++
+            }
+            group.hidden = !seen
+            counts[s.id === 'apps' ? 2 : i] += seen
+            hits += seen
+          }
+          s.hidden = nav.hidden = !hits
+        }
+        one('output').textContent = counts
+          .map((n, i) => n + ' ' + ['task', 'workflow', 'app'][i] + (n === 1 ? '' : 's'))
+          .join(' · ')
+        one('#empty').hidden = counts.some(Boolean)
+        one('.meta .reset').hidden = !mode && !query.value && !agentOnly
+      }
+      filters.forEach(
+        (b) =>
+          (b.onclick = () => {
+            choose(filters, b)
+            mode = b.dataset.mode
+            update()
+          }),
+      )
+      query.oninput = update
+      function reset() {
+        agentOnly = false
+        query.value = ''
+        filters[0].click()
+      }
+      all('.reset').forEach(
+        (b) =>
+          (b.onclick = () => {
+            reset()
+            query.focus()
+          }),
+      )
+      all('.story a').forEach((a) => (a.onclick = reset))
+      function mark() {
+        const visible = areas.filter((a) => !a.s.hidden)
+        const active = visible.find((a) => a.s.getBoundingClientRect().bottom > 100) || visible.at(-1)
+        for (const a of areas) {
+          if (a === active) a.nav.setAttribute('aria-current', 'location')
+          else a.nav.removeAttribute('aria-current')
+        }
+      }
+      document.addEventListener('scroll', mark, { passive: true })
+      for (const event of ['input', 'click']) one('#browse').addEventListener(event, mark)
+      update()
+      mark()
+    </script>
+  </body>
+</html>

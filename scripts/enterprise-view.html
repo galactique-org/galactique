@@ -1,0 +1,668 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Enterprise workflow register · Galactique</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        font:
+          16px/1.55 -apple-system,
+          BlinkMacSystemFont,
+          'Segoe UI',
+          sans-serif;
+        color: #172e36;
+        background: #f7f9f9;
+        --line: #d8e2e4;
+        --sub: #49606b;
+        --ink: #005951;
+        --light: #e2f4ec;
+      }
+      body,
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+      main,
+      nav {
+        max-width: 1180px;
+        margin: auto;
+        padding: 0 clamp(16px, 4vw, 54px);
+      }
+      nav,
+      nav div,
+      .flex,
+      .heading,
+      .tools,
+      footer,
+      .counts {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px;
+      }
+      nav,
+      .heading,
+      .tools,
+      footer {
+        justify-content: space-between;
+      }
+      header {
+        border-bottom: 1px solid var(--line);
+        background: white;
+      }
+      nav {
+        min-height: 65px;
+        padding-block: 12px;
+        font-size: 0.89rem;
+      }
+      nav b {
+        letter-spacing: -0.025em;
+        font-size: 1.04rem;
+      }
+      nav b:before {
+        content: '';
+        display: inline-block;
+        background: var(--ink);
+        height: 16px;
+        width: 16px;
+        vertical-align: -2px;
+        margin-right: 9px;
+        border-radius: 100% 0 100% 0;
+      }
+      a {
+        color: var(--ink);
+        text-underline-offset: 3px;
+      }
+      a:hover {
+        text-decoration-thickness: 2px;
+      }
+      nav a {
+        text-decoration: none;
+      }
+      nav a:hover {
+        text-decoration: underline;
+      }
+      .heading {
+        margin: 36px 0 22px;
+        gap: 20px;
+      }
+      h1 {
+        font-size: clamp(1.8rem, 4vw, 2.55rem);
+        letter-spacing: -0.045em;
+        line-height: 1.13;
+        margin: 5px 0 10px;
+      }
+      h2 {
+        font-size: 1.06rem;
+        letter-spacing: -0.015em;
+      }
+      .eyebrow,
+      .code,
+      .stage {
+        font:
+          600 0.76rem/1.6 ui-monospace,
+          monospace;
+        letter-spacing: 0.04em;
+        color: var(--sub);
+      }
+      .eyebrow {
+        text-transform: uppercase;
+      }
+      p,
+      .muted,
+      footer {
+        color: var(--sub);
+        font-size: 0.9rem;
+      }
+      .counts {
+        font-size: 0.88rem;
+        gap: 14px;
+        margin: 12px 0;
+      }
+      .counts b {
+        font-variant-numeric: tabular-nums;
+      }
+      .status {
+        padding: 3px 9px;
+        border-radius: 5px;
+        background: #eaf0fa;
+        color: #234c7b;
+        font-size: 0.8rem;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+      .gap {
+        color: #82431d;
+        background: #fff0d9;
+      }
+      section {
+        border: 1px solid var(--line);
+        background: #fff;
+        border-radius: 12px;
+        padding: 19px 22px;
+      }
+      .tools {
+        gap: 16px;
+      }
+      button,
+      select,
+      input {
+        font: inherit;
+        color: inherit;
+        accent-color: var(--ink);
+      }
+      button,
+      select,
+      input[type='search'] {
+        padding: 9px 12px;
+        border: 1px solid #becdd0;
+        background: white;
+        border-radius: 7px;
+        min-height: 41px;
+        font-size: 0.9rem;
+      }
+      button,
+      select,
+      summary,
+      label:has(input[type='checkbox']),
+      input[type='checkbox'] {
+        cursor: pointer;
+      }
+      button {
+        font-weight: 550;
+        color: var(--ink);
+      }
+      button:hover,
+      summary:hover {
+        background: #f1f7f6;
+      }
+      button.primary {
+        background: var(--ink);
+        color: white;
+        border-color: transparent;
+      }
+      button.primary:hover {
+        background: #003e39;
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: default;
+      }
+      :focus-visible {
+        outline: 3px solid #007899;
+        outline-offset: 3px;
+      }
+      select,
+      input[type='search'] {
+        width: 100%;
+        display: block;
+        margin-top: 4px;
+      }
+      label {
+        font-size: 0.8rem;
+        font-weight: 550;
+        min-width: 0;
+      }
+      .filters {
+        display: grid;
+        grid-template-columns: 1.65fr 1fr 1.16fr 0.74fr;
+        gap: 12px;
+        border-top: 1px solid var(--line);
+        margin-top: 17px;
+        padding-top: 15px;
+      }
+      input[type='checkbox'] {
+        width: 17px;
+        height: 17px;
+        vertical-align: -4px;
+        margin: 0 6px 0 0;
+      }
+      .result-bar {
+        margin: 26px 2px 12px;
+        justify-content: space-between;
+      }
+      .result-bar label {
+        font-size: 0.92rem;
+      }
+      .result-bar button {
+        border: 0;
+        background: transparent;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+        padding: 0 2px;
+      }
+      #list {
+        border-radius: 12px;
+        overflow: hidden;
+        background: white;
+        border: 1px solid var(--line);
+      }
+      details + details {
+        border-top: 1px solid var(--line);
+      }
+      summary {
+        list-style: none;
+        display: grid;
+        grid-template-columns: 44px 1fr auto 74px 14px;
+        gap: 16px;
+        align-items: center;
+        min-height: 74px;
+        padding: 14px 22px;
+      }
+      summary::-webkit-details-marker {
+        display: none;
+      }
+      summary:focus-visible {
+        outline-offset: -4px;
+      }
+      summary:after {
+        content: '+';
+        font-size: 1.25rem;
+        color: var(--ink);
+      }
+      details[open] summary:after {
+        content: '−';
+      }
+      details[open] summary {
+        background: #edf6f3;
+      }
+      summary strong {
+        display: block;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+        line-height: 1.35;
+      }
+      summary small {
+        display: block;
+        color: var(--sub);
+        margin-top: 3px;
+        font-size: 0.8rem;
+      }
+      .code.selected {
+        color: var(--ink);
+        font-weight: bold;
+      }
+      .code.selected:before {
+        content: '✓ ';
+        font-family: sans-serif;
+      }
+      .stage {
+        text-align: right;
+        letter-spacing: 0;
+      }
+      .body {
+        padding: 17px 22px 22px;
+      }
+      .data {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px 36px;
+        margin: 14px 0 20px;
+        overflow-wrap: anywhere;
+      }
+      h3 {
+        font-size: 0.85rem;
+        margin: 0 0 2px;
+      }
+      .body p {
+        font-size: 0.93rem;
+        color: #324c56;
+      }
+      .links {
+        border-top: 1px solid var(--line);
+        padding-top: 14px;
+        display: flex;
+        gap: 9px 22px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      .links a {
+        font-size: 0.84rem;
+        overflow-wrap: anywhere;
+      }
+      .links button {
+        margin-left: auto;
+      }
+      .links button[aria-pressed='true'] {
+        background: var(--light);
+      }
+      footer {
+        padding: 20px 0 40px;
+        font-size: 0.8rem;
+      }
+      #empty {
+        padding: 18px;
+      }
+      @media (max-width: 850px) {
+        .filters {
+          grid-template-columns: 1fr 1fr;
+        }
+        .heading {
+          margin-top: 24px;
+        }
+        summary {
+          grid-template-columns: 38px 1fr auto auto;
+          gap: 12px;
+        }
+        .stage {
+          display: none;
+        }
+        .data {
+          grid-template-columns: 1fr;
+        }
+        .links button {
+          width: 100%;
+        }
+      }
+      @media (max-width: 560px) {
+        .filters {
+          grid-template-columns: 1fr;
+        }
+        .body,
+        section,
+        summary {
+          padding: 14px;
+        }
+        summary {
+          grid-template-columns: 1fr auto auto;
+          gap: 6px 10px;
+        }
+        .code {
+          grid-column: 1;
+        }
+        .title {
+          grid-row: 2;
+          grid-column: 1/-1;
+        }
+        summary:after {
+          grid-row: 1;
+          grid-column: 3;
+        }
+        .counts {
+          gap: 8px;
+        }
+        button,
+        select,
+        input[type='search'] {
+          font-size: 1rem;
+          min-height: 44px;
+        }
+        .result-bar label {
+          padding-block: 10px;
+        }
+        .links {
+          display: grid;
+          grid-template-columns: 1fr;
+        }
+        .tools .flex {
+          gap: 8px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <nav>
+        <b>Galactique</b>
+        <div>
+          <a href="README.md">Roadmap</a><a href="MIGRATION.md">Migration guide</a
+          ><a href="WORKFLOWS.md">Source register</a>
+        </div>
+      </nav>
+    </header>
+    <main>
+      <div class="heading">
+        <div>
+          <div class="eyebrow">Product research &nbsp; / &nbsp; v0.5 &nbsp; / &nbsp; 13 Dec 2026</div>
+          <h1>Enterprise workflow register</h1>
+          <p>
+            Choose the work a customer needs to move. Open any row to see the evidence and what still has
+            to pass.
+          </p>
+          <div class="counts">
+            <span id="total"></span><span class="status" id="partial"></span
+            ><span class="status gap" id="gaps"></span><b>0 cleared for retirement</b>
+          </div>
+        </div>
+      </div>
+      <section aria-label="Scope and filters">
+        <div class="tools">
+          <div>
+            <h2 id="scope" aria-live="polite"></h2>
+            <p>Selection lasts until reload. Export for owner review.</p>
+          </div>
+          <div class="flex">
+            <button id="pilot">Add service desk pilot</button><button id="clear">Clear scope</button
+            ><button class="primary" id="export">Export scope CSV</button>
+          </div>
+        </div>
+        <div class="filters">
+          <label
+            >Workflow, role or ID<input
+              type="search"
+              id="search"
+              placeholder="Try transfer, payroll or X01"
+          /></label>
+          <label
+            >Reference vendor<select id="vendor">
+              <option value="">All vendors</option>
+            </select></label
+          >
+          <label
+            >Proposed wave<select id="wave">
+              <option value="">All waves</option>
+            </select></label
+          >
+          <label
+            >Coverage<select id="status">
+              <option value="">All</option>
+              <option>Partial</option>
+              <option>Gap</option>
+            </select></label
+          >
+        </div>
+      </section>
+      <div class="flex result-bar">
+        <h2 id="result" aria-live="polite"></h2>
+        <div class="flex">
+          <label><input type="checkbox" id="selected" />In scope only</label
+          ><button id="reset">Reset filters</button>
+        </div>
+      </div>
+      <div id="list"></div>
+      <footer>
+        <span>Partial means related behavior exists. Gap means the core workflow is missing.</span
+        ><span id="sourceCount"></span>
+      </footer>
+    </main>
+    <script type="application/json" id="data">
+      /*REGISTER*/
+    </script>
+    <script>
+      const $ = (id) => document.getElementById(id)
+      const { entries, waves, pilot, sources } = JSON.parse($('data').textContent)
+      const scope = new Set()
+      const create = (tag, text = '', cls = '') => {
+        const node = document.createElement(tag)
+        node.className = cls
+        node.textContent = text
+        return node
+      }
+      const partial = entries.filter((row) => row.status === 'Partial').length
+      $('total').textContent = entries.length + ' workflows'
+      $('partial').textContent = partial + ' partial'
+      $('gaps').textContent = entries.length - partial + ' gaps'
+      $('sourceCount').textContent = sources + ' official references'
+      for (const vendor of [...new Set(entries.flatMap((r) => r.vendors))].sort())
+        $('vendor').add(new Option(vendor, vendor))
+      waves.forEach((label, i) => $('wave').add(new Option(i + ' · ' + label, i)))
+      function count() {
+        $('scope').textContent = scope.size + ' in scope'
+        $('clear').disabled = $('export').disabled = !scope.size
+      }
+      function row(r) {
+        const item = create('details'),
+          summary = create('summary'),
+          name = create('div', '', 'title')
+        const code = create('span', r.id, 'code')
+        name.append(create('strong', r.title), create('small', r.role + '  ·  ' + r.area))
+        summary.append(
+          code,
+          name,
+          create('span', r.status, 'status ' + r.status.toLowerCase()),
+          create('span', 'Wave ' + r.wave, 'stage'),
+        )
+        const content = create('div', '', 'body'),
+          grid = create('div', '', 'data')
+        content.append(create('div', 'Wave ' + r.wave + ' · ' + waves[r.wave], 'eyebrow'))
+        for (const [label, value] of [
+          ['Today', r.today],
+          ['Required test', r.test],
+          ['Proposed agent role', r.agent],
+          ['Carry over', r.carry],
+        ]) {
+          const block = create('div')
+          block.append(create('h3', label), create('p', value))
+          grid.append(block)
+        }
+        const links = create('div', '', 'links')
+        for (const ref of [...r.refs, r.evidence]) {
+          const a = create('a', ref.label)
+          a.href = ref.href
+          a.target = '_blank'
+          a.rel = 'noopener noreferrer'
+          links.append(a)
+        }
+        const button = create('button')
+        function sync() {
+          const chosen = scope.has(r.id)
+          button.textContent = chosen ? 'Remove from scope' : 'Add to scope'
+          button.setAttribute('aria-pressed', String(chosen))
+          code.classList.toggle('selected', chosen)
+        }
+        sync()
+        button.onclick = () => {
+          if (scope.has(r.id)) scope.delete(r.id)
+          else scope.add(r.id)
+          if ($('selected').checked) {
+            render()
+            $('selected').focus()
+          } else {
+            sync()
+            count()
+          }
+        }
+        links.append(button)
+        content.append(grid, links)
+        item.append(summary, content)
+        return item
+      }
+      function render() {
+        count()
+        const search = $('search').value.trim().toLowerCase().split(/\s+/)
+        const rows = entries.filter((r) => {
+          if ($('selected').checked && !scope.has(r.id)) return false
+          if ($('vendor').value && !r.vendors.includes($('vendor').value)) return false
+          if ($('wave').value && String(r.wave) !== $('wave').value) return false
+          if ($('status').value && r.status !== $('status').value) return false
+          const words = [r.id, r.area, r.title, r.role, r.today, r.test, r.agent, r.carry, ...r.vendors]
+            .join(' ')
+            .toLowerCase()
+          return search.every((word) => words.includes(word))
+        })
+        $('result').textContent = rows.length + ' of ' + entries.length + ' workflows'
+        $('list').replaceChildren(...rows.map(row))
+        if (!rows.length) {
+          const empty = create(
+            'p',
+            'No matching workflows. Reset the filters or add a workflow to the scope.',
+          )
+          empty.id = 'empty'
+          $('list').append(empty)
+        } else $('list').firstChild.open = true
+      }
+      for (const id of ['search', 'vendor', 'wave', 'status', 'selected']) $(id).oninput = render
+      function reset(only) {
+        for (const id of ['search', 'vendor', 'wave', 'status']) $(id).value = ''
+        $('selected').checked = only
+        render()
+      }
+      $('reset').onclick = () => reset(false)
+      $('pilot').onclick = () => {
+        pilot.forEach((id) => scope.add(id))
+        reset(true)
+      }
+      $('clear').onclick = () => {
+        scope.clear()
+        $('selected').checked = false
+        render()
+      }
+      $('export').onclick = () => {
+        const cols = [
+          'ID',
+          'Workflow',
+          'Area',
+          'Role',
+          'Wave',
+          'Baseline',
+          'Today',
+          'Required test',
+          'Agent target',
+          'Carry over',
+          'References',
+          'Local evidence',
+          'Required variant',
+          'Volume per cycle',
+          'Customer owner',
+          'Source edition',
+          'Decision',
+          'Proof link',
+          'Rollback proof',
+          'Sign-off',
+        ]
+        const lines = entries
+          .filter((r) => scope.has(r.id))
+          .map((r) => [
+            r.id,
+            r.title,
+            r.area,
+            r.role,
+            r.wave,
+            r.status,
+            r.today,
+            r.test,
+            r.agent,
+            r.carry,
+            r.refs.map((s) => s.href).join(' '),
+            r.evidence.label,
+            '',
+            '',
+            '',
+            '',
+            'Blocked',
+            '',
+            '',
+            '',
+          ])
+        const cell = (value) =>
+          '"' +
+          String(value)
+            .replace(/^\s*[=+\-@]/, "'$&")
+            .replaceAll('"', '""') +
+          '"'
+        const csv = [cols, ...lines].map((line) => line.map(cell).join(',')).join('\r\n')
+        const a = create('a')
+        a.download = 'workflow-scope.csv'
+        a.href = URL.createObjectURL(new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8' }))
+        a.click()
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000)
+      }
+      render()
+    </script>
+  </body>
+</html>

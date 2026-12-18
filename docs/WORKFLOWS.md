@@ -1,0 +1,202 @@
+# Support, operations and planning in Galactique 0.5
+
+[Feature guide](FEATURES.md) · [Start the demo](../README.md) · [Product participants](PARTICIPATION.md) · [Coverage ledger](COVERAGE.md) · [Verification](STATUS.md)
+
+Workspace links open the [public demo](BETA.md) through galactique.org. Use the same menu names in the [offline demo](../Galactique.html).
+
+The sample accounts below work in the local demo and portable HTML. Customer installations start empty. Use [directory provisioning](DEPLOYMENT.md#product-duties-and-external-participants) for real assignments. Each duty grants staff access to a set of record types. Specialized workflows check all required grants again on the server. A named agent specialist adds no permissions.
+
+## Start with the work that needs you
+
+In the [Agent](https://galactique.org/#agent), ask “what are my top priority work to do today”. If a saved answer still suggests connecting OpenAI, select **Try this question again**. A saved answer records the earlier conversation. Retrying reads current records without modifying them.
+
+The personal list includes assigned tasks, eligible approvals and requests waiting for your reply. Critical work, overdue work and work due today rise to the top. Paused tasks and items waiting on other approvers come last. Optional feedback and equipment confirmations appear separately. An empty personal queue can coexist with unassigned work. Staff can ask “What are my team's top 3 priorities?” to check their group. “What's due today?” narrows deadlines to the browser’s calendar day.
+
+Other local questions include “How many open incidents by group in the last 7 days?”, “What can we automate?”, “Show alert spikes” and “How do I connect a screen?” These use targeted lookups. For an unfamiliar question, use the record number, the relevant queue or **Talk to a person**. Provider access is optional.
+
+## Follow a guided workflow
+
+1. In the [Workflow library](https://galactique.org/#guides), search for “Minimum Mbps” and open **Service tests**. The [data catalog](https://galactique.org/#guides/all) also lists visible fields and links for models without a guide.
+2. Choose **New service test** and enter a short description and test location. In **Fill details from text**, paste the four lines below. Review the matching values and line numbers, then choose **Apply 4 matches**. Only the selected form values are saved when the record is created. Duplicate labels, filled fields and reference lookups are skipped.
+
+   ```text
+   Minimum Mbps: 100
+   Maximum latency (ms): 45
+   Measured Mbps: 80
+   Latency (ms): 20
+   ```
+
+3. Enter the circuit identifier and review the failing throughput check. Follow the displayed stages and enter an escalation reference before completing the failed test. Measurements come from the operator. The workflow never probes a network.
+
+The [37 guides](COVERAGE.md#guided-workflows) include release promotions, audit evidence, price and agreement review, partner deals and site readiness. Stages enforce the same checks for API clients. Managed deployments require a separate eligible reviewer for gated records. For multi-step apps, administrators can open **Playbook launch policy** and record a reason to pause or resume starts. A pause applies across revisions. Existing runs continue. Replaying a successful launch with the same token returns the original run.
+
+## Verify business outcomes
+
+Use the [workflow library](https://galactique.org/#guides) to find each guide. After creating a record, enter the fields required by the next stage and check the explanation when an action is blocked. In a managed workspace a reviewer needs access to the record and approval authority. A requester, creator or contributor cannot independently approve their own work.
+
+| Workflow | What to try | Limit |
+| --- | --- | --- |
+| Financial disputes and appeals | Use fictional references, claim 80 of an original 100 and award a partial credit of 60. After review and closure, link an appeal. An additional 21 must fail. An additional 20 fits the balance. | No payment, bank lookup or card network. Use the Finance group and the disputes duty. |
+| AI use case reviews | Enter a target of 95 and an observed result of 90. An unrestricted release fails. Record the control and a future review date. | Results and evidence are supplied by the operator. |
+| Regulatory changes | Link the responsible person, policy, control and implementation evidence. Explain delays beyond the effective date. | No automatic regulatory feed. |
+| Healthcare operations | Assign a facility service. Try an overlapping visit in the same room and then an adjacent time. | Nonclinical synthetic work only. Use the Operations group and facility services duty. |
+| Dealer warranty claims | Check the purchase and failure dates and the inspected serial. Submit another claim for the same failure to verify duplicate handling. | The warranty duty covers local claims. |
+| Operational technology | Test overlapping windows for a shared equipment record and for separate assets on the same line. Verify the return to service. | Requires access to referenced equipment. No machine connection. |
+| Retail store operations | Report fewer passes than planned. Supply remediation, recheck date and passes for missed checks. | One checklist per store record. |
+| Vulnerability response | Link an item and advisory, review a bounded exception, then verify resolution. Duplicate active reports fail. | Requires access to the linked configuration item. No live scanner. |
+| Telecom service orders | Link an account and check site capacity. An interrupted activation requires a restored outage. | Requires access to the referenced records. No carrier provisioning. |
+
+The [decision tests](../tests/guides.test.ts) and [lifecycle tests](../tests/lifecycle.test.ts) use synthetic records. A permission to work on a guide does not automatically grant access to every referenced model.
+
+## Transfer tasks and complete field work
+
+* Ask the local Agent to “Delegate TASK1000001” using an actual open task number. Review the proposed teammate. The recommendation uses outstanding task counts for eligible agents in the assignment group. Choose **Request approval for this transfer**. Alternatively, expand **Delegate tasks with approval** under Workflow library to specify up to ten task numbers and an exact account name.
+* A task approver other than the proposer or proposed recipient reviews the affected records. The proposer has one hour from proposal creation to run the transfer. Refresh before running. A changed task prevents the entire batch. The author or an eligible reviewer can restore prior owners while versions still match and the former owners remain eligible. History stays intact.
+* Ask “Add VIS1000001 to my calendar” using the ID of an accessible scheduled record. Review the current time range and download the private calendar file. Import it manually in your calendar. The file contains a fresh event ID, record number and time. Repeated imports can create duplicate events.
+* Open an assigned visit as its technician before going offline. Confirm travel, arrival or completion. The tab retains one unsent action per visit in memory. If you close the record, the unsent updates list lets you reopen the draft or discard it. Reconnect and choose **Check and send**. Review changed details before using a newer revision. Discard an obsolete action. Refreshing the page or signing out clears drafts. Keep the tab open.
+* In **Settings**, choose **Language and dates**. Changing the browser preference reloads the page. Spanish navigation and shared timestamps are available. Product-specific terminology, account content, forms and Agent text may remain in English.
+
+## Recover access and protect a note
+
+Eligible locally managed team members can open **My account → Set up a recovery code**, confirm the current workspace key and store the single-use code privately. Use **Use a recovery code** on the sign-in page with the account name. Store the new key, sign in and generate a fresh code. Recovery invalidates earlier sessions. The code expires after 90 days and is replaced on enrollment or invalidated by an administrative change. Server-roster accounts, administrators, portal accounts and company sign-in users retain their existing recovery paths. The [saved-code guidance](https://pages.nist.gov/800-63-4/sp800-63b.html) informed this design. Independent review and external notifications remain outstanding.
+
+Open **Protected** on a staff record. Enter a sample note and optionally attach one file of up to 512 KiB. Save the two new keys separately before confirming the upload. Reopen the note as the same user with either key. Rotating creates a fresh encrypted revision and replaces both keys for the current copy. No server operation can recover a lost pair. Account recovery does not recover these keys. Ordinary fields, regular attachments and earlier backups remain outside this feature. The beta remains for synthetic data.
+
+## Build in an isolated sandbox
+
+1. From a local checkout with dependencies installed run `npm run build`, then `npm run sandbox`. Open the loopback address printed in the terminal and use its temporary key. Use a separate browser profile if another loopback workspace is open.
+2. For a representative workload, an administrator can download a sample template in Platform studio. Run `npm run sandbox -- /path/to/sample.json`. The template contains only counts of open tasks and incidents for each priority, capped at 25 per cell. These counts can themselves be sensitive. No source titles, content, identities or credentials travel with the template.
+3. Test the application in the temporary workspace. Export its application definition. Review the imported JSON in the destination designer, test the steps and publish only after review. No records or accounts are promoted. The sandbox has no write-back connection and ends after one hour or on shutdown.
+
+To partition portfolio work, use a distinct managed deployment and database per unit. The [isolation checks](../tests/isolation.test.ts) exercise identities, queries, reporting, plans and project references across two database bindings. A group inside one tenant does not create a separate portfolio partition.
+
+
+## Test a workflow before publishing
+
+In **All applications → New application**, open **Draft a workflow from text**. Enter “Build a workflow called Office move: Pack equipment alongside Prepare the space [workplace], then Confirm arrival”. Select **Generate draft**. Review the two parallel steps and verify that Confirm arrival depends on both. Select **Test launch**. The server checks the proposed version, dependencies and permissions, attempts the first steps, then rolls back the trial. The check does not simulate later approvals or business decisions. Database number sequences can advance. Publish only after reviewing the result.
+
+The Agent accepts the same structured English and can propose publication to administrators and developers. It uses a separate confirmation. Previewing a proposal checks publication, and applying it publishes the app without starting a run. Use the designer to test a launch.
+
+## Compare an inventory feed
+
+In **Platform studio → Data & API → Compare inventory snapshot**, paste a JSON snapshot containing a feed name, source and devices. See the [API example](API.md#inventory-snapshots). Select **Preview snapshot** to review changed values, matches by serial number and fields protected by higher-priority data. Select **Apply reviewed snapshot** only after reviewing the complete feed. The next comparison lists devices absent from that feed. Missing devices retain their records. A changed record or a different submission requires a new preview.
+
+## Find evidence and follow up
+
+- **Connections** on a staff record shows accessible links up to two steps away, with at most 50 per step. Incidents and cases may include similar closed examples and a suggested team. The suggestion needs at least two supporting examples and 60% agreement among the selected matches. It never reassigns work.
+- [Work insights](https://galactique.org/#analysis) surfaces repeated tasks, alert spikes and submitted exposure reports. Review the evidence and open a draft to follow up. Repeated titles and elapsed time are signals for review. Elapsed time includes waiting. **Alert patterns** compares the last 24 hours with the prior seven days using a restricted set of operational terms. Values outside the vocabulary are masked. Opening a source record shows its actual content to authorized operators.
+- [Learning and updates](https://galactique.org/#learn) searches up to 1,000 visible, recently updated publications and suggests relevant services. Authors can publish a lesson or announcement. **Feature for team** orders equal matches. **Audience** controls visibility. Acknowledgments are per revision and repeat submissions count once. Staff see aggregate totals. Administrators can use **Search vocabulary** to add words to a synonym group, compare a test query before and after the edit, then publish. The preview reflects administrator visibility. Employees keep their own publication access.
+- **Sales operations** lists opportunities by close date. On a phone, check **Accounts**, then **Accepted** to open a buyer-approved quote. Choose **Sales order** and verify the locked buyer and amount before creating the order.
+- [MCP tools](https://galactique.org/#tools) previews read-only searches under your own permissions. Expand **Live reporting API** for a dashboard URL and a preview of scoped aggregate counts. See the [API guide](API.md#read-only-work-tools) to use a dedicated account with a local client.
+
+## Get help and follow a conversation
+
+1. As **Jules Rivera**, open **Agent** and choose **Show open cases**. Select **Talk to a person**. Review both fields. The message starts with your last prompt. You can include the last answer explicitly. Sending creates a personal case with the reviewed text. Prior conversation history stays in the agent thread.
+2. As **Nina Park**, open **Support chat**. Take the conversation directly from **Waiting** or open **Team workload**, choose a capacity, go available and use **Route next**. Open **My queue**, select the case and reply.
+3. Return as Jules. Read the reply, end the chat and rate the support once. The case remains open for follow-up. See [the mobile transcript](chat.png).
+4. As **Sam Taylor**, start a direct chat instead. It creates an incident for IT. An employee can also ask for help while working in a staff role. The IT queue requires incident access. The customer queue requires case access. Suppliers retain their existing purchasing portal.
+
+Each support worker can opt into one to ten active conversations per queue for an hour. Zero pauses routing. A staff member triggers each assignment. The server considers the oldest waiting conversation and chooses an eligible person with the lowest fraction of their capacity in use. A requester cannot pick up their own chat. Direct pickup can bypass the capacity preference. The transcript and staff queue poll about every four seconds. Open conversations and those on records updated in the last 30 days feed the workload view. First response measures elapsed time until a staff message. Counts group by current assignee, so handoffs can change attribution.
+
+Chat messages are public record activity. A named account contact's company support administrators can see activity for that account. The dedicated chat view is restricted to the original requester and eligible staff. It displays the latest 100 messages. Use the record for earlier activity. Never put credentials in a support message.
+
+Design references include [Virtual Agent interactions](https://www.servicenow.com/docs/r/conversational-interfaces/virtual-agent/va-interactions.html), [chat integration features](https://www.servicenow.com/docs/r/conversational-interfaces/virtual-agent/va-features-custom-chat-integrations.html) and [workforce task tracking](https://www.servicenow.com/docs/r/it-service-management/workforce-optimization-for-it-service-management/track-tasks-teams-wfo-itsm.html). This implementation has no external messaging adapter, shift forecast or speech channel.
+
+## Confirm equipment and investigate a discrepancy
+
+1. As an administrator or hardware agent, open **My equipment → Equipment audit → Add hardware**. Set a serial number and select the device holder's internal account. The record owner is responsible for managing the work. Move the device through **In stock** to **In use**.
+2. Find it in **Equipment audit** and choose **Request confirmation**. As the holder, open **My equipment**, compare the serial number, select an answer and choose **Send response**. The holder sees a device summary without the internal journal. **Report an issue with this device** starts a separate incident.
+3. If the holder answered no, filter for **Missing** in the audit. Investigate, enter the outcome and choose **Complete review**. Correct the record separately if needed. A change of model, serial number or holder, or leaving **In use**, clears the previous confirmation. A reviewed or confirmed device can be checked again.
+
+This covers [holder confirmation](https://www.servicenow.com/docs/r/it-asset-management/hardware-asset-management/confirm-assets-on-emp-center.html). For a regulatory audit, open the separate [asset evidence guide](https://galactique.org/#guides/evidence). Link the audit, compare the verified and expected population, document exceptions and send the evidence for review.
+
+## Rate a completed service
+
+1. As an internal requester, open **Service feedback** after your request has closed. Invitations are available for 90 days for [eligible services](API.md#equipment-and-service-feedback).
+2. Choose a rating from 1 to 5, optionally pick a topic, then submit. To dismiss the invitation permanently, choose **Skip** and confirm. Responses are tied to the account and cannot be edited. Skipped surveys do not affect scores.
+3. As a staff member, open **Service feedback** to see average scores, low ratings (1 or 2) and topic counts for services you can work on. Results include the last 90 days of responses. Small groups can make individual answers easy to infer.
+
+The invitation follows the [post-service survey pattern](https://www.servicenow.com/docs/r/washingtondc/employee-service-management/listening-posts/auto-initiate-cnd.html?contentId=WAdFTYHtGw0I14x4mU4h_w). The question and eligibility rules are fixed. For administrator event history, see [account exports](BETA.md#everyday-workflows). These downloads cover account activity only. There is no continuous [log export service](https://www.servicenow.com/docs/r/platform-security/les-log-sources-export.html).
+
+## Respond to an interruption
+
+**Reese Patel** holds operations, service desk and customer support duties. Open [Service response](response.png). Only sections with the required grants appear.
+
+| Section | Required models | Try it |
+| --- | --- | --- |
+| Service health | service, outage | Open Customer sign-in. Change the window. Review actual and allowed downtime. The local command “Check service health” returns up to 20 active services. |
+| On call | rotation, incident | Review coverage for the next 24 hours. Assign an unowned incident to the current primary or choose the named escalation contact. If yesterday's demo shifts have elapsed, create a current shift with an incident-eligible owner. |
+| Customer impact | case, problem | Select open cases and create or select a problem. Write an update, check the selected recipients and publish. Each requester sees the public comment on their case. The internal investigation and other accounts' case IDs stay private. |
+| Recovery exercises | continuity, risk | Switch to **Chris Baker** on the Security team. Choose the approved plan. Record three hours of recovery and zero hours of data loss. This exceeds the sample two-hour target and opens a risk. Record a second failed exercise and check the existing open risk. |
+
+The availability calculation clips logged intervals to 7, 30 or 90 elapsed days. It merges overlaps and counts ongoing interruptions through the observation time. Restoring an outage with a valid past start fills in a missing end. Incomplete records are flagged. A result depends on accurate outage entry. There is no external uptime measurement, calendar exclusion or alert delivery. Enter shift and outage times in UTC. Gaps, overlaps and stale shift versions prevent dispatch. Coverage is computed from dated shifts without recurrence or paging. An exercise records supplied measurements. It never initiates a failover or restoration.
+
+The service page covers up to 250 active services. More than 5,000 matching outages requires a shorter window. Up to 100 outage rows are available for detail across services. The roster accepts up to 1,000 matching shifts. Other lists show up to 250 candidates. A case update covers at most 50 versioned cases per transaction.
+
+The design draws on [service level objectives](https://www.servicenow.com/docs/r/it-operations-management/service-level-objective-management/sr-create-slo-sli.html), [on-call schedules](https://www.servicenow.com/docs/r/it-service-management/on-call-scheduling/update-schedule-oncall.html), [customer problem management](https://www.servicenow.com/docs/r/release-notes/customer-service-problem-management-rn.html) and [recovery objectives](https://www.servicenow.com/docs/r/governance-risk-compliance/rto-rpo-recovery-tiers.html).
+
+## Compare investments
+
+As **Alexis Grant**, open **Operational reports → Applications**. Annual costs are grouped by the recorded Invest, Tolerate, Migrate or Eliminate disposition. Select **Plan demand** on Warehouse scheduler. Enter an implementation budget and business case. This creates a linked draft and preserves the source cost and version. The agent accepts “Draft demand for APP123 budget $500 because support is ending” with an actual application ID. Check the preview and apply it. An open demand or a changed application blocks a repeated or stale proposal.
+
+Then open [Portfolio planning](planning.png). The demo has approved demands ready for comparison. Choose a goal, year and budget. Save one combination, then save another. The expected benefit is an estimate. Over-budget scenarios can be compared. Only an in-budget scenario can be funded. The agent can compare the 12 most recent scenarios with “Compare portfolio scenarios”.
+
+Use **Alex Morgan** to review funding. The server rechecks the active goal, demand approval and versions, project links, eligibility, budget and uniqueness. It creates the linked projects, completes their demands and records one funded scenario for the goal and year in one transaction. This action changes workflow records only. No money moves. There is no uncommit or accounting integration. In customer mode the reviewer needs demand approval authority and independence from the proposal and its source demands.
+
+Select a scenario and choose **Export PowerPoint** to download editable slides with its status, totals, demand rows and project links where available. Each download is a snapshot. Export it again after funding.
+
+Scenario inputs use USD. The API stores line totals in integer cents. Supply the budget limit in dollars. Up to 50 approved demands fit a scenario. The page loads up to 250 active goals, 250 eligible demands and 100 recent scenarios.
+
+References include [application rationalization](https://www.servicenow.com/docs/r/application-portfolio-management/eaw-rationalize-business-applications.html) and [portfolio scenario planning](https://www.servicenow.com/docs/r/it-business-management/portfolio-planning/scenario-planning-in-portfolio-planning.html).
+
+## Review costs, equipment and reporting
+
+**Operational reports** and the agent use the same scoped server calculation. Each report includes up to 250 of the latest matching records. The page indicates when totals are partial and when data is excluded. Narrow the search before acting. The agent can show ten source records and the local command lists up to five examples.
+
+| Account and local command | What to check |
+| --- | --- |
+| **Morgan Ellis** · Review hardware warranties | Expired warranties and those due today or within 60 days for open assets. Missing dates are flagged. See [asset record fields](https://www.servicenow.com/docs/r/it-asset-management/hardware-asset-management/asset-record-fields.html). |
+| **Morgan Ellis** · Review software licenses | Seat shortfalls, unassigned seats and approaching or overdue renewals on active licenses. Seats in one product never offset a shortage in another. See [software usage and renewals](https://www.servicenow.com/docs/r/release-notes/servicenow-otto-sam-rn.html). |
+| **Reese Patel** · Review cloud budgets | Open budget records, spend and sum of overruns in USD. Check for overlapping reporting periods. See [cloud budget views](https://www.servicenow.com/docs/r/it-asset-management/cloud-cost-management/budget-view-ws.html). |
+| **Casey Wong** · Compare verified emissions | Energy and reported emissions across two calendar years. Only approved, verified readings qualify. Duplicate site and date pairs are excluded for correction. A missing or zero baseline produces no percentage. Compare site and period coverage before interpreting changes. See [sustainability reporting](https://www.servicenow.com/docs/r/xanadu/environmental-social-governance/operational-sustainability-management/esg-reporting-framework.html). |
+| **Alexis Grant** · Review business applications | Annual cost by disposition and migration and retirement candidates. Implementation cost needs an explicit estimate. |
+
+These reports use manually entered or imported values. Device discovery, vendor statements, automated reclamation, emissions factor libraries and external attestation remain outside the implementation.
+
+## Govern the agent and explain decisions
+
+1. As **Alex Morgan**, open [Agent studio](studio.png). Give the default Service Desk specialist a name. Leave Find and Record enabled and the proposals empty. Publish it.
+2. Switch to **James Wilson**, open **Agent**, select the specialist and run **Show open incidents**. Read the sources. A read-only specialist cannot save a proposed change. A revision or disable action invalidates outstanding proposals for the previous version. The general agent remains a separate choice. The restrictions apply only to conversations with that specialist.
+3. In **Activity**, review saved turns and proposal outcomes grouped by specialist revision. **Token costs** uses rates you enter per million tokens. Input includes cached tokens, so those are subtracted before the uncached rate is applied. The 30-day totals include only retained, completed turns with reported usage. Missing counts, failed turns, deleted threads and other fees can make the result differ from the provider invoice. Rates stay in the page.
+4. In **Access analyzer**, enter another person's exact account name and record ID. Compare Jules with Cameron on a personal support case. This uses current record policy and logs the inspection. It reports eligible field names, participant actions and approval access. Individual values can still be hidden by reference rules. The analyzer leaves your session unchanged. On the hosted beta, administrators can also [impersonate a user](BETA.md#impersonate-a-user) to try an entire workflow.
+5. Open an eligible pending approval. Check the recipient, outcome, warnings, independence and recent outcomes for similar records. The comparison counts approved and rejected records updated in the last 90 days, filtered by product or catalog item where present. “Summarize approval” followed by the record ID invokes the same checks. A human decides on the record.
+
+The portable build uses built-in commands. Free-form guidance requires a configured server provider. Provider requests can include the specialist name, guidance and allowed tools in addition to conversation data. Review the [agent data flow](../README.md#try-the-different-roles) before connecting a provider.
+
+References include [skill configuration](https://www.servicenow.com/docs/r/intelligent-experiences/configure-a-now-assist-skill.html), [approval summaries](https://www.servicenow.com/docs/r/employee-service-management/employee-experience-foundation/view-summarization-approvals.html), [access analysis](https://www.servicenow.com/docs/r/xanadu/platform-security/identity/use-access-analyzer.html) and [Responses usage fields](https://developers.openai.com/api/reference/resources/responses/methods/create).
+
+## API quick reference
+
+Use the [customer authentication rules](API.md#customer-mode). Prefix these routes with `/api`. A record reference below contains a current `id` and integer `version`. After a conflict retrieve the source and review the changes again.
+
+| Method and path | Inputs and effect |
+| --- | --- |
+| GET /support | Query `mode` is personal, waiting, mine, team or ended. Optional offset. Up to 30 conversations. |
+| POST /support | Send title, message and optional fromAgent. The origin label is informational. The request never fetches an agent thread. |
+| GET /support/:id | Summary and recent messages for the requester or support staff. |
+| POST /support/:id | Send version and action. Use claim, leave, end, send with message, or rate with integer score 1–5. |
+| GET /support/workload and /support/capacity | Queue totals or opted-in people and active counts, restricted by model. |
+| POST /support/capacity and /support/route | Both take table case or incident. Capacity also takes an integer capacity 0–10. Route assigns one conversation. |
+| GET /response/services, /response/shifts, /response/problems and /response/drills | Query with days, group or q as appropriate. |
+| POST /response | Action route takes incident and shift references with optional backup. Link takes cases and either problem or title. Update takes cases, problem and message. Exercise takes plan, hours, loss and notes. Use lowercase action names. |
+| GET /reviews/:table | Use asset, license, cloud, energy or application. Optional q and calendar year. |
+| POST /reviews/application | Send id, version, budget as a decimal string and reason. Creates one linked draft demand. |
+| GET /planning | Eligible goals and demands, recent saved scenarios and the reviewer's authority. |
+| POST /planning | Save with action save, title, year, goal reference, numeric limit in USD and items as demand references. Fund with action fund and the saved scenario UUID in id. |
+| POST /access-review | Administrators send name and record id. |
+| GET /approval/:id | Pending decision summary for eligible reviewers. |
+| GET /specialists | Administrator catalog, activity by version and retained usage by model. |
+| POST /specialists | Send version 0 for a new profile or id and current version to update. Include name, group, instructions, starter, tools, actions and enabled. See the [allowed values](../shared/specialists.ts). |
+| POST /agent | On the first prompt, optionally include specialist as a reference to a published revision from GET /agent. The server binds that revision to the conversation. |
+
+See the [database scenarios](../tests/response.test.ts), [provider adapter checks](../tests/agent.test.ts) and [browser walkthroughs](../tests/response-browser.ts) for runnable examples.

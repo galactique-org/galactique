@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+# Disposable stack only. No public ports or real credentials.
+set -euo pipefail
+cd "$(dirname "$0")"
+umask 077
+temp=$(mktemp -d)
+export ST_HOME=$temp/customer ST_BACKUPS=$temp/backups
+export COMPOSE_PROJECT_NAME=st_ci_$(openssl rand -hex 8)
+./setup ci.example.org ci --local-only
+compose() { docker compose --env-file "$ST_HOME/settings" -f compose.yaml "$@"; }
+cleanup() {
+  compose down --volumes --remove-orphans
+  rm -rf "$temp"
+}
+trap cleanup EXIT
+compose config --quiet
+compose build app
+compose up --wait -d db
+compose run --rm --no-deps migrate
+compose up --wait -d --no-build app
+compose run --rm --no-deps proxy caddy validate --config /etc/caddy/Caddyfile
+compose exec -T app sh -c 'test ! -e /run/secrets/migrator && test ! -e /run/secrets/directory'
+compose exec -T app node --input-type=module -e "$(cat smoke.mjs)" < "$ST_HOME/initial-admin.key"
+# Replay a deployment against a populated database, including directory reconciliation.
+fingerprint() {
+  compose exec -T db psql -v ON_ERROR_STOP=1 -U postgres -d servicetomorrow -Atc \
+    "SELECT md5(string_agg(r::text, ',' ORDER BY id)) FROM st_records r"
+}
+before=$(fingerprint)
+[[ -n $before ]]
+account_state() {
+  compose exec -T db psql -v ON_ERROR_STOP=1 -U postgres -d servicetomorrow -Atc \
+    "SELECT md5(p::text || l.digest) FROM st_principals p JOIN st_logins l USING(subject) WHERE account='example.user' AND active AND ui_managed"
+}
+identity=$(account_state)
+[[ -n $identity ]]
+compose stop app
+compose run --rm --no-deps migrate
+compose up -d --wait --no-build --force-recreate --no-deps app
+[[ $(fingerprint) == "$before" ]]
+[[ $(account_state) == "$identity" ]]
+compose exec -T db psql -v ON_ERROR_STOP=1 -U postgres -d servicetomorrow -Atc \
+  "SELECT count(*) FROM st_company_cases c JOIN st_company_actions a USING(kind,code,version) WHERE kind='channels' AND code='SHIFT' AND version=1" | grep -qx 1
+echo 'Record contents, workflow receipt, browser-managed account and sign-in digest survived migration and app replacement.'
+compose exec -T db psql -U postgres -d servicetomorrow -Atc "SELECT count(*) FROM st_records WHERE entity='incident'" | grep -qx 2
+dump=$(./st backup)
+./st drill "$dump" | grep -E '^ci\|managed-5\|4\|[0-9]+$'
+echo 'Recovery drill passed.'

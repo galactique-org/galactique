@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+export ST_HOME="${ST_HOME:-/etc/servicetomorrow}"
+domain="${1:-}"
+tenant="${2:-}"
+[[ $domain =~ ^([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,63}$ && $tenant =~ ^[a-z][a-z0-9_]{0,35}$ ]] || { echo 'Usage: deploy/setup customer.example.org tenant_id [--local-only]' >&2; exit 1; }
+[[ $ST_HOME = /* && ! -e $ST_HOME ]] || { echo 'Choose a new absolute configuration directory. Existing data will not be overwritten.' >&2; exit 1; }
+command -v openssl >/dev/null
+if [[ ${3:-} != --local-only ]]; then
+  IFS= read -r -s -p 'OpenAI project key for this customer: ' key
+  echo
+  [[ $key =~ ^sk-[a-zA-Z0-9_-]{25,500}$ ]] || { echo 'Invalid credential format.' >&2; exit 1; }
+fi
+mkdir -m 0700 "$ST_HOME"
+cd "$ST_HOME"
+printf 'ST_DOMAIN=%s\n' "$domain" > settings
+if [[ ${3:-} = --local-only ]]; then printf 'ST_OPENAI_KEY_FILE=\nST_LOCAL_ONLY=1\n' >> settings; fi
+printf '%s' "${key:-}" > openai
+unset key
+: > introspection
+openssl rand -hex 32 > migrator
+openssl rand -hex 32 > runtime
+printf '{"origin":"https://%s","issuer":"https://%s","tenant":"%s","audience":"servicetomorrow"}\n' "$domain" "$domain" "$tenant" > config.json
+openssl rand -hex 32 > initial-admin.key
+digest=$(tr -d '\r\n' < initial-admin.key | openssl dgst -sha256 -r | cut -d' ' -f1)
+printf '[{"subject":"local-admin","account":"admin","role":"admin","group":"Operations","digest":"%s"}]\n' "$digest" > directory.json
+# Docker Compose file secrets are bind mounts. Only selected service containers
+# receive them. The enclosing 0700 directory restricts host access to its owner.
+chmod 0444 migrator runtime openai introspection config.json directory.json
+echo "Prepared $ST_HOME. The administrator credential is in initial-admin.key inside this private directory."

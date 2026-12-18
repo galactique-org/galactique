@@ -1,0 +1,29 @@
+{
+  "engine": "PGlite in memory with restricted runtime role",
+  "mode": "synthetic sequential import, compressed snapshot, fresh restore, replay",
+  "orders": 1000,
+  "pages": 10,
+  "retried": 1000,
+  "before": {
+    "cases": 1001,
+    "receipts": 1005,
+    "uniqueReferences": 1,
+    "attachment": "61e6f4d1465a33306341b003404c5a4f2bebf1147db46cc24fef3ade4bcda174",
+    "integrity": "4cf172ec4f759c6bd475b08216e6b37a8f27a12fa4542bd647378bfb8a923003"
+  },
+  "after": {
+    "cases": 1001,
+    "receipts": 1005,
+    "uniqueReferences": 1,
+    "attachment": "61e6f4d1465a33306341b003404c5a4f2bebf1147db46cc24fef3ade4bcda174",
+    "integrity": "4cf172ec4f759c6bd475b08216e6b37a8f27a12fa4542bd647378bfb8a923003"
+  },
+  "final": {
+    "cases": 1001,
+    "receipts": 1005,
+    "uniqueReferences": 1,
+    "attachment": "61e6f4d1465a33306341b003404c5a4f2bebf1147db46cc24fef3ade4bcda174",
+    "integrity": "4cf172ec4f759c6bd475b08216e6b37a8f27a12fa4542bd647378bfb8a923003"
+  },
+  "productionApproved": false
+}

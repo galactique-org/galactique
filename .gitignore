@@ -1,0 +1,35 @@
+node_modules/
+dist/
+.data/
+*.log
+.env*
+.DS_Store
+test-results/
+Galactique.html
+.playwright-mcp/
+Galactique.zip
+*accessKeys*.csv
+*.pem
+*.key
+deploy/.keys/
+__pycache__/
+# Build artifacts and local scratch (added with git, 2026-12-16)
+releases/
+output/
+tmp/
+*.zip
+*.zip.sha256
+# Local settings and credential exports
+/deploy/targets/*
+!/deploy/targets/beta.example.json
+/.private/
+.aws/
+*.p12
+*.pfx
+*.ppk
+*.jks
+*.dump
+*.sql.gz
+*.tar.gz
+*.bundle
+*.kubeconfig

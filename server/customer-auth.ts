@@ -1,0 +1,145 @@
+import type { IncomingMessage, ServerResponse } from 'node:http'
+import { z } from 'zod'
+import type { Store } from './tables.ts'
+import { digest, secret, workspaceName } from './access.ts'
+import { bound } from './directory.ts'
+import type { Binding, Identity } from './directory.ts'
+import { check, Fault } from './platform.ts'
+
+const https = z.url({ protocol: /^https$/ }).refine((s) => {
+  const u = new URL(s)
+  return !u.username && !u.password && !u.hash
+})
+export const deployment = z
+  .object({
+    tenant: workspaceName,
+    origin: https.refine((s) => new URL(s).origin === s, 'Use the canonical HTTPS origin'),
+    issuer: https,
+    audience: z.string().min(1).max(200),
+    introspection: z
+      .object({ endpoint: https, client: z.string().min(1), clients: z.array(z.string().min(1)).min(1) })
+      .strict()
+      .optional(),
+  })
+  .strict()
+export type Deployment = z.infer<typeof deployment>
+const claims = z.object({
+  active: z.literal(true),
+  token_type: z.string().regex(/^Bearer$/i),
+  iss: z.string(),
+  aud: z.union([z.string(), z.array(z.string())]),
+  exp: z.number().int(),
+  nbf: z.number().int().optional(),
+  sub: z.string().min(1).max(255),
+  client_id: z.string(),
+  scope: z.string(),
+})
+export function introspector(config: Deployment, credential: string, request: typeof fetch = fetch) {
+  const settings = config.introspection
+  check(settings && credential, 'Incomplete provider settings')
+  const basic = Buffer.from(
+    encodeURIComponent(settings.client) + ':' + encodeURIComponent(credential),
+  ).toString('base64')
+  return async (token: string) => {
+    const result = await request(settings.endpoint, {
+      method: 'POST',
+      headers: { authorization: 'Basic ' + basic, accept: 'application/json' },
+      redirect: 'error',
+      signal: AbortSignal.timeout(5000),
+      body: new URLSearchParams({ token, token_type_hint: 'access_token' }),
+    }).catch(() => {
+      throw new Fault('Identity provider unavailable', 503)
+    })
+    check(result.ok, 'Identity provider unavailable', 503)
+    const parsed = claims.safeParse(await result.json().catch(() => null))
+    check(parsed.success, 'Invalid access token', 401)
+    const c = parsed.data,
+      now = Math.floor(Date.now() / 1000)
+    check(
+      c.iss === config.issuer &&
+        [c.aud].flat().includes(config.audience) &&
+        c.exp > now &&
+        (!c.nbf || c.nbf <= now) &&
+        settings.clients.includes(c.client_id) &&
+        c.scope.split(' ').includes('servicetomorrow'),
+      'Invalid access token',
+      401,
+    )
+    return c.sub
+  }
+}
+export class Sessions {
+  db: Store
+  config: Binding
+  external?: ReturnType<typeof introspector>
+  constructor(db: Store, config: Binding, external?: ReturnType<typeof introspector>) {
+    this.db = db
+    this.config = { tenant: config.tenant, issuer: config.issuer, audience: config.audience }
+    this.external = external
+  }
+  cookie(req: IncomingMessage) {
+    return digest(req.headers.cookie?.match(/(?:^|;\s*)__Host-st=([\w-]+)/)?.[1] || '')
+  }
+  async session(req: IncomingMessage, res: ServerResponse, body: unknown, end: boolean) {
+    check(!this.external, 'Use your sign-in provider', 403)
+    const token = secret()
+    await this.db.transaction(async (q) => {
+      await bound(q, this.config)
+      const now = Date.now()
+      const [previous] = await q<{ account: string }>(
+        `
+        DELETE FROM st_sessions s USING st_principals p
+        WHERE s.digest=$1 AND s.subject=p.subject AND s.expires>$2 RETURNING p.account`,
+        [this.cookie(req), now],
+      )
+      await q('DELETE FROM st_sessions WHERE expires<=$1', [now])
+      if (previous && end)
+        await q(
+          "INSERT INTO st_audit(at_ms,request,actor,verb,route) VALUES ($1,$2,$3,'LOGOUT','session')",
+          [now, crypto.randomUUID(), previous.account],
+        )
+      if (end) return
+      const { key } = z.object({ key: z.string().trim().min(1).max(256) }).parse(body)
+      const credential = digest(key)
+      const [login] = await q<{ subject: string; account: string }>(
+        'SELECT subject,account FROM st_logins JOIN st_principals USING(subject) WHERE active AND digest=$1',
+        [credential],
+      )
+      check(login, 'Invalid workspace key', 401)
+      await q('INSERT INTO st_sessions VALUES($1,$2,$3,$4)', [
+        digest(token),
+        login.subject,
+        credential,
+        Date.now() + 28800000,
+      ])
+      await q(
+        "INSERT INTO st_audit(at_ms,request,actor,verb,route) VALUES ($1,$2,$3,'LOGIN','session')",
+        [Date.now(), crypto.randomUUID(), login.account],
+      )
+    })
+    res.setHeader(
+      'Set-Cookie',
+      '__Host-st=' +
+        (end ? '' : token) +
+        '; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=' +
+        (end ? 0 : 28800),
+    )
+    return { ok: true }
+  }
+  async identify(req: IncomingMessage, request: string): Promise<Identity> {
+    const auth = req.headers.authorization
+    const token = auth?.match(/^Bearer ([^\s]{1,8192})$/i)?.[1]
+    if (auth || this.external) check(token, 'Access token required', 401)
+    if (this.external && token) return { ...this.config, subject: await this.external(token), request }
+    const [row] = await this.db.transaction((q) =>
+      q<{ subject: string }>(
+        token
+          ? 'SELECT subject FROM st_logins WHERE digest=$1'
+          : 'SELECT s.subject FROM st_sessions s JOIN st_logins l ON s.subject=l.subject AND l.digest=s.credential WHERE s.digest=$1 AND expires>$2',
+        token ? [digest(token)] : [this.cookie(req), Date.now()],
+      ),
+    )
+    check(row, 'Sign in to your workspace', 401)
+    return { ...this.config, subject: row.subject, request }
+  }
+}

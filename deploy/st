@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+cd "$(dirname "$0")"
+export ST_HOME="${ST_HOME:-/etc/servicetomorrow}"
+[[ -s $ST_HOME/settings && $(stat -c %a "$ST_HOME") == 700 ]] || { echo 'Private configuration missing or permissions incorrect.' >&2; exit 1; }
+compose() { docker compose --env-file "$ST_HOME/settings" -f compose.yaml "$@"; }
+case "${1:-}" in
+  up|activate)
+    compose config --quiet
+    if [[ $1 == up ]]; then compose build --pull app; fi
+    compose up -d --wait db
+    compose stop app
+    compose run --rm --no-deps migrate
+    compose up -d --wait --no-build --no-deps --force-recreate app
+    compose up -d --wait --no-build --no-deps --force-recreate proxy
+    ;;
+  sync)
+    compose run --rm --no-deps migrate
+    ;;
+  backup)
+    directory="${ST_BACKUPS:-/var/backups/servicetomorrow}"
+    mkdir -p -m 0700 "$directory"
+    target=$(mktemp "$directory/$(date -u +%Y%m%dT%H%M%SZ)-XXXXXX")
+    trap 'rm -f "$target"' EXIT
+    compose exec -T db pg_dump -U postgres -d servicetomorrow -Fc --no-owner --no-acl > "$target"
+    compose exec -T db pg_restore -l < "$target" > /dev/null
+    mv "$target" "$target.dump"
+    echo "$target.dump"
+    ;;
+  drill)
+    [[ -s ${2:-} ]] || { echo 'Supply an existing dump path.' >&2; exit 1; }
+    scratch=drill_$(openssl rand -hex 8)
+    compose exec -T db createdb -U postgres -T template0 "$scratch"
+    trap 'compose exec -T db dropdb -U postgres "$scratch"' EXIT
+    compose exec -T db pg_restore -U postgres -d "$scratch" --single-transaction --no-owner --no-acl < "$2"
+    compose exec -T db psql -v ON_ERROR_STOP=1 -U postgres -d "$scratch" -At <<'SQL'
+DO $$
+BEGIN
+ IF (SELECT count(*) FROM st_deployment)<>1 OR NOT EXISTS (SELECT 1 FROM st_principals WHERE active AND role='admin')
+ OR EXISTS (SELECT 1 FROM st_records r LEFT JOIN st_versions v ON r.id=v.record AND r.version=v.version WHERE v.record IS NULL)
+ THEN RAISE EXCEPTION 'Incomplete restore'; END IF;
+END $$;
+SELECT tenant,version,(SELECT count(*) FROM st_records),(SELECT count(*) FROM st_audit) FROM st_deployment;
+SQL
+    ;;
+  status) compose ps ;;
+  logs) compose logs --tail=100 app proxy ;;
+  *) echo 'Usage: deploy/st up | activate | sync | backup | drill /absolute/file.dump | status | logs' >&2; exit 1 ;;
+esac

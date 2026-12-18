@@ -1,0 +1,88 @@
+name: servicetomorrow
+
+x-service: &service
+  build:
+    context: ..
+  image: servicetomorrow:${ST_RELEASE:-0.5.0}
+  read_only: true
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: ["ALL"]
+  init: true
+  pids_limit: 128
+  tmpfs: ["/tmp:rw,noexec,nosuid,size=32m"]
+  logging: &log
+    driver: local
+    options: {max-size: "10m", max-file: "5"}
+
+services:
+  db:
+    image: postgres:17-bookworm
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: servicetomorrow
+      POSTGRES_PASSWORD_FILE: /run/secrets/migrator
+      POSTGRES_INITDB_ARGS: "--auth-host=scram-sha-256 --data-checksums"
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    secrets: [migrator]
+    networks: [storage]
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -h 127.0.0.1 -U postgres -d servicetomorrow"]
+      interval: 5s
+      timeout: 4s
+      retries: 30
+    logging: *log
+    stop_grace_period: 1m
+  migrate:
+    <<: *service
+    profiles: [setup]
+    command: ["node","server/serve.ts","--migrate"]
+    secrets: [migrator,runtime,config,directory]
+    networks: [storage]
+    depends_on:
+      db: {condition: service_healthy}
+  app:
+    <<: *service
+    restart: unless-stopped
+    stop_grace_period: 2m
+    environment:
+      ST_OPENAI_KEY_FILE: "${ST_OPENAI_KEY_FILE-/run/secrets/openai}"
+      ST_OPENAI_MODEL: "${ST_OPENAI_MODEL:-gpt-5-mini}"
+      ST_LOCAL_ONLY: "${ST_LOCAL_ONLY:-0}"
+    secrets: [runtime,config,openai,introspection]
+    networks: [storage,edge]
+    depends_on:
+      db: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD","node","-e","fetch('http://127.0.0.1:4310/health/ready').then(r=>process.exit(Number(!r.ok))).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 6s
+      retries: 10
+  proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports: ["80:80","443:443"]
+    environment:
+      ST_DOMAIN: "${ST_DOMAIN:?Set the public DNS name}"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificates:/data
+      - caddy_config:/config
+    networks: [edge]
+    depends_on:
+      app: {condition: service_healthy}
+    logging: *log
+secrets:
+  migrator: {file: "${ST_HOME:?}/migrator"}
+  runtime: {file: "${ST_HOME:?}/runtime"}
+  config: {file: "${ST_HOME:?}/config.json"}
+  directory: {file: "${ST_HOME:?}/directory.json"}
+  openai: {file: "${ST_HOME:?}/openai"}
+  introspection: {file: "${ST_HOME:?}/introspection"}
+volumes:
+  pgdata:
+  certificates:
+  caddy_config:
+networks:
+  edge:
+  storage:
+    internal: true
