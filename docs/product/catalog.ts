@@ -769,7 +769,7 @@ export const areas: Area[] = [
       ),
       managed(
         'Request a company instance',
-        'Submit your company name, preferred address, work email and purpose for personal review. After approval and setup your administrator receives a private passkey invitation and manages internal users.',
+        'Submit your company name, preferred address, work email and purpose for personal review. After approval your team signs in with passkeys at its own company address. The public demo opens without an account.',
         'Request an instance',
         '/request',
         'P11',
@@ -864,7 +864,7 @@ export const areas: Area[] = [
       ),
       managed(
         'Manage directory access',
-        'Invite team members by email, assign duties, reset a passkey or suspend access. Beta administrators can choose Impersonate user to try a workflow and review both names in Account activity.',
+        'At your company address, invite team members, assign duties, reset passkeys or suspend access. Try different roles in the anonymous demo with Impersonate user. Reload to start fresh.',
         'Users',
         'users',
         'P01',

@@ -263,7 +263,13 @@ function App() {
             <BrandMark />
             {productName}
           </h1>
-          <h2>{location.hostname === betaDomain ? 'Beta workspace' : 'Workspace sign-in'}</h2>
+          <h2>{location.hostname === betaDomain ? 'Internal testing' : 'Workspace sign-in'}</h2>
+          {location.hostname === betaDomain && (
+            <p>
+              For the hosting owner and invited testers. Company members sign in at their company
+              address.
+            </p>
+          )}
           <PasskeyForm />
           {location.hostname === betaDomain && (
             <>

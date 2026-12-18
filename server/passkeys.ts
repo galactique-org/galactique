@@ -23,6 +23,13 @@ export async function passkeySchema(q: Query) {
   await q(`CREATE TABLE IF NOT EXISTS galactique_passkey_invites(
   subject text PRIMARY KEY REFERENCES galactique_principals(subject), email text UNIQUE NOT NULL, binding text NOT NULL,
   ticket text UNIQUE NOT NULL, origin text NOT NULL, expires bigint NOT NULL)`)
+  // Prior beta accounts and unclaimed invitations have no internal grant.
+  await q(
+    'ALTER TABLE galactique_passkeys ADD COLUMN IF NOT EXISTS internal_tester boolean NOT NULL DEFAULT false',
+  )
+  await q(
+    'ALTER TABLE galactique_passkey_invites ADD COLUMN IF NOT EXISTS internal_tester boolean NOT NULL DEFAULT false',
+  )
   await q(`CREATE TABLE IF NOT EXISTS galactique_passkey_challenges(
   id text PRIMARY KEY, email text NOT NULL, origin text NOT NULL, expires bigint NOT NULL, ticket text, handle text)`)
   await q(
@@ -38,6 +45,7 @@ const expired = 'Check the invitation and email or ask your administrator for a 
 // Called inside the same transaction as galactique_manage_user. The administrator has
 // already confirmed the recipient. The raw invitation is returned only once.
 export async function invite(q: Query, origin: string, account: string, address?: string) {
+  const internal = origin === 'https://' + betaDomain
   const email = emailField.parse(address)
   const token = secret()
   await q('DELETE FROM galactique_passkey_invites WHERE expires<=$1', [Date.now()])
@@ -52,20 +60,26 @@ export async function invite(q: Query, origin: string, account: string, address?
     409,
   )
   const [created] = await q(
-    `INSERT INTO galactique_passkey_invites(subject,email,binding,ticket,origin,expires)
-    SELECT subject,$1,digest,$2,$3,$4 FROM galactique_principals JOIN galactique_logins USING(subject)
+    `INSERT INTO galactique_passkey_invites(subject,email,binding,ticket,origin,expires,internal_tester)
+    SELECT subject,$1,digest,$2,$3,$4,$6 FROM galactique_principals JOIN galactique_logins USING(subject)
     WHERE account=$5 AND ui_managed AND active RETURNING subject`,
-    [email, digest(token), origin, Date.now() + 86400000, account],
+    [email, digest(token), origin, Date.now() + 86400000, account, internal],
   )
   check(created, 'Cannot invite this account', 403)
-  return origin + (origin === 'https://' + betaDomain ? '/workspace' : '/') + '#enroll=' + token
+  return origin + (internal ? '/internal' : '/') + '#enroll=' + token
 }
 
 type Challenge = { email: string; ticket: string | null; handle: string | null }
-type User = { subject: string; account: string; binding: string; owner: boolean }
+type User = {
+  subject: string
+  account: string
+  binding: string
+  owner: boolean
+  internal_tester: boolean
+}
 type Key = User & { id: string; handle: string; public_key: string; counter: string }
 const owner = "(p.account='admin' AND p.role='admin' AND NOT p.ui_managed)"
-const invitation = `SELECT p.subject,p.account,i.binding,${owner} AS owner
+const invitation = `SELECT p.subject,p.account,i.binding,i.internal_tester,${owner} AS owner
  FROM galactique_passkey_invites i JOIN galactique_principals p USING(subject) JOIN galactique_logins l USING(subject)
  WHERE p.active AND i.binding=l.digest AND i.ticket=$1 AND i.email=$2 AND i.origin=$3 AND i.expires>$4
  AND NOT EXISTS(SELECT 1 FROM galactique_passkeys k WHERE k.subject=p.subject OR k.email=i.email)`
@@ -80,6 +94,8 @@ export async function passkey(
 ) {
   // Only the centrally operated beta and console share a passkey. Each company
   // has a separate RP. Every challenge is still bound to exactly one origin.
+  const mayEnroll = (person: User) =>
+    !s.owner || (s.operator ? person.owner : !person.owner && person.internal_tester)
   const rpID = s.owner ? productDomain : new URL(origin).hostname
   if (action === 'options') {
     const { email, invite } = z
@@ -94,7 +110,7 @@ export async function passkey(
       await q('DELETE FROM galactique_passkey_challenges WHERE expires<=$1', [now])
       if (ticket) {
         const [user] = await q<User>(invitation, [ticket, email, origin, now])
-        check(user && (s.owner ? user.owner === s.operator : !s.operator), expired, 403)
+        check(user && mayEnroll(user), expired, 403)
       }
       // Discoverable keys keep the unauthenticated response identical for
       // registered and unregistered addresses.
@@ -146,7 +162,7 @@ export async function passkey(
     let user: User
     if (state.ticket && state.handle) {
       const [recipient] = await q<User>(invitation, [state.ticket, state.email, origin, now])
-      check(recipient && (s.owner ? recipient.owner === s.operator : !s.operator), expired, 403)
+      check(recipient && mayEnroll(recipient), expired, 403)
       const result = await verifyRegistrationResponse({
         ...verify,
         response: response as unknown as RegistrationResponseJSON,
@@ -157,8 +173,8 @@ export async function passkey(
       const { credential } = result.registrationInfo
       check(credential.id === response.id, invalid, 401)
       const [added] = await q(
-        `INSERT INTO galactique_passkeys(subject,email,binding,id,handle,public_key,counter)
-       VALUES($1,$2,$3,$4,$5,$6,$7) ON CONFLICT DO NOTHING RETURNING subject`,
+        `INSERT INTO galactique_passkeys(subject,email,binding,id,handle,public_key,counter,internal_tester)
+       VALUES($1,$2,$3,$4,$5,$6,$7,$8) ON CONFLICT DO NOTHING RETURNING subject`,
         [
           recipient.subject,
           state.email,
@@ -167,6 +183,7 @@ export async function passkey(
           state.handle,
           Buffer.from(credential.publicKey).toString('base64url'),
           credential.counter,
+          recipient.internal_tester,
         ],
       )
       check(added, expired, 409)
@@ -178,14 +195,16 @@ export async function passkey(
       user = recipient
     } else {
       const [key] = await q<Key>(
-        `SELECT p.subject,p.account,k.binding,k.id,k.handle,k.public_key,k.counter,${owner} AS owner
+        `SELECT p.subject,p.account,k.binding,k.id,k.handle,k.public_key,k.counter,k.internal_tester,${owner} AS owner
         FROM galactique_passkeys k JOIN galactique_principals p USING(subject) JOIN galactique_logins l USING(subject)
         WHERE k.id=$1 AND k.email=$2 AND l.digest=k.binding AND p.active FOR UPDATE OF k`,
         [response.id, state.email],
       )
       const assertion = response as unknown as AuthenticationResponseJSON
       check(
-        key && (!s.operator || key.owner) && assertion.response?.userHandle === key.handle,
+        key &&
+          (!s.owner || key.owner || (!s.operator && key.internal_tester)) &&
+          assertion.response?.userHandle === key.handle,
         invalid,
         401,
       )

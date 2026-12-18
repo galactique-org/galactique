@@ -1,6 +1,6 @@
 # Galactique 0.5 verification
 
-**December 17, 2026** · Explore 31 roles in the [public demo](https://beta.galactique.org/). Each tab starts with a fresh, fictional company. The [signed-in beta](BETA.md) uses a separate persistent database. Use fictional data only. Production sign-off remains open.
+**December 17, 2026** · Explore 31 roles in the [public demo](https://beta.galactique.org/). Each tab starts with a fresh, fictional company. The owner and invited testers use a separate persistent database for [internal testing](BETA.md). Use fictional data only. Production sign-off remains open.
 
 [Try the new workflows](WORKFLOWS.md) · [Product responsibilities](PARTICIPATION.md) · [Coverage ledger](COVERAGE.md)
 

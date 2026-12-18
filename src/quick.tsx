@@ -39,6 +39,7 @@ export function Quick({ panel }: { panel: Panel }) {
   const {
     externalLogin,
     passkeys,
+    internalTesting,
     canRecover,
     canImpersonate,
     impersonatedBy,
@@ -285,7 +286,13 @@ export function Quick({ panel }: { panel: Panel }) {
               </label>
             )}
             <h3>
-              {window.harbor ? 'Private demo' : workspace ? 'Customer workspace' : 'Local workspace'}
+              {window.harbor
+                ? 'Public demo'
+                : internalTesting
+                  ? 'Internal testing'
+                  : workspace
+                    ? 'Customer workspace'
+                    : 'Local workspace'}
             </h3>
             <p>
               {window.harbor

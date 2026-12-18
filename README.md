@@ -8,7 +8,7 @@ Galactique is an open-source, AI-native platform for enterprise workflows. Start
 
 The public demo opens immediately without a key. Start as admin, switch roles and try [workflows across teams](docs/WORKFLOWS.md) with local Agent commands. Reloading resets your tab.
 
-For your company, request a dedicated address, server and database. After verification and setup, the first administrator receives a private setup link, creates a passkey and can invite internal users by role. Company installations start with local commands. The five-turn AI allowance is exclusive to [existing beta accounts](docs/BETA.md#agent-on-the-beta).
+For your company, request a dedicated address, server and database. After verification and setup, the first administrator receives a private setup link, creates a passkey and can invite internal users by role. Sign in at your own company address. Local commands work immediately. Live AI is optional and uses your installation’s provider configuration.
 
 ## Try Team space
 

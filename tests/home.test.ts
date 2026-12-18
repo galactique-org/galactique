@@ -18,7 +18,9 @@ test('Marketing pages reflect the current tour, product catalog and access paths
     home,
     /demo roles|Harbor|demo\.(sam|james|maya)|Impersonate user|INC1010173|Dock 4/i,
   )
-  assert.match(home, /demo needs no key/i)
+  assert.match(home, /No sign-in needed\. Reload to reset the demo/i)
+  for (const page of [home, guide])
+    assert.doesNotMatch(page, /beta\.galactique\.org\/(workspace|internal)|admin\.galactique\.org/i)
   assert.doesNotMatch(home, /AI trial|Sign in with key|\/workspace|provider requests/)
   assert.match(home, /Dedicated hosting/)
   assert.match(home, /no per-seat fee/)

@@ -47,6 +47,12 @@ try {
     console.log(failures, (await page.locator('body').innerText()).slice(0, 200))
     throw err
   })
+  assert.equal(
+    await page
+      .locator('a[href*="/workspace"],a[href*="/internal"],input[type=email],input[type=password]')
+      .count(),
+    0,
+  )
   const count = () =>
     page.evaluate(async () => (await window.harbor('query?table=incident', 'GET')).total)
   const before = await count()

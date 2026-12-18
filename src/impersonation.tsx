@@ -158,7 +158,7 @@ export function ReturnToAdmin({ disabled = false }: { disabled?: boolean }) {
 }
 
 export function ImpersonationBanner() {
-  const { impersonatedBy, user, busy, open } = useApp()
+  const { impersonatedBy, user, busy, open, internalTesting } = useApp()
   if (window.harbor && !impersonatedBy)
     return (
       <div className="impersonationBar demoBar" role="region" aria-label="Public demo">
@@ -174,6 +174,16 @@ export function ImpersonationBanner() {
         <button className="btn thin" disabled={busy} onClick={() => open({ type: 'impersonation' })}>
           Impersonate user
         </button>
+      </div>
+    )
+  if (internalTesting && !impersonatedBy)
+    return (
+      <div className="impersonationBar" role="region" aria-label="Internal testing">
+        <b>Internal testing</b>
+        <span>Changes are saved. Use fictional data only.</span>
+        <a href="/" className="demoAccess" target="_blank" rel="noopener noreferrer">
+          Public demo
+        </a>
       </div>
     )
   if (!impersonatedBy) return null

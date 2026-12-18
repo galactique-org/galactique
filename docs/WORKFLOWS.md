@@ -23,7 +23,7 @@ Use [the feature guide](FEATURES.md#find-a-use-case) for the full menu. The [wor
 | T06 · Change a weekly meeting | [Calendar](enterprise/TEAM.md#shared-mail-and-calendar) | Respond to the series, move one occurrence and cancel another. Verify the remaining dates in the calendar file. |
 | T07 · Review a month | [Reports](enterprise/TEAM.md#what-comes-out-of-the-workspace) | Sign off a UTC result, compare saved and current tasks and check the JSON. PowerPoint shows the current board and saved budget. |
 | T08 · Take a review copy | [Team space → Export](enterprise/TEAM.md#what-comes-out-of-the-workspace) | Inspect the ZIP for visible files and revisions. Use a database backup for recovery. |
-| P11 · Request a company instance | [Hosting guide](HOSTING.md) | The owner signs in with an email and passkey, verifies the request and queues a separate installation. The first company administrator adds internal users. |
+| P11 · Request a company instance | [Hosting guide](HOSTING.md) | The owner signs in with an email and passkey, verifies the request and queues a separate installation. The first company administrator invites team members to sign in at their company address. The demo remains anonymous. |
 | P12 · Estimate costs | [Agent studio → Monthly costs](#try-ai-and-check-monthly-costs) | Download an estimate with hosting, storage and reported AI usage. Check the missing counts. |
 
 ## From a message to a decision
@@ -39,7 +39,7 @@ The [Team space walkthrough](enterprise/TEAM.md) covers two-editor conflicts, im
 ## Try AI and check monthly costs
 
 - The public demo and impersonated sessions use local commands. [Request an instance](https://beta.galactique.org/request) for a company address and separate database. After a private handoff, the company administrator opens **Users → Add user**. Follow [P11](HOSTING.md) for approval, retry and verification.
-- Hosted company instances start with local commands and can use a separate AI provider configuration. The [existing beta accounts](BETA.md#agent-on-the-beta) alone share **25 turns and 75 provider requests per UTC month**, with **five AI turns total** per account. Failed attempts can count.
+- Hosted company instances start with local commands and can use a separate AI provider configuration. The [internal testing accounts](BETA.md#agent-on-the-beta) alone share **25 turns and 75 provider requests per UTC month**, with **five AI turns total** per account. Failed attempts can count.
 - As demo admin, open [Agent studio](https://beta.galactique.org/#specialists) → **Monthly costs**. Enter 7.50 for hosting and 0.03 for storage. Choose **Download estimate** and check for $7.53 with zero provider usage. On a managed installation, review [model rates and missing counts](enterprise/CHECKS.md#estimate-an-installations-cost) before comparing the estimate with an invoice.
 
 ## Start with the work that needs you

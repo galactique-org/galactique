@@ -33,9 +33,11 @@ if (not host or origin != "https://" + host or "introspection" in config
         or not (host.endswith(".galactique.org") or config.get("passkeys") is True)):
     cli.error("Use a passkey-enabled managed installation")
 owner = host == "beta.galactique.org" and args.account == "admin"
+if host=="beta.galactique.org" and not owner:
+    cli.error("The hosting owner invites internal testers through Users.")
 if owner:
     origin = "https://admin.galactique.org"
-path = "/workspace" if host == "beta.galactique.org" and not owner else "/"
+path = "/"
 if sys.stdin.isatty():
     print("Verified recipient email: ", end="", file=sys.stderr, flush=True)
 email = sys.stdin.readline().strip().lower()

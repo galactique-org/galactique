@@ -4014,9 +4014,10 @@ pre,
   color: white;
   border-color: #142952;
 }
-.demoBar .demoAccess {
+.impersonationBar > .demoAccess {
   margin-left: auto;
-  color: #fff;
+  color: inherit;
+  white-space: nowrap;
   text-decoration: underline;
   text-underline-offset: 3px;
 }

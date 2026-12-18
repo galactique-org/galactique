@@ -2,7 +2,7 @@ import { PasskeyForm, enrolling } from './passkeys'
 import { useEffect, useState } from 'react'
 import { ArrowRight, ArrowUpRight, Check, RefreshCw, Server, ShieldCheck } from 'lucide-react'
 import { BrandMark } from './shell'
-import { productDomain, productOrigin } from '../shared/brand'
+import { betaDomain, productDomain, productOrigin } from '../shared/brand'
 import { availableJobs, basePrice, jobNames, validCompanyName } from '../shared/hosting'
 import type { Instance, HostingOverview } from '../shared/hosting'
 
@@ -300,7 +300,17 @@ export function OwnerConsole() {
         </div>
       </header>
       <div className="ownerBody stack">
-        <h1>Hosting administration</h1>
+        <div className="row wrap" style={{ justifyContent: 'space-between' }}>
+          <h1>Hosting administration</h1>
+          <a
+            className="btn"
+            href={'https://' + betaDomain + '/internal'}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Internal testing <ArrowUpRight size={16} />
+          </a>
+        </div>
         <nav className="row">
           {tabs.map((t) => (
             <button key={t} className="btn" aria-pressed={tab === t} onClick={() => change(t)}>
