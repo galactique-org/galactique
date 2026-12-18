@@ -8,4 +8,5 @@ For every feature added, changed or removed, update the affected documentation i
 
 - Follow the [contributor checklist](CONTRIBUTING.md#document-every-feature). Check the user’s starting screen, role, exact actions, outcome, permissions, failure or retry path and any differences between the public demo, portable app and signed-in workspace.
 - Update the [workflow guide](docs/WORKFLOWS.md) or its linked walkthrough, the [feature catalog](docs/product/catalog.ts) and the [enterprise register](docs/enterprise/WORKFLOWS.md) where affected. Keep stable workflow IDs. Link new outcomes to local tests or implementation. Separate current behavior from future acceptance work.
+- Review the [marketing homepage and public feature guide](site/render.ts) with every feature change. Keep claims, tour steps, screenshots, demo links, limits and pricing accurate. Update affected pages in the same change and verify desktop and mobile with `npm run test:home`.
 - Run `npm run docs` and the affected feature tests. Review and commit the regenerated guides with the feature. In the change summary, name the documented workflow and the checks performed.

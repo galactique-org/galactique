@@ -75,7 +75,7 @@ const directory =
   ' built-in applications, ' +
   counts.steps +
   ' include a playbook.'
-const productUrl = (f: Feature) => {
+export const productUrl = (f: Feature) => {
   const beta = 'https://' + betaDomain
   if (f.route === '/access') return beta + '/access'
   return beta + (f.edition === 'managed' ? '/workspace#' : '/#') + f.route

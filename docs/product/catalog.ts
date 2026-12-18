@@ -43,13 +43,15 @@ const team = (
   action: string,
   menu: string,
   id: string,
-  kind: 'channels' | 'mail' = 'channels',
+  view: 'feed' | 'board' | 'pages' | 'sheet' | 'reports' | 'inbox' | 'calendar' = 'feed',
 ) =>
   preview(
     name,
     action,
-    'Team space → ' + (kind === 'mail' ? 'Mail & calendar → ' : '') + menu,
-    'team?kind=' + kind,
+    'Team space → ' + (view === 'inbox' || view === 'calendar' ? 'Mail & calendar → ' : '') + menu,
+    'team?kind=' +
+      (view === 'inbox' || view === 'calendar' ? 'mail' : 'channels') +
+      (view === 'feed' || view === 'inbox' ? '' : '&view=' + view),
     id,
   )
 
@@ -81,44 +83,49 @@ export const areas: Area[] = [
         'As owner, preview up to 25 open issues from CSV. Check linked pages and prerequisites, import, download the issue map and review again to see matches or conflicts.',
         'Board → Import backlog',
         'T02',
+        'board',
       ),
       team(
         'Run a sprint',
         'Start a sprint, add tasks and check progress against the committed scope. Close the sprint to review completed work. The next sprint picks up eligible unfinished tasks.',
         'Board → Start sprint',
         'G07',
+        'board',
       ),
       team(
         'Edit a page and recover a revision',
         'Load Word paragraphs into a draft or start with text. Review suggestions, compare conflicting edits and restore an older version as a new revision. Export a Word copy.',
         'Pages',
         'T03',
+        'pages',
       ),
       team(
         'Check a budget spreadsheet',
         'Use formulas for up to 40 lines. Try a single-sheet Excel workbook or JSON to keep supported formulas. CSV carries values. Review the draft before saving.',
         'Budget',
         'T04',
+        'sheet',
       ),
       team(
         'Acknowledge and file shared mail',
         'Compose an internal message or load a plain text .eml draft. Confirm receipt, check acknowledgments, move mail to Archive and download a text copy.',
         'Inbox',
         'T05',
-        'mail',
+        'inbox',
       ),
       team(
         'Change one weekly meeting',
         'Respond to a series, move one date and cancel another. Download the calendar file and check the remaining all-day events.',
         'Calendar',
         'T06',
-        'mail',
+        'calendar',
       ),
       team(
         'Review a month and present current work',
         'As owner, sign off completed tasks for a UTC month. Compare the saved task list with current work and verify its JSON checksum. Export a separate PowerPoint of the current board and saved budget.',
         'Reports',
         'T07',
+        'reports',
       ),
       team(
         'Download a workspace ZIP',

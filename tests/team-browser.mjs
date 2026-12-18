@@ -207,9 +207,15 @@ export async function teamScenarios(page) {
   await page.locator('.pickerRows').getByText('demo.sam', { exact: true }).click()
   const banner = page.getByRole('region', { name: 'Impersonation' })
   await banner.getByText('demo.sam', { exact: true }).waitFor()
-  await page.getByRole('link', { name: 'Team space', exact: true }).click()
+  const openView = (view) =>
+    page.evaluate((v) => {
+      location.hash = 'team?kind=channels&code=DOCK&view=' + v
+    }, view)
+  await openView('board')
   await see('Dock 4 pickup hours')
   await see('Guest')
+  const current = (name) => main.getByRole('button', { name, pressed: true, exact: true }).waitFor()
+  await current('Discussion')
   assert.doesNotMatch(
     await main.innerText(),
     /Delayed arrival|Private packing details|Dispatch confirmed/,
@@ -217,6 +223,20 @@ export async function teamScenarios(page) {
   for (const name of ['Board', 'Budget', 'Reports']) assert.equal(await btn(name).count(), 0)
   await banner.getByRole('button', { name: 'Return to admin' }).click()
   await admin.waitFor()
+  for (const [view, title] of [
+    ['sheet', 'Budget'],
+    ['reports', 'Reports'],
+    ['board', 'Board'],
+    ['pages', 'Pages'],
+    ['unknown', 'Discussion'],
+  ]) {
+    await openView(view)
+    await current(title)
+  }
+  await page.evaluate(() => {
+    location.hash = 'team?kind=mail&view=calendar'
+  })
+  await current('Calendar')
   console.log(
     'Team discussion, sprint, decision history, budget, calendar, ZIP, PowerPoint and guest view passed.',
   )

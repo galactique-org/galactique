@@ -4,6 +4,8 @@
 
 The public demo starts as Harbor’s admin. It runs entirely in the browser. Keep this tab open while switching roles. Reloading creates a new copy of the fictional company. Two people working together need accounts in the same managed installation.
 
+The [product tour](https://galactique.org/#tour) links straight to the [board](https://beta.galactique.org/#team?kind=channels&code=DOCK&view=board), [pages](https://beta.galactique.org/#team?kind=channels&code=DOCK&view=pages), [budget](https://beta.galactique.org/#team?kind=channels&code=DOCK&view=sheet) and [reports](https://beta.galactique.org/#team?kind=channels&code=DOCK&view=reports). Each link opens the requested view only when the current account can see it. An unavailable view falls back to Discussion or Inbox. Use the tabs in the same demo to keep your edits.
+
 ## From a delivery delay to a monthly report
 
 1. **Discussion** — In Dock rollout, choose **New message**. Enter “Delayed arrival” as the subject, write “The next truck is due at 11” and leave visibility on **Team only**. Post it. Reply with a proposed pickup time. Mute the thread to suppress its unread count.

@@ -18,7 +18,7 @@ Local Agent commands work in the demo. The shared beta requires manual approval 
 
 With Node.js 24.12 or newer and npm, run `npm ci` and `npm run portable`. Open the generated `Galactique.html` in Chrome or Edge for a persistent local workspace. To build the separate disposable Harbor demo, run `npm run demo` after the portable build. `node tests/harbor.mjs` exercises it in Chrome with the sandbox policy used by the public site.
 
-**Explore the product** · [Search the feature guide](docs/product/index.html) · [Browse tasks by team](docs/FEATURES.md)
+**Explore the product** · [Search all features](https://galactique.org/features.html) · [Downloadable guide](docs/product/index.html) · [Browse tasks by team](docs/FEATURES.md)
 
 **Release status** · The [Lightsail beta](https://beta.galactique.org) is available for synthetic data. See [sign-in and updates](docs/BETA.md) and [verification and open work](docs/STATUS.md) before using customer data.
 
@@ -155,7 +155,7 @@ The separate record Assist tab uses a templated handoff summary and term matches
 
 ## Keep the product guide current
 
-Update [workflow documentation](CONTRIBUTING.md#document-every-feature) with every feature change. Edit [the task catalog](docs/product/catalog.ts) and [workflow register](docs/enterprise/WORKFLOWS.md) as needed. Run `npm run docs` to regenerate and check the feature guide, workflow explorer and coverage ledger. The [coverage checks](tests/product-guide.test.ts) compare tasks with the register, built-in applications, guided forms, Team space and Company workflows. To refresh the illustrated PDF, edit [the overview](docs/product/brief.py) and run `python3 docs/product/brief.py` with ReportLab and the app dependencies installed.
+Update [workflow documentation](CONTRIBUTING.md#document-every-feature) with every feature change. Edit [the task catalog](docs/product/catalog.ts) and [workflow register](docs/enterprise/WORKFLOWS.md) as needed. Review the [homepage tour](site/render.ts) for each change. Run `npm run docs` to regenerate and check the homepage, searchable feature guides, workflow explorer and coverage ledger. Preview the static site with `python3 -m http.server 8080 --bind 127.0.0.1 --directory site` at [localhost](http://127.0.0.1:8080/). The [coverage checks](tests/product-guide.test.ts) compare tasks with the register, built-in applications, guided forms, Team space and Company workflows. To refresh the illustrated PDF, edit [the overview](docs/product/brief.py) and run `python3 docs/product/brief.py` with ReportLab and the app dependencies installed.
 
 ## Verify and rebuild
 
@@ -164,6 +164,7 @@ npm test
 npm run rehearse:company
 npm run portable
 npm run test:browser
+npm run test:home
 npm run scale
 npm run docs
 ```
