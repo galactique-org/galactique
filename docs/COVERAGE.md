@@ -251,7 +251,25 @@ Guide | Responsible group | Business outcome
 
 ## Business scope
 
-The [workflow register](enterprise/WORKFLOWS.md) describes 97 outcomes. The [offline explorer](enterprise/index.html) lets a reviewer select a pilot and export its requirements. Each row below points to a local test or implementation. A customer still needs to verify its own variants and exception paths.
+The [workflow register](enterprise/WORKFLOWS.md) describes 98 outcomes. The [offline explorer](enterprise/index.html) lets a reviewer select a pilot and export its requirements. Each row below points to a local test or implementation. A customer still needs to verify its own variants and exception paths.
+
+## What each workflow cites
+
+The register links one primary source per outcome. A browser scenario exercises selected user actions. A logic test checks rules or stored results. An implementation link identifies code to inspect. None of these counts measures usability or customer sign-off. See the [review](enterprise/REVIEW.md) and [checks](enterprise/CHECKS.md) for observed results and gaps.
+
+Area | Outcomes | Browser scenarios | Logic tests | Implementation only
+--- | --- | --- | --- | ---
+Cross-company journeys | 6 | — | X01, X02, X03, X04, X05, X06 | —
+Platform, agents and migration | 12 | P10 | P01, P02, P03, P04, P05, P06, P07, P08, P09, P11, P12 | —
+Service delivery and technology | 12 | — | S01, S02, S03, S04, S05, S06, S07, S08, S09, S10, S11, S12 | —
+Customer, sales and marketing | 14 | — | C01, C02, C03, C04, C05, C06, C07, C08, C09, C10, C11, C12, C13, C14 | —
+People and workforce | 16 | H12 | H01, H02, H03, H04, H05, H06, H07, H08, H09, H10, H11, H13, H14, H15, H16 | —
+Procurement and finance | 14 | — | F01, F02, F03, F04, F05, F06, F07, F08, F09, F10, F11, F12, F13, F14 | —
+Governance and delivery | 8 | — | G01, G02, G03, G04, G05, G06, G07, G08 | —
+Team collaboration and reporting | 9 | T01, T03, T04, T05, T06, T08, T09 | T02, T07 | —
+Other suites and industry workflows | 7 | — | B01, B02, B03, B04, B05, B06, B07 | —
+
+## Evidence by outcome
 
 ### Cross-company journeys
 
@@ -308,8 +326,8 @@ C03 | Maintain one customer across teams | Account steward | Partial | [tests/re
 C04 | Qualify and convert a lead | Sales representative | Partial | [tests/revenue.test.ts](../tests/revenue.test.ts)
 C05 | Manage a deal from qualification to win or loss | Account executive | Partial | [tests/revenue.test.ts](../tests/revenue.test.ts)
 C06 | Forecast bookings and manage quotas | Sales leader | Partial | [tests/revenue.test.ts](../tests/revenue.test.ts)
-C07 | Register and protect a partner deal | Channel manager | Partial | [shared/guides.ts](../shared/guides.ts)
-C08 | Honor consent across channels | Marketing operations | Partial | [shared/guides.ts](../shared/guides.ts)
+C07 | Register and protect a partner deal | Channel manager | Partial | [tests/guides.test.ts](../tests/guides.test.ts)
+C08 | Honor consent across channels | Marketing operations | Partial | [tests/guides.test.ts](../tests/guides.test.ts)
 C09 | Run and attribute a multistep campaign | Campaign manager | Partial | [tests/company-programs.test.ts](../tests/company-programs.test.ts)
 C10 | Configure and approve a complex quote | Sales operations | Partial | [tests/participants.test.ts](../tests/participants.test.ts)
 C11 | Fulfill, cancel and return an order | Order manager | Partial | [tests/participants.test.ts](../tests/participants.test.ts)
@@ -332,7 +350,7 @@ H08 | Approve and correct time worked | Time approver | Partial | [tests/timekee
 H09 | Publish staffing schedules and handle swaps | Shift manager | Partial | [tests/timekeeping.test.ts](../tests/timekeeping.test.ts)
 H10 | Manage enrollment and life events | Benefits specialist | Partial | [tests/company-people.test.ts](../tests/company-people.test.ts)
 H11 | Allocate and approve merit and bonuses | Compensation manager | Partial | [tests/company-people.test.ts](../tests/company-people.test.ts)
-H12 | Certify required training | Learning coordinator | Partial | [shared/guides.ts](../shared/guides.ts)
+H12 | Certify required training | Learning coordinator | Partial | [tests/response-browser.ts](../tests/response-browser.ts)
 H13 | Calibrate performance and plan succession | Talent lead | Partial | [tests/company-people.test.ts](../tests/company-people.test.ts)
 H14 | Reconcile headcount and hiring cost to budget | Workforce planner | Partial | [tests/hiring.test.ts](../tests/hiring.test.ts)
 H15 | Calculate, approve and settle pay | Payroll processor | Partial | [tests/company-people.test.ts](../tests/company-people.test.ts)
@@ -343,7 +361,7 @@ H16 | Correct prior pay and issue an off-cycle result | Payroll controller | Par
 ID | Workflow | Reviewer | Coverage | Evidence
 --- | --- | --- | --- | ---
 F01 | Onboard a supplier and approve profile changes | Procurement administrator | Partial | [tests/participants.test.ts](../tests/participants.test.ts)
-F02 | Run a competitive sourcing event | Sourcing manager | Partial | [shared/catalog.ts](../shared/catalog.ts)
+F02 | Run a competitive sourcing event | Sourcing manager | Partial | [tests/platform.test.ts](../tests/platform.test.ts)
 F03 | Requisition, approve and amend a purchase | Buyer | Partial | [tests/runtime.test.ts](../tests/runtime.test.ts)
 F04 | Partially receive, inspect and return goods | Receiving clerk | Partial | [tests/company-finance.test.ts](../tests/company-finance.test.ts)
 F05 | Match supplier bills and resolve exceptions | Accounts payable analyst | Partial | [tests/company-finance.test.ts](../tests/company-finance.test.ts)
@@ -362,26 +380,27 @@ F14 | Cost and bill project work | Project accountant | Partial | [tests/company
 ID | Workflow | Reviewer | Coverage | Evidence
 --- | --- | --- | --- | ---
 G01 | Fund and replan a project portfolio | Portfolio director | Partial | [tests/response.test.ts](../tests/response.test.ts)
-G02 | Test controls and close findings | Auditor | Partial | [shared/guides.ts](../shared/guides.ts)
-G03 | Assess a third party and approve an exception | Vendor risk lead | Partial | [shared/catalog.ts](../shared/catalog.ts)
+G02 | Test controls and close findings | Auditor | Partial | [tests/platform.test.ts](../tests/platform.test.ts)
+G03 | Assess a third party and approve an exception | Vendor risk lead | Partial | [tests/platform.test.ts](../tests/platform.test.ts)
 G04 | Exercise and recover a business service | Continuity manager | Partial | [tests/response.test.ts](../tests/response.test.ts)
-G05 | Coordinate a restricted security response | Incident coordinator | Partial | [shared/catalog.ts](../shared/catalog.ts)
-G06 | Negotiate and sign a contract | Legal operations | Partial | [shared/catalog.ts](../shared/catalog.ts)
+G05 | Coordinate a restricted security response | Incident coordinator | Partial | [tests/platform.test.ts](../tests/platform.test.ts)
+G06 | Negotiate and sign a contract | Legal operations | Partial | [tests/platform.test.ts](../tests/platform.test.ts)
 G07 | Plan and resolve a sprint | Delivery lead | Partial | [tests/team.test.ts](../tests/team.test.ts)
-G08 | Promote a release through protected environments | Release manager | Partial | [shared/guides.ts](../shared/guides.ts)
+G08 | Promote a release through protected environments | Release manager | Partial | [tests/guides.test.ts](../tests/guides.test.ts)
 
 ### Team collaboration and reporting
 
 ID | Workflow | Reviewer | Coverage | Evidence
 --- | --- | --- | --- | ---
-T01 | Follow a discussion and control guest access | Channel owner | Partial | [tests/team.test.ts](../tests/team.test.ts)
+T01 | Follow a discussion and control guest access | Channel owner | Partial | [tests/team-browser.mjs](../tests/team-browser.mjs)
 T02 | Bring an open backlog onto the board | Channel owner | Partial | [tests/team.test.ts](../tests/team.test.ts)
 T03 | Revise a shared page and recover earlier text | Document owner | Partial | [tests/team-shared.ts](../tests/team-shared.ts)
 T04 | Model a budget and check a workbook round trip | Budget owner | Partial | [tests/team-browser.mjs](../tests/team-browser.mjs)
-T05 | Receive and acknowledge internal mail | Mailbox delegate | Partial | [tests/team-mail.test.ts](../tests/team-mail.test.ts)
-T06 | Reschedule an occurrence and export the calendar | Meeting organizer | Partial | [tests/team.test.ts](../tests/team.test.ts)
+T05 | Receive and acknowledge internal mail | Mailbox delegate | Partial | [tests/team-browser.mjs](../tests/team-browser.mjs)
+T06 | Reschedule an occurrence and export the calendar | Meeting organizer | Partial | [tests/team-browser.mjs](../tests/team-browser.mjs)
 T07 | Sign off a monthly result and present the board | Report owner | Partial | [tests/customer.test.ts](../tests/customer.test.ts)
 T08 | Export an authorized copy of team work | Workspace owner | Partial | [tests/team-browser.mjs](../tests/team-browser.mjs)
+T09 | Calculate a shared worksheet | Team editor | Partial | [tests/team-browser.mjs](../tests/team-browser.mjs)
 
 ### Other suites and industry workflows
 
@@ -413,6 +432,6 @@ Account recovery | An enrolled local user exchanges a recovery code for a new si
 Protected content | Recover a protected note and file and rotate their keys. | Document coverage for ordinary fields, other attachments and backups. Rehearse a restore after rotation. | [workspace-browser.ts](../tests/workspace-browser.ts)
 Employment changes | Synchronize a managed roster and end old sessions on an access change. | Connect an authorized directory and reconcile join, move, departure and return with its source records. | [customer.test.ts](../tests/customer.test.ts)
 Portfolio access | Separate installations isolate plans and linked records. | Verify business-unit boundaries across lookups, reports and downloads within one installation. | [isolation.test.ts](../tests/isolation.test.ts)
-Team collaboration | Two signed-in editors can compare a conflicting revision and merge a draft. | Recover after a browser restart and test simultaneous changes with a representative team. | [team-shared.ts](../tests/team-shared.ts)
+Team collaboration | Two signed-in editors can merge a page conflict and recover a worksheet draft after a competing save. | Recover after a browser restart and test simultaneous changes with a representative team. | [team-shared.ts](../tests/team-shared.ts)
 Issue migration | Preview open tasks, link pages and check prerequisite order before retrying a batch. | Reconcile historical permissions, dependencies and completed work against an authorized export. | [team.test.ts](../tests/team.test.ts)
 Usage accounting | Count attempts and reported tokens even when a conversation is deleted. | Reconcile missing responses and hosting expenses with actual invoices before billing. | [trials.test.ts](../tests/trials.test.ts)

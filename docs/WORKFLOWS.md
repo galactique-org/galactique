@@ -17,18 +17,21 @@ Use [the feature guide](FEATURES.md#find-a-use-case) for the full menu. The [wor
 | X06 · Turn a delay into a decision | [Discussion → Create task](#from-a-message-to-a-decision) | The desk sees the task title. A team editor reviews and publishes the decision. |
 | G07 · Plan a sprint | [Board](enterprise/TEAM.md#from-a-delivery-delay-to-a-monthly-report) → **Start sprint** | Complete one of two committed tasks. Close the sprint and check that the remaining open task carries forward. |
 | T02 · Bring in open issues | [Board → Import backlog](enterprise/TEAM.md#import-an-open-backlog) | Import the sample CSV. Review it again for two matches and no new tasks. Check the prerequisite and download the issue map. |
-| T03 · Restore a shared page | [Pages](enterprise/TEAM.md#access-and-collaboration) → **Shift handoff checklist** | Restore an older revision as a new one. Try a Word draft or review an edit from a second account on a managed installation. |
+| T03 · Restore a shared page | [Pages](enterprise/TEAM.md#access-and-collaboration) → **Shift handoff checklist** | Format a heading, publish and restore an older revision as a new one. Try a Word draft or review an edit from a second account on a managed installation. |
+| T09 · Build a shared worksheet | [Sheets](enterprise/TEAM.md#work-with-a-grid) → A1 | Paste three rows and fill a formula down. Confirm the total is 38 before saving. |
 | T04 · Check a budget | [Budget](enterprise/TEAM.md#what-comes-out-of-the-workspace) | Multiply 8 by 12.25 and save. Reload the Excel or JSON export to check the formula. The CSV shows 98.00. |
 | T05 · Acknowledge shared mail | [Mail & calendar → Inbox](enterprise/TEAM.md#shared-mail-and-calendar) | Confirm receipt, load a plain email draft and move the internal message to Archive. No external delivery occurs. |
-| T06 · Change a weekly meeting | [Calendar](enterprise/TEAM.md#shared-mail-and-calendar) | Respond to the series, move one occurrence and cancel another. Verify the remaining dates in the calendar file. |
+| T06 · Change a weekly meeting | [Calendar](enterprise/TEAM.md#shared-mail-and-calendar) | Choose a time in Week, edit the series and move or cancel one occurrence. Verify the remaining dates in the calendar file. |
 | T07 · Review a month | [Reports](enterprise/TEAM.md#what-comes-out-of-the-workspace) | Sign off a UTC result, compare saved and current tasks and check the JSON. PowerPoint shows the current board and saved budget. |
 | T08 · Take a review copy | [Team space → Export](enterprise/TEAM.md#what-comes-out-of-the-workspace) | Inspect the ZIP for visible files and revisions. Use a database backup for recovery. |
 | P11 · Request a company instance | [Hosting guide](HOSTING.md) | The owner signs in with an email and passkey, verifies the request and queues a separate installation. The first company administrator invites team members to sign in at their company address. The demo remains anonymous. |
 | P12 · Estimate costs | [Agent studio → Monthly costs](#try-ai-and-check-monthly-costs) | Download an estimate with hosting, storage and reported AI usage. Check the missing counts. |
 
+Press **Command K** or **Ctrl K** in the workspace to open search. Try “Calendar”, “Sheets”, “Pages” or the name of a guided workflow. Choose the matching destination. Internal accounts see Team space shortcuts. Guided forms depend on your model permissions.
+
 ## From a message to a decision
 
-1. Start in [Dock rollout](https://beta.galactique.org/#team?kind=channels&code=DOCK) as admin. In **Discussion**, choose **New message**. Post “Delayed arrival” with “The next truck arrives at 11” and keep **Team only**. Reply with a pickup time.
+1. Start in [Dock rollout](https://beta.galactique.org/#team?kind=channels&code=DOCK) as admin. In **Discussion**, choose **New message**. Post “Delayed arrival” with “The next truck arrives at 11” and keep **Team only**. Choose **Reply in thread** and suggest a pickup time.
 2. Choose **Create task** on the post. Enter “Confirm delivery date”. A task may reach someone outside this space. Leave private details in the thread.
 3. Open **Board → Start sprint**, enter a name and choose **Begin sprint**. Add the task to the sprint, then **Start work → Complete task**. Check the progress against committed tasks.
 4. Choose **Write decision → Draft from task**. Enter “Delivery policy” as the page title, edit the draft and choose **Publish decision**. Find the page under **Pages** and the completion under **Reports**. This path works with local commands.

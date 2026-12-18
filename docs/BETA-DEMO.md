@@ -15,7 +15,7 @@ Use the same tab for each step. The examples describe the initial state. Some of
 
 ## Work together in Team space
 
-Open [Dock rollout](https://beta.galactique.org/#team?kind=channels&code=DOCK) as admin. Create a task from “Dock 4 pickup hours”, then open **Board**, start the work and complete it. Write a decision and check **Reports**. Stay in the same tab to try **demo.sam** as a guest. The [walkthrough](enterprise/TEAM.md) also covers pages, budget formulas, exports and the internal mailbox.
+Open [Dock rollout](https://beta.galactique.org/#team?kind=channels&code=DOCK) as admin. Create a task from “Dock 4 pickup hours”, then open **Board**, start the work and complete it. Write a decision and check **Reports**. Choose **Sheets** to paste a table or **Pages** to format a handoff. Switch to **Mail & calendar** for the shared inbox and weekly schedule. In the same tab, try **demo.sam** as a guest and check that private work stays hidden. The [walkthrough](enterprise/TEAM.md) includes sample values, exports and retry steps.
 
 To try the latest features in a fresh tab, choose a [workflow by outcome](WORKFLOWS.md#choose-a-workflow). The [decision walkthrough](WORKFLOWS.md#from-a-message-to-a-decision) uses a private discussion and a task. The [cost exercise](WORKFLOWS.md#try-ai-and-check-monthly-costs) uses fictional amounts and no live AI.
 

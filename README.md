@@ -12,7 +12,7 @@ For your company, request a dedicated address, server and database. After verifi
 
 ## Try Team space
 
-[Open Dock rollout](https://beta.galactique.org/#team?kind=channels&code=DOCK). Turn a message into a task, put it in a sprint, record a decision and open the result in a monthly report. You can also edit a budget, export Word, Excel and PowerPoint files, or switch to a shared inbox and calendar. Follow the [Team space walkthrough](docs/enterprise/TEAM.md) to bring in a backlog, Word paragraphs, a single Excel budget or a plain text email. [See what was tested](docs/enterprise/CHECKS.md) and try the monthly cost estimate in Agent studio.
+[Open Dock rollout](https://beta.galactique.org/#team?kind=channels&code=DOCK). Turn a message into a task, put it in a sprint, record a decision and open the result in a monthly report. Format a page, paste a table into Sheets or model shipping costs in Budget. In Mail & calendar, read the shared inbox or pick an hour on the weekly calendar. Follow the [Team space walkthrough](docs/enterprise/TEAM.md) to bring in a backlog, Word paragraphs, a single Excel budget or a plain text email. [See what was tested](docs/enterprise/CHECKS.md) and try the monthly cost estimate in Agent studio.
 
 ## Quick start
 
@@ -22,7 +22,7 @@ With Node.js 24.12 or newer and npm, run `npm ci` and `npm run portable`. Open t
 
 **Release status** · The [Lightsail beta](https://beta.galactique.org) is available for synthetic data. See [sign-in and updates](docs/BETA.md) and [verification and open work](docs/STATUS.md) before using customer data.
 
-[New workflows and role guide](docs/WORKFLOWS.md) · [Product participants](docs/PARTICIPATION.md) · [Lightsail deployment](docs/DEPLOYMENT.md) · [Agent and API](docs/API.md) · [Coverage ledger](docs/COVERAGE.md) · [Project evidence](docs/REFERENCES.md) · [Contributing](CONTRIBUTING.md)
+[New workflows and role guide](docs/WORKFLOWS.md) · [Product participants](docs/PARTICIPATION.md) · [Lightsail deployment](docs/DEPLOYMENT.md) · [Agent and API](docs/API.md) · [Workflow review](docs/enterprise/REVIEW.md) · [Coverage ledger](docs/COVERAGE.md) · [Project evidence](docs/REFERENCES.md) · [Contributing](CONTRIBUTING.md)
 
 **Enterprise roadmap** · [Collaboration, office tools and analytics](docs/enterprise/ROADMAP.md) · [Foundation assessment and proposed build order](docs/enterprise/README.md) · [Explore workflows and export a pilot scope](docs/enterprise/index.html) · [Migration and acceptance plan](docs/enterprise/MIGRATION.md). These are planning materials for future releases.
 

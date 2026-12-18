@@ -306,3 +306,150 @@ test('Concurrent replies and retried commands in a full 250-message import retai
   await send(alex, 'revoke', { name: ada })
   await assert.rejects(get(ada), /unavailable/)
 })
+
+import { worksheet, worksheetCSV } from '../shared/team-sheet.ts'
+import { occurrences } from '../shared/team.ts'
+import { openDocument, pageText } from '../shared/team-document.ts'
+import { wordPage } from '../src/team-office.ts'
+import Zip from 'jszip'
+
+test('Worksheets evaluate rectangular ranges, skip labels and blanks, and reject invalid or cyclic references', () => {
+  const values = {
+    A1: 'Item',
+    B1: 'Units',
+    A2: 'Pins',
+    B2: '2',
+    C2: '3',
+    C3: '4',
+    D4: '=SUM(A1:C3)',
+    E4: '=COUNT(A1:C3)',
+    F4: '=AVERAGE(A1:C3)',
+    G4: '=MAX(B2:C3)-MIN(B2:C3)',
+    H4: '=F4/7',
+    L100: '=D4+1',
+  }
+  const { results } = worksheet(values)
+  assert.deepEqual(results, { B2: 2, C2: 3, C3: 4, D4: 9, E4: 3, F4: 3, G4: 2, H4: 0.428571, L100: 10 })
+  assert.match(worksheetCSV({ A1: '@sample', B1: '=4+5' }), /"'@sample",9/)
+  for (const cells of [
+    { M2: '12' },
+    { A101: '4' },
+    { A1: '=B1', B1: '=SUM(A1:A3)' },
+    { A1: '=SUM(A1:M4)' },
+    { A1: '=1/0' },
+    { B2: '=AVERAGE(A1:A4)' },
+    { C4: '=A2+1', A2: 'label' },
+    { A1: [] },
+    { A1: 'a'.repeat(251) },
+  ]) {
+    assert.throws(() => worksheet(cells))
+  }
+})
+test('A saved worksheet and reactions respect roles, stale revisions and retries', async (t) => {
+  const { send, get, post } = await fixture(t)
+  await post('HELLO', 'Message', 'Guests')
+  await send(alex, 'delegate', { name: other, role: 'Reader' })
+  await send(alex, 'delegate', { name: sam, role: 'Guest' })
+  const body = { base: '0', cells: JSON.stringify({ A1: 'Private rate', B1: '=2+5' }) }
+  const token = crypto.randomUUID(),
+    version = (await get()).version
+  await send(alex, 'worksheet', body, version, token)
+  await send(alex, 'worksheet', body, version, token)
+  assert.equal((await get(other)).worksheet?.version, 1)
+  assert.equal((await get(other)).worksheet?.cells.B1, '=2+5')
+  await assert.rejects(send(alex, 'worksheet', body), /changed/)
+  await assert.rejects(send(other, 'worksheet', { ...body, base: '1' }), /unavailable/)
+  await assert.rejects(send(alex, 'worksheet', { base: '1', cells: '{"A1":"=A1"}' }), /Circular/)
+  const reaction = { item: 'HELLO', symbol: '👍' }
+  await send(other, 'react', reaction)
+  assert.deepEqual((await get()).items[0].reactions, [{ name: other, symbol: '👍' }])
+  await assert.rejects(send(sam, 'react', reaction), /unavailable/)
+  assert.doesNotMatch(JSON.stringify(await get(sam)), /Private rate|reactions|worksheet/)
+  await send(other, 'react', reaction)
+  assert.deepEqual((await get()).items[0].reactions, [])
+})
+test('Formatted pages keep suggestions, search text, restore and Word output consistent', async (t) => {
+  const { send, get, post } = await fixture(t)
+  await post('PLAN', 'Document', 'Guests')
+  await send(alex, 'delegate', { name: other, role: 'Reader' })
+  await send(alex, 'delegate', { name: sam, role: 'Guest' })
+  const rich = JSON.stringify({
+    type: 'doc',
+    content: [
+      {
+        type: 'heading',
+        attrs: { level: 2 },
+        content: [{ type: 'text', marks: [{ type: 'strong' }], text: 'Daily <plan>' }],
+      },
+    ],
+  })
+  const change = { item: 'PLAN', text: 'Daily <plan>', rich, base: '1' }
+  for (const bad of [
+    { text: 'Other' },
+    { rich: rich.replace('strong', 'script') },
+    { rich: rich.replace('"level":2', '"level":9') },
+  ]) {
+    await assert.rejects(send(alex, 'publish', { ...change, ...bad }), /formatting/)
+  }
+  await send(other, 'propose', change)
+  assert.doesNotMatch(JSON.stringify(await get(sam)), /Daily/)
+  const id = (await get()).items[0].proposals[0].id
+  await send(alex, 'review', { id, item: 'PLAN', choice: 'Accept' })
+  await send(alex, 'publish', { text: 'Replacement', item: 'PLAN', base: '2' })
+  await send(alex, 'restore', { revision: '2', item: 'PLAN', base: '3' })
+  const guest = (await get(sam)).items[0].history
+  assert.equal(guest.length, 1)
+  const doc = openDocument(guest[0])
+  assert.equal(pageText(doc), change.text)
+  assert.equal(doc.firstChild?.type.name, 'heading')
+  const zip = await Zip.loadAsync(await wordPage('Plan', guest[0]))
+  assert.match(await zip.file('word/document.xml')!.async('text'), /<w:b\/>.*Daily &lt;plan&gt;/)
+})
+test('Timed meetings reject invalid times and keep their original identity across moves and cancellations', async (t) => {
+  const { send, get } = await fixture(t, 'mail')
+  const meeting = {
+    id: 'TIMED',
+    title: 'Dispatch',
+    date: '2027-04-30',
+    weeks: '3',
+    text: 'Collect kits',
+    audience: 'Team',
+    startTime: '09:00',
+    endTime: '09:45',
+  }
+  for (const endTime of ['', '09:00', '08:59', '24:00', '10:60'])
+    await assert.rejects(send(alex, 'meeting', { ...meeting, endTime }), /end time/)
+  await send(alex, 'meeting', meeting)
+  await send(alex, 'move', { item: 'TIMED', occurrence: '2027-05-07', moved: '2027-05-09' })
+  await send(alex, 'move', { item: 'TIMED', occurrence: '2027-05-14', moved: '' })
+  const item = (await get()).items[0]
+  assert.equal(item.startTime, '09:00')
+  assert.deepEqual(
+    occurrences(item).map((e) => [e.original, e.date]),
+    [
+      ['2027-04-30', '2027-04-30'],
+      ['2027-05-07', '2027-05-09'],
+      ['2027-05-14', undefined],
+    ],
+  )
+  await send(alex, 'delegate', { name: other, role: 'Reader' })
+  await send(other, 'rsvp', { item: 'TIMED', response: 'Accepted' })
+  const update = {
+    item: 'TIMED',
+    base: '1',
+    title: 'Revised dispatch',
+    text: 'New time',
+    startTime: '11:00',
+    endTime: '11:30',
+  }
+  await assert.rejects(send(other, 'editMeeting', update), /unavailable/)
+  await send(alex, 'editMeeting', update)
+  await assert.rejects(send(alex, 'editMeeting', update), /Meeting changed/)
+  const revised = (await get()).items[0]
+  assert.deepEqual(revised.responses, [])
+  assert.equal(revised.startTime, '11:00')
+  assert.deepEqual(
+    occurrences(revised).map((e) => e.date),
+    ['2027-04-30', '2027-05-09', undefined],
+  )
+})

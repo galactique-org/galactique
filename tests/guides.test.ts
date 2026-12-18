@@ -73,6 +73,26 @@ for (const [key, g] of Object.entries(guides))
     }
     assert.match(guideBlocker(key, s.states.at(-1)!, { ...f, ...changes }), reason)
   })
+test('C07 · Only active, unexpired partner registrations allow a linked opportunity', async () => {
+  const fields: Item['fields'] = { ...example('partner'), Account: (await create('account')).id }
+  for (const until of [fields['Valid until'], '2001-01-01']) {
+    const row = await create('partner', { ...fields, 'Valid until': until })
+    const lead = () => api('records/opportunity', { title: 'Kits', parent: row.id })
+    const review = await change(await change(row, 'Submitted'), 'Review')
+    await assert.rejects(lead(), /unexpired/)
+    await patch(review, { decision: 'Approved' })
+    if (until === '2001-01-01') await assert.rejects(lead(), /unexpired/)
+    else assert.equal((await lead()).parent, row.id)
+  }
+})
+test('C08 · A declined permission or a stop request prevents proceeding with scheduled outreach', async () => {
+  const fields = { ...example('outreach'), Account: (await create('account')).id }
+  const denied = await create('outreach', { ...fields, Permission: 'Declined' })
+  await assert.rejects(change(denied, 'Scheduled'), /permission/)
+  const stopped = await create('outreach', { ...fields, 'First outcome': 'Stop' })
+  const planned = await change(stopped, 'Scheduled')
+  await assert.rejects(change(planned, 'Contacted'), /stop request/)
+})
 test('Scorecard, cloud savings, bandwidth contract and trial metrics use the entered values', () => {
   assert.deepEqual(guideMetrics('assessment', example('assessment')), {
     'Weighted score': '82%',

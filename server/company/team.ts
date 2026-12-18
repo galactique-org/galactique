@@ -5,8 +5,19 @@ import { mayWork } from '../../shared/model.ts'
 import type { WorkItem, Ticket, RSVP, Report } from '../../shared/team.ts'
 import { monthlyTasks } from '../../shared/team.ts'
 import { backlog } from '../../shared/backlog.ts'
+import { checkedDocument } from '../../shared/team-document.ts'
+import { worksheet } from '../../shared/team-sheet.ts'
 import { budget } from '../../shared/team-sheet.ts'
 import { fingerprint } from '../../shared/staging.ts'
+
+export const pageFormat = { ...f('rich', 'Page formatting', 'notes'), optional: true, maxLength: 128000 }
+export function readFormat(v: Record<string, string>) {
+  try {
+    return checkedDocument(v.text, v.rich)
+  } catch {
+    check(false, 'Check the page formatting and text.')
+  }
+}
 
 export async function attest(
   month: string,
@@ -80,6 +91,7 @@ export async function extendTeam(
       task,
       decisionFor,
       history: !guest && type === 'Document' ? history : [history.at(-1)!],
+      reactions: guest ? undefined : item.reactions,
       muted,
       replies,
       unread: muted ? 0 : replies.slice(count).filter((r) => r.author !== actor).length,
@@ -88,6 +100,9 @@ export async function extendTeam(
         ? {
             startsOn: item.history[0].date,
             calendar: calendar(item),
+            meetingVersion: edit ? item.history.length : undefined,
+            startTime: item.startTime,
+            endTime: item.endTime,
             weeks: item.weeks,
             exceptions: item.exceptions,
             responses: guest ? undefined : item.responses || [],
@@ -117,7 +132,11 @@ export async function extendTeam(
     canPlan: plans,
     ...(owner ? { members: s.members } : {}),
     ...(!guest
-      ? { budget: current ? budget(current.rows) : undefined, sheetVersion: s.sheets?.length || 0 }
+      ? {
+          worksheet: s.worksheet,
+          budget: current ? budget(current.rows) : undefined,
+          sheetVersion: s.sheets?.length || 0,
+        }
       : {}),
     ...(plans
       ? {
@@ -166,36 +185,53 @@ export async function extendTeam(
       }),
     )
   }
+  const messages = visible.filter((i) => i.type === 'Message')
+  if (messages.length)
+    p.actions.push(
+      act(
+        'react',
+        'React to message',
+        [list(messages), select('symbol', 'Reaction', ['👍', '❤️', '🎉', '👀', '✅'])],
+        (v) => {
+          const item = itemBy(v.item)
+          const current = item.reactions || []
+          const remaining = current.filter((r) => r.name !== actor || r.symbol !== v.symbol)
+          if (remaining.length === current.length) remaining.push({ name: actor, symbol: v.symbol })
+          item.reactions = remaining
+        },
+      ),
+    )
   const docs = visible.filter((i) => i.type === 'Document')
   if (docs.length) {
     p.actions.push(
-      act('propose', 'Suggest a change', [list(docs), base, text], (v) => {
+      act('propose', 'Suggest a change', [list(docs), base, text, pageFormat], (v) => {
         const item = itemBy(v.item)
         check(qty(v.base) === item.history.length, 'Page changed. Compare the latest revision.', 409)
         ;(item.proposals ??= []).push({
           author: actor,
           at: now(),
           base: +v.base,
+          rich: readFormat(v),
           text: v.text,
           id: crypto.randomUUID(),
         })
       }),
     )
     if (edit) {
-      function revise(item: Entry, n: number, text: string, file?: string) {
+      function revise(item: Entry, n: number, text: string, file?: string, rich?: string) {
         check(item.history.length === n, 'Page changed. Compare the latest revision.', 409)
-        item.history.push({ author: actor, date: today, text, file })
+        item.history.push({ author: actor, date: today, text, file, rich })
       }
       p.actions.push(
-        act('publish', 'Publish revision', [list(docs), base, text], (v) => {
+        act('publish', 'Publish revision', [list(docs), base, text, pageFormat], (v) => {
           const item = itemBy(v.item)
-          revise(item, qty(v.base), v.text, item.history.at(-1)!.file)
+          revise(item, qty(v.base), v.text, item.history.at(-1)!.file, readFormat(v))
         }),
         act('restore', 'Restore revision', [list(docs), base, integer('revision', 'Revision')], (v) => {
           const item = itemBy(v.item),
             rev = item.history[qty(v.revision) - 1]
           check(rev, 'Choose an existing revision')
-          revise(item, qty(v.base), rev.text, rev.file)
+          revise(item, qty(v.base), rev.text, rev.file, rev.rich)
         }),
         act(
           'review',
@@ -206,7 +242,7 @@ export async function extendTeam(
               proposal = item.proposals?.find((r) => r.id === v.id)
             check(proposal, 'Suggestion already reviewed', 409)
             if (v.choice === 'Accept')
-              revise(item, proposal.base, proposal.text, item.history.at(-1)!.file)
+              revise(item, proposal.base, proposal.text, item.history.at(-1)!.file, proposal.rich)
             item.proposals = item.proposals!.filter((r) => r !== proposal)
           },
         ),
@@ -251,6 +287,24 @@ export async function extendTeam(
       ),
     )
   p.actions.push(
+    act(
+      'worksheet',
+      'Save worksheet',
+      [{ ...f('cells', 'Cells', 'notes'), maxLength: 64000 }, base],
+      (v) => {
+        check(
+          +v.base === (s.worksheet?.version || 0),
+          'The worksheet changed. Check the latest values.',
+          409,
+        )
+        try {
+          const { cells } = worksheet(JSON.parse(v.cells))
+          s.worksheet = { cells, version: +v.base + 1 }
+        } catch (e) {
+          check(false, e instanceof Error ? e.message : 'Check the worksheet')
+        }
+      },
+    ),
     act('sheet', 'Save budget', [f('rows', 'Rows', 'notes'), base], (v) => {
       check(+v.base === (s.sheets?.length || 0), 'The budget changed. Check the latest values.', 409)
       try {

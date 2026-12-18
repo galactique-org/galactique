@@ -52,8 +52,11 @@ export const tour = [
     route: dock,
     title: 'Turn a conversation into a task.',
     copy: 'Create a task from a channel message and give the service desk a clear title. The discussion and its files stay with the original team.',
-    features: ['Track replies and mute busy threads', 'Share an inbox and manage a team calendar'],
-    alt: 'Team discussion with a shared message and the option to create a task',
+    features: [
+      'Reply in threads and react to messages',
+      'Read shared mail and plan meetings by day or week',
+    ],
+    alt: 'A channel conversation with a task, a reaction and a reply in the thread',
   },
   {
     id: 'board',
@@ -74,12 +77,12 @@ export const tour = [
     icon: FileText,
     route: dock + '&view=pages',
     title: 'Keep decisions with the work.',
-    copy: 'Turn a completed task into a draft decision. Teammates can suggest changes and compare revisions before an editor publishes the page.',
+    copy: 'Turn a completed task into a draft decision. Use headings, lists and highlights. Review suggestions and compare revisions before publishing.',
     features: [
       'Import Word paragraphs and export a copy',
       'Restore a previous version without losing history',
     ],
-    alt: 'A published delivery policy linked to its completed task',
+    alt: 'Editing a handoff page with formatting controls and revision history',
   },
   {
     id: 'budget',
@@ -87,9 +90,9 @@ export const tour = [
     icon: Sheet,
     route: dock + '&view=sheet',
     title: 'Build a budget together.',
-    copy: 'Model quantities, rates and totals with a shared budget sheet. Review changes before replacing the saved version.',
+    copy: 'Paste quantities and rates together to see costs update. Use Sheets for a separate table of text, numbers and formulas.',
     features: [
-      'Use formulas and charts to compare costs',
+      'Fill formulas down and undo a change',
       'Import a single Excel sheet or export CSV values',
     ],
     alt: 'A shipping budget with quantities, rates and calculated totals',

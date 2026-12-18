@@ -75,7 +75,7 @@
 }
 .tsRoom {
   margin-top: 14px;
-  overflow: hidden;
+  overflow: clip;
 }
 .ts .tsTop {
   padding: 21px 24px 12px;
@@ -384,47 +384,6 @@
   background: var(--blue);
   border-radius: 4px;
 }
-.ts .tsGridWrap {
-  overflow: auto;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-}
-.ts .tsGrid {
-  min-width: 590px;
-  width: 100%;
-  border-collapse: collapse;
-}
-.ts .tsGrid th,
-.ts .tsGrid td {
-  padding: 6px;
-  border: 1px solid var(--line);
-  text-align: left;
-}
-.ts .tsGrid th {
-  font-size: 12px;
-  color: #43577b;
-  background: #f4f7fd;
-}
-.ts .tsGrid td {
-  padding: 2px;
-}
-.ts .tsGrid td:nth-child(2) {
-  width: 30%;
-}
-.ts .tsGrid td:last-child {
-  text-align: right;
-  padding-inline: 10px;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-.ts .tsGrid input {
-  border-color: transparent;
-  border-radius: 3px;
-  padding: 6px;
-}
-.ts .tsGrid input:focus {
-  border-color: var(--blue);
-}
 .ts .tsBody input[type='month'] {
   max-width: 185px;
 }
@@ -473,9 +432,6 @@
   }
   .ts .tsActions .tsAttach {
     width: 100%;
-  }
-  .ts .tsGridWrap {
-    max-width: 100%;
   }
   .ts .tsPost .tsInline {
     flex-basis: 100%;

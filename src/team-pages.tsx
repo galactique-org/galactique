@@ -2,14 +2,18 @@ import { useState } from 'react'
 import { FileText, Plus, Search, History } from 'lucide-react'
 import { wordPage } from './team-office'
 import { useApp, download } from './common'
-import { Compose, FileLink, TaskLink, Thread } from './team'
-import { useTeam } from './team-context'
+import { FileLink, TaskLink, Thread } from './team'
+import { Attach, fileBytes } from './team-compose'
+import { readWord } from './team-import'
+import { Paper, validPage } from './team-editor'
+import type { Content } from './team-editor'
+import { useTeam, useRoomDraft, localCode } from './team-context'
 import type { WorkItem } from '../shared/team'
 
 export function Pages({ id, select }: { id: string; select: (id: string) => void }) {
   const { team } = useTeam()
   const [find, search] = useState('')
-  const [creating, toggle] = useState(false)
+  const [creating, toggle] = useRoomDraft('creating', false)
   const docs = team.items.filter(
     (i) =>
       i.type === 'Document' &&
@@ -54,8 +58,7 @@ export function Pages({ id, select }: { id: string; select: (id: string) => void
         ))}
       </div>
       {creating ? (
-        <Compose
-          type="Document"
+        <NewPage
           done={(code) => {
             toggle(false)
             search('')
@@ -73,7 +76,11 @@ export function Pages({ id, select }: { id: string; select: (id: string) => void
 function Page({ doc }: { doc: WorkItem }) {
   const { send, team, fresh } = useTeam()
   const { show, notify } = useApp()
-  const [draft, write] = useState<{ text: string; base: number; suggestion: boolean }>()
+  const [draft, write] = useRoomDraft<(Content & { base: number; suggestion: boolean }) | undefined>(
+    'edit:' + doc.id,
+    undefined,
+  )
+  const [posting, wait] = useState(false)
   const [revision, pick] = useState(0)
   const history = doc.history,
     current = history.length
@@ -102,6 +109,7 @@ function Page({ doc }: { doc: WorkItem }) {
           <>
             <History size={15} />
             <select
+              disabled={!!draft}
               aria-label="Revision"
               value={selected}
               onChange={(e) => pick(+e.target.value === current ? 0 : +e.target.value)}
@@ -117,6 +125,7 @@ function Page({ doc }: { doc: WorkItem }) {
         )}
         <FileLink hash={rev.file} />
         <button
+          disabled={!!draft}
           className="link"
           onClick={async () => {
             try {
@@ -136,14 +145,16 @@ function Page({ doc }: { doc: WorkItem }) {
           Export Word
         </button>
       </div>
-      <p className="tsPageText">{rev.text}</p>
+
       {!guest && !draft && (
         <div className="row wrap">
           {team.canEdit &&
             (selected === current ? (
               <button
                 className="btn primary"
-                onClick={() => write({ text: rev.text, base: current, suggestion: false })}
+                onClick={() =>
+                  write({ text: rev.text, rich: rev.rich, base: current, suggestion: false })
+                }
               >
                 Edit page
               </button>
@@ -167,7 +178,7 @@ function Page({ doc }: { doc: WorkItem }) {
           {selected === current && (
             <button
               className="btn"
-              onClick={() => write({ text: rev.text, base: current, suggestion: true })}
+              onClick={() => write({ text: rev.text, rich: rev.rich, base: current, suggestion: true })}
             >
               Suggest a change
             </button>
@@ -175,28 +186,32 @@ function Page({ doc }: { doc: WorkItem }) {
           <TaskLink item={doc} />
         </div>
       )}
+      {!draft && <Paper value={rev} />}
       {draft && (
         <form
           className="stack"
           onSubmit={async (e) => {
             e.preventDefault()
+            if (stale || posting || !validPage(draft)) return
+            wait(true)
             if (
-              !stale &&
-              (await send(draft.suggestion ? 'propose' : 'publish', {
+              await send(draft.suggestion ? 'propose' : 'publish', {
                 item: doc.id,
                 text: draft.text,
+                rich: draft.rich || '',
                 base: String(draft.base),
-              }))
+              })
             ) {
               write(undefined)
               pick(0)
             }
+            wait(false)
           }}
         >
           {stale && (
             <div className="tsWarn">
               <strong>Another revision was published.</strong>
-              <p>{history.at(-1)!.text}</p>
+              <Paper value={history.at(-1)!} />
               <button
                 type="button"
                 className="link"
@@ -209,18 +224,18 @@ function Page({ doc }: { doc: WorkItem }) {
               </button>
             </div>
           )}
-          <label>
-            Your draft · based on revision {draft.base}
-            <textarea
-              value={draft.text}
-              maxLength={8000}
-              required
-              rows={10}
-              onChange={(e) => write({ ...draft, text: e.target.value })}
-            />
-          </label>
+          <small>Your draft · based on revision {draft.base} · Unpublished</small>
+          <Paper
+            value={draft}
+            label="Your draft"
+            locked={posting}
+            change={(value) => write({ ...draft, ...value })}
+          />
+          {!validPage(draft) && (
+            <p role="alert">Use 1–8,000 characters and reduce extensive formatting.</p>
+          )}
           <div className="row wrap">
-            <button className="btn primary" disabled={!!stale}>
+            <button className="btn primary" disabled={posting || !!stale || !validPage(draft)}>
               {draft.suggestion ? 'Send suggestion' : 'Publish revision'}
             </button>
             <button type="button" className="link" onClick={() => write(undefined)}>
@@ -234,7 +249,7 @@ function Page({ doc }: { doc: WorkItem }) {
           <strong>
             Suggestion from {r.author} · revision {r.base}
           </strong>
-          <p>{r.text}</p>
+          <Paper value={r} />
           {team.canEdit && (
             <div className="row wrap">
               {r.base === current ? (
@@ -259,5 +274,101 @@ function Page({ doc }: { doc: WorkItem }) {
       ))}
       <Thread item={doc} />
     </article>
+  )
+}
+
+type NewDraft = Content & { title: string; file?: File; audience: string; id: string }
+function NewPage({ done }: { done: (id: string) => void }) {
+  const { send } = useTeam()
+  const { notify } = useApp()
+  const [busy, wait] = useState(false)
+  const [version, reset] = useState(0)
+  const [id] = useState(() => localCode())
+  const [saved, set] = useRoomDraft<NewDraft | undefined>('newPage', undefined)
+  const draft = saved || { text: '', title: '', id, audience: 'Team' }
+  const patch = (values: Partial<NewDraft>) => set({ ...draft, ...values })
+  return (
+    <form
+      className="stack"
+      onSubmit={async (e) => {
+        e.preventDefault()
+        if (busy || !validPage(draft)) return
+        wait(true)
+        try {
+          const { file, ...values } = draft
+          if (await send('post', { type: 'Document', ...values, ...(await fileBytes(file)) })) {
+            set(undefined)
+            done(draft.id)
+          }
+        } catch (err) {
+          notify((err as Error).message, true)
+        } finally {
+          wait(false)
+        }
+      }}
+    >
+      <input
+        required
+        className="tpTitle"
+        name="title"
+        aria-label="Subject"
+        placeholder="Untitled page"
+        maxLength={180}
+        disabled={busy}
+        value={draft.title}
+        onChange={(e) => patch({ title: e.target.value })}
+      />
+      <div className="tsLine">
+        <label className="btn thin tsUpload">
+          Load Word paragraphs
+          <input
+            type="file"
+            accept=".docx"
+            disabled={busy}
+            onChange={async (e) => {
+              const file = e.target.files?.[0]
+              e.target.value = ''
+              if (!file) return
+              if (draft.text) return notify('Clear the body first to protect your draft.', true)
+              wait(true)
+              try {
+                const text = await readWord(file)
+                patch({
+                  text,
+                  rich: '',
+                  title: draft.title || file.name.replace(/\.docx$/i, '').slice(0, 180),
+                })
+                reset(version + 1)
+                notify('Loaded as text. Check the title and body before sharing.')
+              } catch (err) {
+                notify((err as Error).message, true)
+              } finally {
+                wait(false)
+              }
+            }}
+          />
+        </label>
+        <small>Only paragraph text is imported.</small>
+      </div>
+      <Paper key={version} value={draft} change={patch} locked={busy} />
+      {!validPage(draft) && draft.text.length > 0 && (
+        <p role="alert">Use 1–8,000 characters and reduce extensive formatting.</p>
+      )}
+      <div className="tsActions">
+        <select
+          aria-label="Post visibility"
+          disabled={busy}
+          value={draft.audience}
+          onChange={(e) => patch({ audience: e.target.value })}
+        >
+          <option value="Team">Team only</option>
+          <option value="Guests">Include guests</option>
+        </select>
+        <Attach file={draft.file} select={(file) => patch({ file })} />
+        <button className="btn primary" disabled={busy || !validPage(draft)}>
+          Create page
+        </button>
+      </div>
+    </form>
   )
 }

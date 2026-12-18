@@ -22,7 +22,7 @@ import {
   select,
 } from './core.ts'
 import type { Context } from './core.ts'
-import { extendTeam } from './team.ts'
+import { extendTeam, pageFormat, readFormat } from './team.ts'
 import type {
   Reply,
   Suggestion,
@@ -54,16 +54,19 @@ const entry = z.strictObject({
     .optional(),
 })
 const manifest = z.array(entry).min(1).max(250)
-type Revision = Omit<z.infer<typeof revision>, 'bytes'> & { file?: string }
+type Revision = import('../../shared/team.ts').Revision
 export type Entry = Omit<z.infer<typeof entry>, 'history'> & {
   history: Revision[]
   backlog?: { key: string; requires: string[]; signature: string; position: number }
   source?: string
   removed?: string
   task?: string
+  startTime?: string
+  endTime?: string
   decisionFor?: string
   replies?: Reply[]
   proposals?: Suggestion[]
+  reactions?: { name: string; symbol: string }[]
   mutes?: string[]
   seen?: { name: string; count: number }[]
   responses?: Invite[]
@@ -75,6 +78,7 @@ export type Space = {
   reviews?: Review[]
   reports?: Report[]
   metric?: string
+  worksheet?: import('../../shared/team.ts').TeamView['worksheet']
   sheets?: SheetRevision[]
   schedule?: boolean
   lastReviewMonth?: string
@@ -115,12 +119,23 @@ function calendar(item: Entry, validateDates = false) {
       'That date is already in the series. Choose another date or cancel the other occurrence.',
     )
   }
-  return dates
-    .map((date) => {
-      const e = exceptions.find((e) => e.occurrence === date)
-      return e ? date + ' → ' + (e.moved || 'Canceled') : date
-    })
-    .join(' · ')
+  return (
+    (item.startTime ? item.startTime + '–' + item.endTime + ' UTC · ' : '') +
+    dates
+      .map((date) => {
+        const e = exceptions.find((e) => e.occurrence === date)
+        return e ? date + ' → ' + (e.moved || 'Canceled') : date
+      })
+      .join(' · ')
+  )
+}
+function checkTime(v: Record<string, string>) {
+  const time = /^([01]\d|2[0-3]):[0-5]\d$/
+  check(
+    (!v.startTime && !v.endTime) ||
+      (time.test(v.startTime) && time.test(v.endTime) && v.startTime < v.endTime),
+    'Choose an end time after the start on the same UTC day.',
+  )
 }
 const file = optional(f('bytes', 'Attachment up to 375 KB', 'file'))
 const content = f('text', 'Content', 'notes')
@@ -216,7 +231,15 @@ function space(channel: boolean) {
             act(
               'post',
               channel ? 'Post item' : 'Add item',
-              [id, select('type', 'Type', types), title, content, audience, file],
+              [
+                id,
+                select('type', 'Type', types),
+                title,
+                content,
+                audience,
+                file,
+                ...(ctx.team ? [pageFormat] : []),
+              ],
               async (v) => {
                 unique(v.id)
                 s.items.push({
@@ -225,7 +248,14 @@ function space(channel: boolean) {
                   title: v.title,
                   audience: v.audience as Entry['audience'],
                   history: [
-                    { text: v.text, author: actor, date: today, file: await attachment(ctx, v.bytes) },
+                    {
+                      text: v.text,
+                      author: actor,
+                      date: today,
+                      at: Date.now(),
+                      file: await attachment(ctx, v.bytes),
+                      rich: v.type === 'Document' ? readFormat(v) : undefined,
+                    },
                   ],
                 })
               },
@@ -241,10 +271,17 @@ function space(channel: boolean) {
                 content,
                 date('date', 'First meeting'),
                 integer('weeks', 'Occurrences (1–52)'),
+                optional(f('startTime', 'Start time in UTC')),
+                optional(f('endTime', 'End time in UTC')),
                 audience,
               ],
               (v) => {
                 unique(v.id)
+                checkTime(v)
+                check(
+                  dayDiff(v.date, today) < s.days,
+                  'Choose a first date within the visibility period.',
+                )
                 const weeks = qty(v.weeks)
                 check(weeks <= 52, 'Use up to 52 weeks')
                 s.items.push({
@@ -252,9 +289,50 @@ function space(channel: boolean) {
                   title: v.title,
                   type: 'Meeting',
                   history: [{ author: actor, date: v.date, text: v.text }],
+                  startTime: v.startTime || undefined,
+                  endTime: v.endTime || undefined,
                   weeks,
                   audience: v.audience as Entry['audience'],
                 })
+              },
+            ),
+          edit &&
+            ctx.team &&
+            meetings.length > 0 &&
+            act(
+              'editMeeting',
+              'Edit meeting details',
+              [
+                options(meetings),
+                integer('base', 'Meeting revision'),
+                title,
+                content,
+                optional(f('startTime', 'Start time in UTC')),
+                optional(f('endTime', 'End time in UTC')),
+              ],
+              (v) => {
+                const item = meetings.find((i) => i.id === v.item)!
+                check(
+                  qty(v.base) === item.history.length,
+                  'Meeting changed. Reopen the meeting to edit.',
+                  409,
+                )
+                checkTime(v)
+                if (
+                  item.startTime !== (v.startTime || undefined) ||
+                  item.endTime !== (v.endTime || undefined)
+                )
+                  item.responses = []
+                item.startTime = v.startTime || undefined
+                item.endTime = v.endTime || undefined
+                item.title = v.title
+                item.history.push({
+                  author: actor,
+                  date: today,
+                  text: v.text,
+                  file: item.history.at(-1)!.file,
+                })
+                log('Updated meeting ' + item.id)
               },
             ),
           edit &&

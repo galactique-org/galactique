@@ -4,12 +4,19 @@
 
 The beta uses fictional data. The checks below cover particular workflows and failure cases. A screen opening successfully does not prove every button, permission combination, file format or operational limit.
 
+## December 18 local review
+
+The [workflow review](REVIEW.md) covers the redesigned discussion, shared mail, calendar, pages, worksheet and budget. The local Node suite passed 422 tests. The [homepage test](../../tests/home-browser.mjs) checked 10 tour screens and 162 catalog entries at 1,360 and 390 pixels. The [navigation sweep](../../tests/demo-coverage.mjs) now checks 130 distinct public catalog destinations at desktop and 375-pixel widths and checks for page overflow. It passed 1,060 screen, account and width combinations including the administrator and 31 demo accounts.
+
+The [demo walkthrough](../../tests/team-browser.mjs) also checks sending with Enter, reactions, styled revisions, table paste, filling down, formula recovery, draft resumption, the mobile inbox, week slots, meeting edits and calendar downloads. [Two managed sessions](../../tests/team-shared.ts) exercise a stale worksheet save in addition to the offline page and access checks. A saved sheet survives discarding the competing draft. These results describe a local build. The table below records the earlier beta checks separately.
+
 ## Reproduce the checks
 
 Use a fresh checkout with Node.js 24.12 or later, npm and Chrome. Run each command from the repository root.
 
 ```sh
 npm ci
+npm run docs
 npm run portable
 npm run demo
 npm test

@@ -53,6 +53,8 @@ The key in the second column is accepted by the API and the general Agent after 
 
 ## Turn a conversation into a task
 
+For daily work, choose **Open in Team space** on a selected mailbox or channel. The [Team space walkthrough](TEAM.md) covers chat, shared mail, meetings, pages and spreadsheets. The forms below also let owners manage imports and access. A suggested code can be replaced before creation.
+
 1. As the public demo admin, open [Team channels](https://beta.galactique.org/#company?kind=channels). Create a channel with code `DELIVERY`, post a message with code `LATE` and choose **Team** visibility. Use fictional details.
 2. Choose **Create follow-up task**, select the message and enter “Confirm delivery date”. Anyone with access to the task may see this title. The original conversation and files stay in the channel.
 3. Choose **Open task** on the message to assign the work. The same action works for documents, mail and meeting series in a [shared folder](https://beta.galactique.org/#company?kind=mail).

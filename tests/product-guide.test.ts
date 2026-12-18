@@ -64,6 +64,7 @@ test('Team space, demo and hosting workflows are discoverable from the role guid
   assert.deepEqual([...new Set(team.map((f) => f.route))].sort(), [
     'team?kind=channels',
     'team?kind=channels&view=board',
+    'team?kind=channels&view=grid',
     'team?kind=channels&view=pages',
     'team?kind=channels&view=reports',
     'team?kind=channels&view=sheet',

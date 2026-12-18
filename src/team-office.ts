@@ -1,6 +1,8 @@
 // Small, editable Office documents. No macros, links, HTML or external media.
 // Workbook cell coordinates match the formula editor. D contains text labels.
 import Zip from 'jszip'
+import { openDocument } from '../shared/team-document.ts'
+import type { Node } from 'prosemirror-model'
 import type { Budget } from '../shared/team-sheet'
 import type { Revision } from '../shared/team'
 const escape = (s: string) =>
@@ -97,6 +99,46 @@ export function workbook(sheet: Budget) {
   )
   return zip.generateAsync({ type: 'uint8array', mimeType: mime + 'spreadsheetml.sheet' })
 }
+function paragraphs(node: Node, prefix = ''): string {
+  let xml = ''
+  if (!node.isTextblock) {
+    node.forEach((child, _pos, index) => {
+      const lead =
+        node.type.name === 'bullet_list'
+          ? '• '
+          : node.type.name === 'ordered_list'
+            ? index + 1 + '. '
+            : index === 0
+              ? prefix
+              : ''
+      xml += paragraphs(child, lead)
+    })
+    return xml
+  }
+  const tags: Record<string, string> = {
+    strong: '<w:b/>',
+    em: '<w:i/>',
+    underline: '<w:u w:val="single"/>',
+    strike: '<w:strike/>',
+    highlight: '<w:highlight w:val="yellow"/>',
+    code: '<w:rFonts w:ascii="Courier New"/>',
+  }
+  const heading =
+    node.type.name === 'heading' ? '<w:b/><w:sz w:val="' + (36 - 4 * node.attrs.level) + '"/>' : ''
+  if (prefix) xml = '<w:r><w:t xml:space="preserve">' + prefix + '</w:t></w:r>'
+  node.forEach((child) => {
+    if (child.type.name === 'hard_break') xml += '<w:r><w:br/></w:r>'
+    else
+      xml +=
+        '<w:r><w:rPr>' +
+        heading +
+        child.marks.map((m) => tags[m.type.name]).join('') +
+        '</w:rPr><w:t xml:space="preserve">' +
+        escape(child.textContent) +
+        '</w:t></w:r>'
+  })
+  return '<w:p>' + xml + '</w:p>'
+}
 export function wordPage(title: string, revision: Revision) {
   const file = 'word/document.xml'
   const zip = container(file, { [file]: 'wordprocessingml.document.main' })
@@ -112,10 +154,7 @@ export function wordPage(title: string, revision: Revision) {
       '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>' +
       para(title, '<w:b/><w:sz w:val="40"/>') +
       para(revision.author + ' · ' + revision.date, '<w:color w:val="415C92"/>') +
-      revision.text
-        .split(/\r\n?|\n/)
-        .map((line) => para(line))
-        .join('') +
+      paragraphs(openDocument(revision)) +
       '<w:sectPr/></w:body></w:document>',
   )
   return zip.generateAsync({ type: 'uint8array', mimeType: mime + 'wordprocessingml.document' })

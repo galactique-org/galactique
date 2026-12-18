@@ -75,7 +75,7 @@ export const acceptance = [
   ],
   [
     'Team collaboration',
-    'Two signed-in editors can compare a conflicting revision and merge a draft.',
+    'Two signed-in editors can merge a page conflict and recover a worksheet draft after a competing save.',
     'Recover after a browser restart and test simultaneous changes with a representative team.',
     'team-shared.ts',
   ],

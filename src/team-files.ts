@@ -2,7 +2,8 @@ import Zip from 'jszip'
 import { api, download } from './common'
 import type { TeamView, WorkItem } from '../shared/team'
 import { digest } from '../shared/staging'
-import { budgetCSV } from '../shared/team-sheet'
+import { occurrences } from '../shared/team'
+import { budgetCSV, worksheetCSV } from '../shared/team-sheet'
 
 export async function attachment(kind: string, code: string, hash: string) {
   const file = await api('company?' + new URLSearchParams({ kind, code, file: hash }))
@@ -34,24 +35,22 @@ export function calendarText(entry: WorkItem, code: string) {
     .toISOString()
     .replace(/[-:]/g, '')
     .replace(/\.\d{3}/, '')
-  const dates = Array.from({ length: entry.weeks || 1 }, (_, i) =>
-    new Date(Date.parse(entry.startsOn || entry.history[0].date) + i * 604800000)
-      .toISOString()
-      .slice(0, 10),
-  )
   return [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
     'PRODID:-//Galactique//Shared calendar//EN',
-    ...dates.flatMap((date) => {
-      const move = entry.exceptions?.find((x) => x.occurrence === date)
-      const start = move ? move.moved : date
+    ...occurrences(entry).flatMap(({ original: date, date: start }) => {
       if (!start) return []
       return [
         'BEGIN:VEVENT',
         'UID:' + code + '-' + entry.id + '-' + date + '@galactique.org',
         'DTSTAMP:' + now,
-        'DTSTART;VALUE=DATE:' + start.replaceAll('-', ''),
+        ...(entry.startTime && entry.endTime
+          ? [
+              'DTSTART:' + start.replaceAll('-', '') + 'T' + entry.startTime.replace(':', '') + '00Z',
+              'DTEND:' + start.replaceAll('-', '') + 'T' + entry.endTime.replace(':', '') + '00Z',
+            ]
+          : ['DTSTART;VALUE=DATE:' + start.replaceAll('-', '')]),
         'SUMMARY:' + escape(entry.title),
         'DESCRIPTION:' + escape(entry.history.at(-1)!.text),
         'CLASS:PRIVATE',
@@ -70,7 +69,7 @@ export async function spaceArchive(kind: string, team: TeamView) {
   zip.file('workspace.json', JSON.stringify(team, null, 2))
   zip.file(
     'README.txt',
-    'Visible items only. Each item has a text copy. Attachments are keyed by SHA-256. Calendar entries are individual all-day events. Budget CSV contains values. Budget JSON preserves formulas. Only authorized tasks appear. This export does not recreate access grants or external mail delivery.',
+    'Visible items only. Each item has a text copy. Attachments are keyed by SHA-256. Calendar entries are individual events. Budget CSV contains values. Budget JSON preserves formulas. Only authorized tasks appear. This export does not recreate access grants or external mail delivery.',
   )
   let size = 0
   for (const i of team.items) {
@@ -93,6 +92,10 @@ export async function spaceArchive(kind: string, team: TeamView) {
       zip.file('files/' + r.file + '.bin', bytes)
       seen.add(r.file)
     }
+  }
+  if (team.worksheet) {
+    zip.file('worksheet.json', JSON.stringify(team.worksheet.cells))
+    zip.file('worksheet.csv', worksheetCSV(team.worksheet.cells))
   }
   if (team.budget) {
     zip.file('budget.json', JSON.stringify(team.budget.rows))

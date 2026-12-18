@@ -417,7 +417,7 @@ Wave 2 · Partial · Channel manager
 - **Agent** Surface conflict evidence and propose a routing decision.
 - **Carry over** Partner organizations, territory rules, protected dates and referrals.
 
-**Local evidence** [shared/guides.ts](../../shared/guides.ts)
+**Local evidence** [tests/guides.test.ts](../../tests/guides.test.ts)
 
 ### C08 · Honor consent across channels
 
@@ -428,7 +428,7 @@ Wave 2 · Partial · Marketing operations
 - **Agent** Explain allowed purposes and flag contacts with ambiguous evidence.
 - **Carry over** Contact points, purposes, evidence, source and withdrawal timestamps.
 
-**Local evidence** [shared/guides.ts](../../shared/guides.ts)
+**Local evidence** [tests/guides.test.ts](../../tests/guides.test.ts)
 
 ### C09 · Run and attribute a multistep campaign
 
@@ -628,7 +628,7 @@ Wave 3 · Partial · Learning coordinator
 - **Agent** Recommend required courses and remind overdue learners.
 - **Carry over** Course versions, enrollment, attempts, completions and certification dates.
 
-**Local evidence** [shared/guides.ts](../../shared/guides.ts)
+**Local evidence** [tests/response-browser.ts](../../tests/response-browser.ts)
 
 ### H13 · Calibrate performance and plan succession
 
@@ -696,7 +696,7 @@ Wave 3 · Partial · Sourcing manager
 - **Agent** Compare compliant bids with the frozen rubric and cite evidence.
 - **Carry over** Rounds, bidders, responses, scorecards, approvals and awards.
 
-**Local evidence** [shared/catalog.ts](../../shared/catalog.ts)
+**Local evidence** [tests/platform.test.ts](../../tests/platform.test.ts)
 
 ### F03 · Requisition, approve and amend a purchase
 
@@ -852,7 +852,7 @@ Wave 2 · Partial · Auditor
 - **Agent** Identify missing evidence and draft the test index.
 - **Carry over** Control versions, population, samples, tests and attestations.
 
-**Local evidence** [shared/guides.ts](../../shared/guides.ts)
+**Local evidence** [tests/platform.test.ts](../../tests/platform.test.ts)
 
 ### G03 · Assess a third party and approve an exception
 
@@ -863,7 +863,7 @@ Wave 2 · Partial · Vendor risk lead
 - **Agent** Summarize outstanding questions and recommend an accountable owner.
 - **Carry over** Supplier hierarchy, engagement scope, responses, evidence and expiry.
 
-**Local evidence** [shared/catalog.ts](../../shared/catalog.ts)
+**Local evidence** [tests/platform.test.ts](../../tests/platform.test.ts)
 
 ### G04 · Exercise and recover a business service
 
@@ -885,7 +885,7 @@ Wave 2 · Partial · Incident coordinator
 - **Agent** Summarize verified events for authorized reviewers and route decisions.
 - **Carry over** Restricted participants, event times, evidence references and custody log.
 
-**Local evidence** [shared/catalog.ts](../../shared/catalog.ts)
+**Local evidence** [tests/platform.test.ts](../../tests/platform.test.ts)
 
 ### G06 · Negotiate and sign a contract
 
@@ -896,7 +896,7 @@ Wave 3 · Partial · Legal operations
 - **Agent** Flag changed obligations against approved language and draft review tasks.
 - **Carry over** Clause versions, redlines, parties, decisions, envelopes and obligations.
 
-**Local evidence** [shared/catalog.ts](../../shared/catalog.ts)
+**Local evidence** [tests/platform.test.ts](../../tests/platform.test.ts)
 
 ### G07 · Plan and resolve a sprint
 
@@ -918,7 +918,7 @@ Wave 3 · Partial · Release manager
 - **Agent** Collect evidence and explain why promotion is blocked.
 - **Carry over** Repositories, artifacts, approvals, environments, deployment IDs and outcomes.
 
-**Local evidence** [shared/guides.ts](../../shared/guides.ts)
+**Local evidence** [tests/guides.test.ts](../../tests/guides.test.ts)
 
 ## Team collaboration and reporting
 
@@ -926,12 +926,12 @@ Wave 3 · Partial · Release manager
 
 Wave 3 · Partial · Channel owner
 
-- **Today** Members can post, reply, search, mark replies read and mute threads according to role. Owners manage internal accounts. Guests see only explicitly shared current items and files. Open tabs refresh periodically.
+- **Today** Channel editors post directly with Enter or add a subject. Members open a thread, react, search, mark replies read and mute. Guests only see shared current items and files. Visible tabs poll for changes.
 - **Test** Post two replies concurrently and retry one. Check unread counts after a mute. Revoke a guest and compare the next search and file download.
 - **Agent** Offer a summary of visible messages and keep internal replies out of guest responses.
 - **Carry over** Channel codes, roles, audiences, replies, read positions and muted threads.
 
-**Local evidence** [tests/team.test.ts](../../tests/team.test.ts)
+**Local evidence** [tests/team-browser.mjs](../../tests/team-browser.mjs)
 
 ### T02 · Bring an open backlog onto the board
 
@@ -948,7 +948,7 @@ Wave 3 · Partial · Channel owner
 
 Wave 3 · Partial · Document owner
 
-- **Today** Editors can load Word paragraphs into a draft, publish revisions, review suggestions, compare concurrent edits and restore a version as a new revision. Word export preserves text and a byline. Drafts can be lost when the editor closes.
+- **Today** Pages supports headings, inline styles, lists, quotes, undo and redo. Editors can publish formatted revisions, review suggestions, resolve stale edits and restore formatting. Word import reads paragraph text. Word export carries basic styling.
 - **Test** Edit from two sessions, disconnect one and publish from the other. Reconnect, compare, merge and restore. Check what a revoked reader can fetch.
 - **Agent** Show the changed paragraphs and ask the editor which wording to retain.
 - **Carry over** Page codes, authors, suggestions, attachments, revision order and audience.
@@ -959,7 +959,7 @@ Wave 3 · Partial · Document owner
 
 Wave 4 · Partial · Budget owner
 
-- **Today** The team can calculate a USD budget with up to 40 lines. Editors can review a single-sheet Excel, JSON or CSV draft before saving. Excel and JSON preserve supported formulas. CSV contains values.
+- **Today** Editors can paste quantities and rates into 40 ready rows, calculate USD amounts, fill formulas down and undo mistakes. Single-sheet Excel and JSON preserve supported formulas. CSV contains values.
 - **Test** Calculate eight units at 12.25, compare the 98.00 result after export and reload, then test a cycle, an extra sheet and a stale save.
 - **Agent** Explain a total from the visible cells and highlight missing inputs before a reviewer saves.
 - **Carry over** Line labels, cell inputs, formulas, revision numbers and expected rounded values.
@@ -970,23 +970,23 @@ Wave 4 · Partial · Budget owner
 
 Wave 3 · Partial · Mailbox delegate
 
-- **Today** Members can compose internal mail or review a plain UTF-8 email file as a draft. Readers can confirm receipt. Editors can review receipts and move mail between folders. Text export omits original delivery metadata.
+- **Today** Members can search the current folder, step between messages, acknowledge mail and reply internally. Editors can compose, minimize drafts, load plain text email, review receipts and file mail. No provider delivery.
 - **Test** Load the same subject and body with a different sender, then try multipart mail. Verify duplicate handling, acknowledgments and folder access without sending external mail.
 - **Agent** Suggest a response using the visible message and wait for the user to review it.
 - **Carry over** Mailbox, folder, subject, body, receipt history and access grants. Keep original messages separately.
 
-**Local evidence** [tests/team-mail.test.ts](../../tests/team-mail.test.ts)
+**Local evidence** [tests/team-browser.mjs](../../tests/team-browser.mjs)
 
 ### T06 · Reschedule an occurrence and export the calendar
 
 Wave 3 · Partial · Meeting organizer
 
-- **Today** Editors can create a weekly series, move a date and cancel an occurrence. Members can respond. The calendar file contains the remaining all-day occurrences. No external invitations are sent.
+- **Today** Month, Week and Agenda show shared events. Editors can schedule all-day or timed UTC meetings, change series details, move one date, cancel and restore it. Changing the time clears responses. Calendar export omits cancellations. No invitations are sent.
 - **Test** Move one meeting, cancel another and compare the exported dates after a reload. Check responses from two accounts and repeat the import in an isolated calendar.
 - **Agent** List changed dates and ask the organizer to verify the remaining occurrences.
 - **Carry over** Series codes, dates, exceptions, attendee responses and permissions.
 
-**Local evidence** [tests/team.test.ts](../../tests/team.test.ts)
+**Local evidence** [tests/team-browser.mjs](../../tests/team-browser.mjs)
 
 ### T07 · Sign off a monthly result and present the board
 
@@ -1003,10 +1003,21 @@ Wave 4 · Partial · Report owner
 
 Wave 3 · Partial · Workspace owner
 
-- **Today** The workspace ZIP gathers the current authorized view, text, visible history, checked attachments, calendar dates and saved budget where available. Attachments have a combined 25 MB limit. A restore needs a separate database backup.
+- **Today** The workspace ZIP gathers authorized text, revisions, checked attachments, calendar events, worksheet and budget where available. Attachments have a combined 25 MB limit. A restore needs a separate database backup.
 - **Test** Compare downloads before and after a role change. Verify file checksums, inaccessible revisions and behavior at the size limit. Rehearse a separate backup restore.
 - **Agent** Describe omissions and distinguish a review copy from a restorable backup.
 - **Carry over** Authorized workspace data, file checksums, audience and export time.
+
+**Local evidence** [tests/team-browser.mjs](../../tests/team-browser.mjs)
+
+### T09 · Calculate a shared worksheet
+
+Wave 4 · Partial · Team editor
+
+- **Today** Members can view a 12-column worksheet with up to 100 rows. Editors can paste, copy ranges, fill down, calculate, undo and save a revision. JSON retains formulas. CSV exports results. Guests have no worksheet access.
+- **Test** Paste a customer sample within the limits. Check cross-column references, a cycle, undo and a competing save. Compare clipboard behavior in supported browsers.
+- **Agent** Explain the formula and referenced cells without changing the worksheet.
+- **Carry over** Text, numbers, cell addresses, formulas, current revision and membership.
 
 **Local evidence** [tests/team-browser.mjs](../../tests/team-browser.mjs)
 

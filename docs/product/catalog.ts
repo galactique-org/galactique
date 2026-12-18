@@ -43,7 +43,7 @@ const team = (
   action: string,
   menu: string,
   id: string,
-  view: 'feed' | 'board' | 'pages' | 'sheet' | 'reports' | 'inbox' | 'calendar' = 'feed',
+  view: 'feed' | 'board' | 'pages' | 'grid' | 'sheet' | 'reports' | 'inbox' | 'calendar' = 'feed',
 ) =>
   preview(
     name,
@@ -68,7 +68,7 @@ export const areas: Area[] = [
     features: [
       team(
         'Follow a thread and manage access',
-        'Post a team-only message, reply, search and mute a thread. Owners can use People to grant or revoke access. Check that a guest cannot read internal replies.',
+        'Send a message with Enter. Open a thread to reply, react, search or mute. Owners can use People to grant or revoke access. Check that a guest cannot read internal replies.',
         'Discussion',
         'T01',
       ),
@@ -94,28 +94,35 @@ export const areas: Area[] = [
       ),
       team(
         'Edit a page and recover a revision',
-        'Load Word paragraphs into a draft or start with text. Review suggestions, compare conflicting edits and restore an older version as a new revision. Export a Word copy.',
+        'Format headings, lists and highlighted text or load Word paragraphs into a draft. Review suggestions, compare conflicting edits and restore an older version as a new revision. Export a Word copy.',
         'Pages',
         'T03',
         'pages',
       ),
       team(
+        'Calculate a range in a shared spreadsheet',
+        'Paste a table into Sheets. Fill a formula down, undo a change and save. Use JSON for exact cell inputs or CSV for values.',
+        'Sheets',
+        'T09',
+        'grid',
+      ),
+      team(
         'Check a budget spreadsheet',
-        'Use formulas for up to 40 lines. Try a single-sheet Excel workbook or JSON to keep supported formulas. CSV carries values. Review the draft before saving.',
+        'Paste up to 40 lines of quantities and rates. Amounts calculate automatically on new lines. Try a single-sheet Excel workbook or JSON to keep supported formulas. CSV carries values. Review the draft before saving.',
         'Budget',
         'T04',
         'sheet',
       ),
       team(
         'Acknowledge and file shared mail',
-        'Compose an internal message or load a plain text .eml draft. Confirm receipt, check acknowledgments, move mail to Archive and download a text copy.',
+        'Search a folder, open mail in the reading pane and reply to the team. Compose an internal message or load a plain text .eml draft. Confirm receipt, check acknowledgments, move mail to Archive and download a text copy.',
         'Inbox',
         'T05',
         'inbox',
       ),
       team(
         'Change one weekly meeting',
-        'Respond to a series, move one date and cancel another. Download the calendar file and check the remaining all-day events.',
+        'Pick an hour in Week or a day in Month. Schedule an all-day or timed UTC series, change a date and check Agenda and the calendar file.',
         'Calendar',
         'T06',
         'calendar',

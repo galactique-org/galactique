@@ -97,7 +97,7 @@ export async function validate(app: Platform, fields: Field[], input: Data) {
                     : z
                         .string()
                         .min(1)
-                        .max(field.type === 'notes' ? 8000 : 180)
+                        .max(field.maxLength ?? (field.type === 'notes' ? 8000 : 180))
     const value = schema.safeParse(raw)
     check(value.success, 'Check ' + field.label)
     if (field.type === 'select')

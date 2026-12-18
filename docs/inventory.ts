@@ -63,6 +63,25 @@ export function coverage() {
     workflows.length +
     ' outcomes. The [offline explorer](enterprise/index.html) lets a reviewer select a pilot and export its requirements. Each row below points to a local test or implementation. A customer still needs to verify its own variants and exception paths.\n'
   const cell = (text: string) => text.replaceAll('|', '\\|')
+  md +=
+    '\n## What each workflow cites\n\nThe register links one primary source per outcome. A browser scenario exercises selected user actions. A logic test checks rules or stored results. An implementation link identifies code to inspect. None of these counts measures usability or customer sign-off. See the [review](enterprise/REVIEW.md) and [checks](enterprise/CHECKS.md) for observed results and gaps.\n\nArea | Outcomes | Browser scenarios | Logic tests | Implementation only\n--- | --- | --- | --- | ---\n'
+  for (const area of new Set(workflows.map((w) => w.area))) {
+    const group = workflows.filter((w) => w.area === area)
+    const ids = (matches: (path: string) => boolean) =>
+      group
+        .filter((w) => matches(w.evidence.label))
+        .map((w) => w.id)
+        .join(', ') || '—'
+    md +=
+      [
+        cell(area),
+        group.length,
+        ids((p) => p.startsWith('tests/') && !p.endsWith('.test.ts')),
+        ids((p) => p.endsWith('.test.ts')),
+        ids((p) => !p.startsWith('tests/')),
+      ].join(' | ') + '\n'
+  }
+  md += '\n## Evidence by outcome\n'
   for (const area of new Set(workflows.map((w) => w.area))) {
     md +=
       '\n### ' +

@@ -14,6 +14,7 @@ export type Field = {
     | 'code'
     | 'signed'
   options?: [string, string][]
+  maxLength?: number
   optional?: boolean
   initial?: string
 }

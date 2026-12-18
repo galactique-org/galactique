@@ -1,6 +1,7 @@
 import { labelFor, locale } from './locale'
 import { personaKey } from './common'
 import { toolsFor } from '../shared/work-tools'
+import { guideFor } from '../shared/guides'
 import { analysisChoices } from '../shared/work-analysis'
 import { roleName } from './portals'
 import { isExternal, intake } from '../shared/participation'
@@ -77,6 +78,14 @@ export function Quick({ panel }: { panel: Panel }) {
     !term || isExternal(user)
       ? []
       : [
+          ['Team space', 'team', 'channels discussion chat team messages'],
+          ['Mail', 'team?kind=mail', 'inbox shared mailbox email'],
+          ['Calendar', 'team?kind=mail&view=calendar', 'meetings schedule agenda'],
+          ['Pages', 'team?kind=channels&view=pages', 'docs documents word processor'],
+          ['Sheets', 'team?kind=channels&view=grid', 'spreadsheet formulas'],
+          ['Budget', 'team?kind=channels&view=sheet', 'spreadsheet budget excel'],
+          ['Company workspace', 'company', 'business workflows imports'],
+          ['People & leave', 'staffing', 'time staffing'],
           ['My requests', 'requests', 'request history'],
           ['My equipment', 'equipment', 'my assets devices hardware'],
           ['Service feedback', 'feedback', 'surveys rate a request'],
@@ -92,6 +101,12 @@ export function Quick({ panel }: { panel: Panel }) {
                 ...(analysisChoices(user, schemas).length
                   ? [['Work insights', 'analysis', 'automation opportunities events exposure']]
                   : []),
+                ...schemas.flatMap((s) => {
+                  const guide = guideFor(s.key)
+                  return guide && mayWork(s, user)
+                    ? [[guide.label, 'guides/' + s.key, 'guided ' + s.key]]
+                    : []
+                }),
                 ['Workflow library', 'guides', 'guided workflows processes'],
                 ['Data catalog', 'guides/all', 'data fields dictionary'],
                 ['All work', 'work', 'team queue'],
@@ -434,7 +449,7 @@ export function Quick({ panel }: { panel: Panel }) {
         {!creating && destinations.length > 0 && (
           <>
             <h5>Go to</h5>
-            {destinations.map(([label, path]) => (
+            {destinations.slice(0, 10).map(([label, path]) => (
               <button key={path} className="choice" onClick={() => go(path)}>
                 <ArrowRight />
                 {label}

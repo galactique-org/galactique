@@ -131,9 +131,19 @@ function Desk({ kind, code, step }: { kind: string; code: string; step: string }
       {data ? (
         <>
           {data.detail && ['mail', 'channels'].includes(kind) && (
-            <a className="link" href={'#team?kind=' + kind + '&code=' + data.detail.code}>
-              Open in Team space <ArrowRight size={14} />
-            </a>
+            <div className="card pad tsLine row wrap">
+              <div className="grow">
+                <strong>{data.detail.title}</strong>
+                <p>
+                  {kind === 'mail'
+                    ? 'Read the inbox, compose mail or open the calendar.'
+                    : 'Chat with your team, write a page or open a spreadsheet.'}
+                </p>
+              </div>
+              <a className="btn primary" href={'#team?kind=' + kind + '&code=' + data.detail.code}>
+                Open in Team space <ArrowRight size={14} />
+              </a>
+            </div>
           )}
           <Heading title={data.module.title} sub={data.module.description}>
             {data.module.start && (
@@ -386,6 +396,11 @@ export function CommandForm({
   stale: boolean
 }) {
   const { save, busy, notify } = useApp()
+  const [suggested] = useState(() =>
+    ['mail', 'channels'].includes(kind)
+      ? kind.slice(0, 2).toUpperCase() + '-' + crypto.randomUUID().slice(0, 6).toUpperCase()
+      : '',
+  )
   const [intent, set] = useState<{ token: string; data: string }>()
   const [loading, wait] = useState(false)
   return (
@@ -433,6 +448,7 @@ export function CommandForm({
             <input
               required
               name="_code"
+              defaultValue={suggested}
               maxLength={48}
               pattern="[a-zA-Z0-9][a-zA-Z0-9_\-]*"
               placeholder="Example ABC-001"

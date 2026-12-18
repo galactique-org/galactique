@@ -1,7 +1,14 @@
 import type { Budget, SheetRow } from './team-sheet.ts'
-export type Revision = { author: string; date: string; text: string; file?: string }
+export type Revision = {
+  author: string
+  date: string
+  text: string
+  file?: string
+  rich?: string
+  at?: number
+}
 export type Reply = { author: string; at: number; text: string }
-export type Suggestion = Reply & { base: number; id: string }
+export type Suggestion = Reply & { base: number; id: string; rich?: string }
 export type RSVP = 'Accepted' | 'Tentative' | 'Declined'
 export type Invite = { name: string; response: RSVP }
 export type Ticket = {
@@ -28,12 +35,16 @@ export type WorkItem = {
   history: Revision[]
   replies: Reply[]
   proposals: Suggestion[]
+  reactions?: { name: string; symbol: string }[]
   muted: boolean
   unread: number
   task?: Ticket
   decisionFor?: string
   startsOn?: string
   calendar?: string
+  meetingVersion?: number
+  startTime?: string
+  endTime?: string
   weeks?: number
   exceptions?: { occurrence: string; moved?: string }[]
   responses?: Invite[]
@@ -67,6 +78,7 @@ export type TeamView = {
   reviews?: Review[]
   reports?: Report[]
   metric?: string
+  worksheet?: { cells: Record<string, string>; version: number }
   budget?: Budget
   sheetVersion?: number
   schedule?: boolean
@@ -90,4 +102,14 @@ export function teamSummary(team: TeamView, sprint?: Sprint) {
   const done = work.filter((t) => t.state === 'Completed')
   const open = work.filter((t) => !t.ended)
   return { work, done, open, unassigned: open.filter((t) => !t.owner) }
+}
+
+export function occurrences(item: WorkItem) {
+  return Array.from({ length: item.weeks || 1 }, (_, i) => {
+    const original = new Date(Date.parse(item.startsOn || item.history[0].date) + i * 86400000 * 7)
+      .toISOString()
+      .slice(0, 10)
+    const exception = item.exceptions?.find((e) => e.occurrence === original)
+    return { item, original, date: exception ? exception.moved : original }
+  })
 }

@@ -4,6 +4,10 @@
 
 [Try the new workflows](WORKFLOWS.md) · [Product responsibilities](PARTICIPATION.md) · [Coverage ledger](COVERAGE.md)
 
+## December 18 local workflow review
+
+The [review](enterprise/REVIEW.md) separates completed browser tasks from navigation and business-rule checks. Follow the [Team space exercises](enterprise/TEAM.md) to try chat, formatted documents, worksheet and budget grids, internal mail and the calendar. The [coverage ledger](COVERAGE.md#what-each-workflow-cites) links the 98 registered outcomes to local checks. This entry describes the development checkout.
+
 ## December 18 company hosting
 
 [Request an instance](HOSTING.md) replaces public enrollment in shared AI trials. The owner console queues operations for a private worker. [Local tests](../tests/hosting.test.ts) cover approval and lifecycle transitions. A real company deployment, paid AI use and billing reconciliation still require an approved pilot.

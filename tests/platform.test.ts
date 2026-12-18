@@ -378,6 +378,47 @@ test('Failed controls automatically create a remediation issue', async () => {
   r = await patch(r, { decision: 'Approved' })
   assert.equal((await children(r))[0].table, 'issue')
 })
+test('F02 · A reviewed sourcing request links to its purchase and contract', async () => {
+  const request = await create('sourcing', { fields: { Category: 'Shipping', Budget: '800' } })
+  const review = await patch(request, { to: 'Review' })
+  assert.equal(review.approval, 'Pending')
+  const approved = await patch(review, { decision: 'Approved' })
+  for (const table of ['purchase', 'contract']) await create(table, { parent: approved.id })
+  assert.deepEqual((await children(approved)).map((c) => c.table).sort(), ['contract', 'purchase'])
+})
+test('G03 · A supplier assessment retains the questionnaire and score after review', async () => {
+  const fields = {
+    Supplier: (await create('supplier')).id,
+    Questionnaire: 'Packaging verified',
+    Score: '81',
+  }
+  const review = await patch(await create('vendor', { fields }), { to: 'Review' })
+  await patch(review, { decision: 'Approved' })
+  const saved = await read(review)
+  assert.equal(saved.state, 'Approved')
+  for (const [key, value] of Object.entries(fields)) assert.equal(saved.fields[key], value)
+})
+test('G05 · Only authorized staff can read the incident and linked response task', async () => {
+  const incident = await patch(await create('security'), { to: 'Analysis' }, 6)
+  const task = await create(
+    'security_task',
+    { parent: incident.id, fields: { Evidence: 'Shift log' } },
+    6,
+  )
+  assert.equal((await read(task, 6)).fields.Evidence, 'Shift log')
+  for (const row of [incident, task]) await assert.rejects(read(row, 2), /unavailable/)
+})
+test('G06 · Contract review gates signing and keeps legal terms private', async () => {
+  const matter = await create('legal')
+  const contract = await create('contract', { parent: matter.id, fields: { Terms: 'Two deliveries' } })
+  const review = await patch(contract, { to: 'Review' })
+  await assert.rejects(patch(review, { to: 'Signing' }))
+  await patch(review, { decision: 'Approved' })
+  const signed = await read(review, 9)
+  assert.equal(signed.state, 'Signing')
+  assert.equal(signed.fields.Terms, 'Two deliveries')
+  await assert.rejects(read(review, 2), /unavailable/)
+})
 test('Dispatch requires an assignment and checks overlapping visits', async () => {
   const first = await create('visit')
   await assert.rejects(patch(first, { to: 'Assigned' }), /assignee/)

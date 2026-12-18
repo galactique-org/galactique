@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { sections } from '../docs/product/render.ts'
 
 // Only run on the local, throwaway copy of the public demo.
 export async function demoCoverage(page) {
@@ -55,6 +56,7 @@ export async function demoCoverage(page) {
         const rendered = main?.innerText.trim() || ''
         if (
           !rendered ||
+          document.documentElement.scrollWidth > innerWidth + 1 ||
           window.pendingReads ||
           /^(Access denied|Workspace unavailable|Something went wrong|Unknown workflow)/i.test(rendered)
         )
@@ -69,10 +71,25 @@ export async function demoCoverage(page) {
       failures.push(who + ' ' + err)
     }
   }
-  await visit('admin', [
+  const catalog = [
+    ...new Set(
+      sections
+        .flatMap((section) => [...section.features, ...section.library])
+        .filter((f) => f.edition !== 'managed')
+        .map((f) => '#' + f.route),
+    ),
+  ]
+  const desktop = page.viewportSize()
+  const destinations = [
     ...models.map((key) => '#table/' + key),
     ...workflows.map((key) => '#company?kind=' + key),
-  ])
+    ...catalog,
+  ]
+  await visit('admin', destinations)
+  await page.setViewportSize({ width: 375, height: 812 })
+  await visit('mobile admin', destinations)
+  await page.setViewportSize(desktop)
+  console.log('Checked', catalog.length, 'unique public catalog destinations at both widths.')
   for (const name of accounts) {
     await admin.getByRole('button', { name: 'Impersonate user' }).click()
     await page.locator('.pickerRows').getByText(name, { exact: true }).click()

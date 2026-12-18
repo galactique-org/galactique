@@ -1,16 +1,12 @@
-import { readWorkbook } from './team-import'
-import { workbook } from './team-office'
-import { parseSheet } from '../shared/company-import'
 import { useState } from 'react'
-import { ArrowRight, Download, Plus, Sparkles, CalendarDays, FileText, Presentation } from 'lucide-react'
+import { ArrowRight, Sparkles, CalendarDays, FileText, Presentation } from 'lucide-react'
 import { api, download, useApp, stamp } from './common'
 import { useResource } from './data'
 import { localCode, tomorrow, useTeam } from './team-context'
 import type { TeamView, Ticket } from '../shared/team'
 import { monthlyTasks, teamSummary } from '../shared/team'
 import type { Thread } from '../shared/agent'
-import { budget, budgetCSV } from '../shared/team-sheet'
-import type { SheetRow, Budget } from '../shared/team-sheet'
+import type { Budget } from '../shared/team-sheet'
 import { fingerprint } from '../shared/staging'
 import { ImportBacklog, TicketLinks } from './team-backlog'
 import { teamDeck } from './team-deck'
@@ -308,7 +304,7 @@ function Bars({ values }: { values: { name: string; amount: number; label: strin
     </div>
   )
 }
-function CostChart({ sheet }: { sheet: Budget }) {
+export function CostChart({ sheet }: { sheet: Budget }) {
   return (
     <Bars
       values={sheet.rows.map(([name], i) => ({
@@ -317,249 +313,6 @@ function CostChart({ sheet }: { sheet: Budget }) {
         label: dollars(sheet.cents[i][2]),
       }))}
     />
-  )
-}
-const blank = (i: number): SheetRow => ['Item ' + i, '1', '0', '=A' + i + '*B' + i]
-export function SheetView() {
-  const { team, send, fresh } = useTeam()
-  const { notify } = useApp()
-  const [draft, set] = useState<{ rows: SheetRow[]; base: number; note?: string }>()
-  const [loading, load] = useState(false)
-  const version = team.sheetVersion || 0
-  const rows = draft?.rows || team.budget?.rows || [blank(1)]
-  const stale = draft && draft.base !== version
-  function update(rows: SheetRow[]) {
-    set({ rows, base: draft?.base ?? version })
-  }
-  let sheet: Budget | undefined,
-    issue = ''
-  try {
-    sheet = budget(rows)
-    if (JSON.stringify(rows).length > 8000)
-      throw Error('Reduce this budget to 8,000 characters before saving.')
-  } catch (e) {
-    issue = (e as Error).message
-  }
-  async function exportSheet(format: 'xlsx' | 'csv' | 'json') {
-    try {
-      const view = await fresh()
-      if (!view.budget || view.sheetVersion !== version)
-        throw Error('Refresh the budget before exporting.')
-      if (format === 'xlsx') {
-        const data = await workbook(view.budget)
-        download(
-          view.code + '.xlsx',
-          new Uint8Array(data),
-          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-        )
-        return
-      }
-      const csv = format === 'csv'
-      download(
-        view.code + (csv ? '.csv' : '.json'),
-        csv ? budgetCSV(view.budget) : JSON.stringify(view.budget.rows, null, 2),
-        csv ? 'text/csv' : 'application/json',
-      )
-    } catch (e) {
-      notify((e as Error).message, true)
-    }
-  }
-  if (!team.budget && !team.canEdit) return <p>No budget has been shared yet.</p>
-  return (
-    <section className="stack">
-      <div className="tsLine">
-        <div>
-          <h2>Budget · USD</h2>
-          <small>
-            Revision {version}
-            {draft ? ' · Unsaved edits' : ''}
-          </small>
-        </div>
-        <strong className="tsAmount">{sheet ? dollars(sheet.total) : 'Check inputs'}</strong>
-      </div>
-      <p>
-        Each row contributes its amount in C to the total. Use cell references, +, −, *, /, parentheses,
-        SUM(A1:A3) or AVERAGE(B1:B3). Each cell rounds to two decimals.
-      </p>
-      {draft?.note && (
-        <p role="status" className="tsWarn">
-          {draft.note}
-        </p>
-      )}
-      {stale && (
-        <div className="tsWarn">
-          Another editor saved revision {version}. Download your draft or discard it to load the current
-          sheet.
-        </div>
-      )}
-      <div className="tsGridWrap">
-        <table className="tsGrid">
-          <thead>
-            <tr>
-              <th>#</th>
-              <th>Item</th>
-              <th>A · Units</th>
-              <th>B · Rate</th>
-              <th>C · Amount</th>
-              <th>Result</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((row, i) => (
-              <tr key={i}>
-                <th>{i + 1}</th>
-                {row.map((cell, j) => (
-                  <td key={j}>
-                    <input
-                      aria-label={['Item ', 'A', 'B', 'C'][j] + (i + 1)}
-                      maxLength={100}
-                      readOnly={!team.canEdit || loading}
-                      value={cell}
-                      onChange={(e) => {
-                        const next = structuredClone(rows)
-                        next[i][j] = e.target.value
-                        update(next)
-                      }}
-                    />
-                  </td>
-                ))}
-                <td>{sheet ? dollars(sheet.cents[i][2]) : '—'}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      {issue && (
-        <p className="tsWarn" role="alert">
-          {issue}
-        </p>
-      )}
-      {team.canEdit && (
-        <div className="row wrap">
-          <button
-            className="btn primary"
-            disabled={loading || !!issue || !!stale || !sheet || (!draft && !!team.budget)}
-            onClick={async () => {
-              if (await send('sheet', { rows: JSON.stringify(rows), base: String(version) }))
-                set(undefined)
-            }}
-          >
-            Save budget
-          </button>
-          <button
-            className="btn"
-            disabled={loading || rows.length >= 40}
-            onClick={() => update([...rows, blank(rows.length + 1)])}
-          >
-            <Plus />
-            Add row
-          </button>
-          <button
-            className="link"
-            disabled={loading || rows.length === 1}
-            onClick={() => update(rows.slice(0, -1))}
-          >
-            Remove last row
-          </button>
-          {draft && (
-            <>
-              <button className="link" onClick={() => set(undefined)}>
-                Discard edits
-              </button>
-              <button className="link" onClick={() => download('draft.json', JSON.stringify(rows))}>
-                Download draft
-              </button>
-            </>
-          )}
-        </div>
-      )}
-      {sheet && <CostChart sheet={sheet} />}
-      <hr />
-      <div className="row wrap">
-        {team.canEdit && (
-          <label>
-            Load Excel workbook
-            <input
-              type="file"
-              accept=".xlsx"
-              disabled={!!draft || loading}
-              onChange={async (e) => {
-                const f = e.target.files?.[0]
-                e.target.value = ''
-                if (!f) return
-                load(true)
-                try {
-                  const { rows, differences } = await readWorkbook(f)
-                  set({
-                    rows,
-                    base: version,
-                    note:
-                      'Excel draft · Review values and formulas before saving. ' +
-                      (differences
-                        ? differences + ' recalculated cells differ from their saved values.'
-                        : ''),
-                  })
-                } catch (e) {
-                  notify((e as Error).message, true)
-                } finally {
-                  load(false)
-                }
-              }}
-            />
-          </label>
-        )}
-        {team.canEdit && (
-          <label>
-            Load JSON or CSV
-            <input
-              type="file"
-              accept=".json,.csv"
-              disabled={!!draft || loading}
-              onChange={async (e) => {
-                const f = e.target.files?.[0]
-                e.target.value = ''
-                if (!f) return
-                load(true)
-                try {
-                  if (f.size > 40000) throw Error('Choose a budget file under 40 KB.')
-                  const text = await f.text()
-                  if (f.name.toLowerCase().endsWith('.csv')) {
-                    const { headers, rows } = parseSheet(text)
-                    if (headers.join(',') !== 'Item,Units,Rate,Amount')
-                      throw Error('Use Item,Units,Rate,Amount as the CSV header.')
-                    update(budget(rows).rows)
-                    notify('Loaded CSV as a draft. Values replace original formulas.')
-                  } else update(budget(JSON.parse(text)).rows)
-                } catch (e) {
-                  notify((e as Error).message, true)
-                } finally {
-                  load(false)
-                }
-              }}
-            />
-          </label>
-        )}
-        {team.budget && (
-          <>
-            <button className="btn" disabled={!!draft} onClick={() => exportSheet('xlsx')}>
-              Excel workbook
-            </button>
-            <button className="btn" disabled={!!draft} onClick={() => exportSheet('json')}>
-              <Download />
-              Budget JSON
-            </button>
-            <button className="btn" disabled={!!draft} onClick={() => exportSheet('csv')}>
-              CSV values
-            </button>
-          </>
-        )}
-      </div>
-      <small>
-        JSON keeps formulas and labels. CSV carries values only and protects formula-like labels. For
-        Excel, use a single USD worksheet with numbers or formulas in A–C, labels in D and no header.
-        Styles, dates and currencies are read as raw values. The total is recalculated.
-      </small>
-    </section>
   )
 }
 function Metrics({ team }: { team: TeamView }) {

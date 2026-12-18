@@ -1537,7 +1537,9 @@ async function enterprise({ call, create, advance, records: r }) {
         history: [
           revision('Check outstanding deliveries.'),
           {
-            ...revision('Check deliveries and log missing labels.'),
+            ...revision(
+              'Check deliveries and log missing labels.\n\nBefore pickup\nMatch the pickup number to the packing slip. Check that each crate has a destination label.\n\nEnd of shift\nCount the remaining kits and share any changes with the next crew.',
+            ),
             bytes: b64('Training document\n1. Check deliveries.\n2. Log missing labels.\n'),
           },
         ],
@@ -1550,6 +1552,58 @@ async function enterprise({ call, create, advance, records: r }) {
         history: [revision('Collect kits between 9 and 11 on weekdays. Bring your pickup number.')],
       },
     ]
+    const examples =
+      kind === 'mail'
+        ? [
+            [
+              'North pier',
+              'Extra crates on Friday',
+              'We can take the last six crates on Friday. Could someone confirm the pickup window?',
+            ],
+            [
+              'Kai Martin',
+              'Photos from the loading bay',
+              'The new lane markings are in place. The south entrance is open again.',
+            ],
+            [
+              'Sasha Ford',
+              'Freight estimate approved',
+              'The revised freight estimate is approved. Please include the shipment number on the invoice.',
+            ],
+            [
+              'Harbor crew',
+              'Welcome to dispatch',
+              'Use this inbox for handoffs between shifts. Flag anything that still needs a response.',
+            ],
+          ]
+        : [
+            [
+              'Harbor crew',
+              'Morning handoff',
+              'Welcome to the rollout channel. How is the new pickup lane looking?',
+            ],
+            [
+              'Kai Martin',
+              'Lane check',
+              'Signs are up at the south entrance. We have space for two more trucks.',
+            ],
+            [
+              'Ada Young',
+              'Packing list',
+              'I checked the first delivery. All 18 kits are ready for collection.',
+            ],
+          ]
+    items.splice(
+      1,
+      0,
+      ...examples.map(([author, title, text], i) => ({
+        id: 'NOTE' + i,
+        title,
+        type: kind === 'mail' ? 'Mail' : 'Message',
+        audience: 'Team',
+        history: [{ ...revision(text), author }],
+      })),
+    )
     if (kind === 'mail')
       items.push({
         id: 'STANDUP',
@@ -1561,6 +1615,20 @@ async function enterprise({ call, create, advance, records: r }) {
         exceptions: [],
       })
     await space('import', { manifest: b64(JSON.stringify(items)) })
+    if (kind === 'mail') {
+      for (const [index, title] of ['Freight review', 'Safety walk', 'Inventory count'].entries()) {
+        await space('meeting', {
+          id: 'EVENT' + index,
+          title,
+          text: 'Meet at the south entrance.',
+          date: new Date(Date.parse(today) + (index * 4 + 2) * 86400000).toISOString().slice(0, 10),
+          weeks: '2',
+          startTime: '14:00',
+          endTime: '14:45',
+          audience: 'Team',
+        })
+      }
+    }
     await space('delegate', { name: name('ada'), role: 'Delegate' })
     if (kind === 'channels') await space('delegate', { name: name('sam'), role: 'Guest' })
   }
