@@ -4,7 +4,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import {
   ArrowRight,
   ArrowUpRight,
-  Boxes,
+  KeyRound,
   ChartNoAxesCombined,
   Check,
   ChevronLeft,
@@ -15,7 +15,7 @@ import {
   Headset,
   Kanban,
   Layers,
-  LayoutGrid,
+  Server,
   Maximize2,
   Menu,
   MessagesSquare,
@@ -25,16 +25,12 @@ import {
   TrendingUp,
   UsersRound,
   Wallet,
-  Workflow,
+  ShieldCheck,
   X,
   type LucideIcon,
 } from 'lucide-react'
 import { productUrl, sections } from '../docs/product/render.ts'
 import { terms, prompts } from '../docs/product/catalog.ts'
-import { betaHints } from '../server/beta-hints.ts'
-import { base } from '../shared/catalog.ts'
-import { guides } from '../shared/guides.ts'
-import { builtins } from '../shared/apps.ts'
 import { betaDomain, productOrigin } from '../shared/brand.ts'
 
 const demo = 'https://' + betaDomain + '/'
@@ -55,19 +51,22 @@ export const tour = [
     name: 'Team space',
     icon: MessagesSquare,
     route: dock,
-    title: 'Give a conversation a next step.',
-    copy: 'A truck is running late. Share the update in Dock rollout and turn the message into a task for the service desk. The thread and attachments stay private. Try the shared inbox in Mail & calendar.',
-    step: 'Choose Create task under “Dock 4 pickup hours”. Give it a title you can share, then open Board.',
-    alt: 'Dock rollout with a shared pickup message and the option to create a task',
+    title: 'Turn a conversation into a task.',
+    copy: 'Create a task from a channel message and give the service desk a clear title. The discussion and its files stay with the original team.',
+    features: ['Track replies and mute busy threads', 'Share an inbox and manage a team calendar'],
+    alt: 'Team discussion with a shared message and the option to create a task',
   },
   {
     id: 'board',
     name: 'Projects',
     icon: Kanban,
     route: dock + '&view=board',
-    title: 'Plan a sprint around real work.',
-    copy: 'Bring in open issues from a CSV or start with a task from a discussion. Check dependencies and see what the team finished and what carries forward.',
-    step: 'Open Board → Import backlog. Download the sample CSV and review it to find two tasks and one dependency.',
+    title: 'Know what’s ready to start.',
+    copy: 'Bring an open backlog onto a board, link prerequisites and plan a sprint. See which tasks are waiting on other work before committing to a deadline.',
+    features: [
+      'Review CSV imports before creating tasks',
+      'Carry unfinished tasks into the next sprint',
+    ],
     alt: 'A sample sprint with tasks grouped by New, In progress and Completed',
   },
   {
@@ -76,8 +75,11 @@ export const tour = [
     icon: FileText,
     route: dock + '&view=pages',
     title: 'Keep decisions with the work.',
-    copy: 'Draft a page from a completed task or load text from a Word document. Review suggested changes, compare versions and restore an earlier draft as a new revision.',
-    step: 'Open Pages → Shift handoff checklist. Compare the two revisions and download a Word copy.',
+    copy: 'Turn a completed task into a draft decision. Teammates can suggest changes and compare revisions before an editor publishes the page.',
+    features: [
+      'Import Word paragraphs and export a copy',
+      'Restore a previous version without losing history',
+    ],
     alt: 'A published delivery policy linked to its completed task',
   },
   {
@@ -85,9 +87,12 @@ export const tour = [
     name: 'Sheets',
     icon: Sheet,
     route: dock + '&view=sheet',
-    title: 'Work out the cost together.',
-    copy: 'Build a budget with formulas and up to 40 lines. Review a single-sheet Excel file before saving, or export the numbers as CSV.',
-    step: 'Open Budget. Enter 8 in A1 and 12.25 in B1. The first line should total $98. Save it to try the exports.',
+    title: 'Build a budget together.',
+    copy: 'Model quantities, rates and totals with a shared budget sheet. Review changes before replacing the saved version.',
+    features: [
+      'Use formulas and charts to compare costs',
+      'Import a single Excel sheet or export CSV values',
+    ],
     alt: 'A shipping budget with quantities, rates and calculated totals',
   },
   {
@@ -95,9 +100,12 @@ export const tour = [
     name: 'Service',
     icon: Headset,
     route: 'work?status=open',
-    title: 'See both sides of a request.',
-    copy: 'Follow a problem from the person who reported it to the agent who resolves it. Check who owns the work, which deadlines are close and what the requester sees.',
-    step: 'As demo.sam, reply to “Unable to open the travel portal”. Return to admin, switch to demo.james and find INC1010173.',
+    title: 'Keep requests moving.',
+    copy: 'Give employees one place to ask for help and follow a request. The service desk can see who owns each issue and which deadlines are approaching.',
+    features: [
+      'Route approvals to eligible reviewers',
+      'Keep internal notes separate from customer replies',
+    ],
     alt: 'Open service records with owners, priorities and deadlines',
   },
   {
@@ -106,8 +114,8 @@ export const tour = [
     icon: UsersRound,
     route: 'staffing/hiring',
     title: 'From an offer to day one.',
-    copy: 'Compare offers, review a hiring decision and follow the work it creates. Hiring starts an onboarding journey for equipment, system access and orientation.',
-    step: 'In Hiring, choose HIRE-1 to inspect a completed hire. Compare the two offer revisions on HIRE-2.',
+    copy: 'Compare offer revisions and turn an accepted offer into an assignment. Onboarding creates linked tasks for equipment, system access and orientation.',
+    features: ['Review time and leave requests', 'Coordinate team transfers with both managers'],
     alt: 'Hiring dashboard with approved vacancies and a proposed position',
   },
   {
@@ -115,9 +123,9 @@ export const tour = [
     name: 'Sales',
     icon: TrendingUp,
     route: 'revenue/forecast',
-    title: 'Follow a deal across teams.',
-    copy: 'Track leads and opportunities, set targets and compare monthly forecasts. A saved snapshot shows how a handoff changed each seller’s pipeline.',
-    step: 'Open Compare snapshot and look for “Before the warehouse rollout”. Check open and weighted amounts by seller.',
+    title: 'Keep the forecast current.',
+    copy: 'Track a lead through qualification, assign the opportunity and compare weighted pipeline against sales targets. A saved forecast shows what changed after a handoff.',
+    features: ['Review open deals by seller', 'Keep closed sales with their original owner'],
     alt: 'Monthly sales forecast and weighted pipeline by seller',
   },
   {
@@ -125,10 +133,13 @@ export const tour = [
     name: 'Finance',
     icon: Wallet,
     route: 'ledger?book=WEST',
-    title: 'Trace a journal to the ledger.',
-    copy: 'Check debits and credits, review a pending entry and follow a customer payment through to recognition. A second person reviews posting decisions.',
-    step: 'In Harbor operations, inspect AP-101. Open Customer billing to compare invoice and payment activity.',
-    alt: 'Harbor’s general ledger with a balanced trial balance',
+    title: 'Follow the money.',
+    copy: 'Trace an invoice through payment and recognition. Check that debits and credits balance before an independent reviewer posts a journal entry.',
+    features: [
+      'Reconcile customer payments and outstanding balances',
+      'Correct posted entries with a linked reversal',
+    ],
+    alt: 'General ledger showing equal debits and credits',
   },
   {
     id: 'reports',
@@ -136,8 +147,11 @@ export const tour = [
     icon: ChartNoAxesCombined,
     route: dock + '&view=reports',
     title: 'See what changed after sign-off.',
-    copy: 'Open the tasks behind a monthly result. Save the reviewed list, compare it with current work and export a PowerPoint summary of the board and budget.',
-    step: 'Open Reports, sign off the current result, then finish a task on Board. Return to compare the two lists.',
+    copy: 'Trace a monthly completion count back to the tasks behind it. Compare the approved result with current work while keeping the original record intact.',
+    features: [
+      'Schedule monthly snapshots on a managed server',
+      'Export the board and budget to PowerPoint',
+    ],
     alt: 'Team review showing completed tasks and the current monthly result',
   },
   {
@@ -145,9 +159,12 @@ export const tour = [
     name: 'Agent',
     icon: Sparkles,
     route: 'agent',
-    title: 'Ask what needs attention.',
-    copy: 'Find urgent work and review a proposed change before applying it. The Agent uses the current account’s permissions. Local commands work in every demo.',
-    step: 'Ask “What should I work on today?” Then switch to demo.maya and ask “Review my transfer approvals”.',
+    title: 'Give AI a clear role.',
+    copy: 'Ask the Agent to find urgent work or draft a change. It checks permissions and record versions again when you confirm an action.',
+    features: [
+      'Review proposed changes before applying them',
+      'Use built-in commands without an AI provider',
+    ],
     alt: 'Galactique Agent with local commands and example questions',
   },
 ]
@@ -160,7 +177,7 @@ function page(body: string, features = false) {
     : 'Galactique — Open-source, AI-native enterprise software'
   const description = features
     ? 'Find a Galactique workflow by team, task or record type and try it in the public demo.'
-    : 'Bring projects, documents, service, HR, sales and finance together in one open-source workspace. Try the Galactique demo without signing up.'
+    : 'Connect projects, documents, service, HR, sales and finance in an open-source workspace. Host it yourself and choose where AI fits.'
   return `<!doctype html>
 <!-- Generated by npm run docs. Edit site/render.ts and docs/product/catalog.ts. -->
 <html lang="en">
@@ -184,10 +201,10 @@ ${brand}
 <a href="/#tour">Product tour</a>
 <a href="/features.html"${features ? ' aria-current="page"' : ''}>Features</a>
 <a href="/#pricing">Pricing</a>
-<a href="${demo}access">AI access</a>
+<a href="${demo}access">AI trial</a>
 <a class="github" href="${repo}">${icon(GitFork, 17)} GitHub ${icon(ArrowUpRight, 14)}</a>
 </nav>
-<div class="end"><a class="login" href="${demo}workspace">Sign in ${icon(ArrowUpRight, 16)}</a>
+<div class="end"><a class="login" href="${demo}workspace">${icon(KeyRound, 16)} Sign in with key</a>
 <button class="menu" aria-label="Menu" aria-expanded="false" aria-controls="nav">${icon(Menu, 23)}${icon(X, 23)}</button></div>
 </div></header>
 <main id="main">${body}</main>
@@ -196,17 +213,17 @@ ${brand}
 <div class="footlinks"><a href="https://github.com/galactique-org">Galactique Org</a>
 <a href="${repo}/blob/main/LICENSE">MIT license</a>
 <a href="${repo}/blob/main/CONTRIBUTING.md">Contribute</a>
-<a href="${demo}">Open demo ${link}</a></div>
+<a href="${repo}/blob/main/docs/DEPLOYMENT.md">Self-host ${link}</a></div>
 </div></footer>
 </body></html>
 `
 }
 
-const stats = [
-  [UsersRound, Object.keys(betaHints).length, 'Demo roles'],
-  [Boxes, base.length, 'Record types'],
-  [Workflow, Object.keys(guides).length, 'Guided workflows'],
-  [LayoutGrid, builtins.length, 'Built-in apps'],
+const principles = [
+  [CodeXml, 'Open source', 'MIT licensed'],
+  [Server, 'Self-hosting', 'Control your data'],
+  [ShieldCheck, 'Role-based access', 'Set who can act'],
+  [Sparkles, 'Optional AI', 'Review changes first'],
 ] as const
 
 export function homepage() {
@@ -222,9 +239,9 @@ export function homepage() {
   <div class="intro">
     <p class="kicker"><span></span>Open source <i></i> Public beta</p>
     <h1>One platform to<br/><em>run your business.</em></h1>
-    <p class="lead">Galactique is an open-source, AI-native workspace for your entire company. Bring projects, service requests, hiring, sales and finance together.</p>
-    <div class="actions"><a class="primary" href="${demo}">Try the live demo ${link}</a><a class="secondary" href="/features.html">Explore all features ${arrow}</a></div>
-    <p class="note">${icon(Check, 16)} No sign-up needed. Reload to reset your demo.</p>
+    <p class="lead">Connect projects, service requests, hiring, sales and finance in one open-source workspace. Let AI propose changes while your team makes the decisions.</p>
+    <div class="actions"><a class="primary" href="/features.html">Explore all features ${arrow}</a><a class="secondary" href="${demo}">Try the live demo ${link}</a></div>
+    <p class="note">${icon(Check, 16)} The demo needs no key. Reload to reset it.</p>
   </div>
   <div class="visual">
     <img src="/stack.svg" alt="" width="660" height="540"/>
@@ -232,15 +249,15 @@ export function homepage() {
   </div>
 </div>
 </section>
-<div class="numbers"><dl class="wrap stats">
-${stats.map(([symbol, n, name]) => `<div><dt>${icon(symbol, 27)}${name}</dt><dd>${n}</dd></div>`).join('\n')}
+<div class="highlights"><dl class="wrap principles">
+${principles.map(([symbol, name, detail]) => `<div><dt>${icon(symbol, 26)}${name}</dt><dd>${detail}</dd></div>`).join('\n')}
 </dl></div>
 <section class="wrap section" id="tour">
   <p class="eyebrow">Product tour</p>
   <div class="sectionHead"><h2>Inside Galactique</h2>
     <a class="textLink" href="/features.html">See all features ${arrow}</a>
   </div>
-  <p class="lead">You start as admin of Harbor, a fictional company. Choose <strong>Impersonate user</strong> to switch roles in the same tab.</p>
+  <p class="lead">Follow work across teams, from the first conversation to a published decision and the monthly report.</p>
   <div class="tabs" aria-label="Product areas" role="group">
   ${tour.map((t, i) => `<a id="view-${t.id}" href="#tour-${t.id}" data-view="${t.id}" aria-controls="tour-${t.id}"${i === 0 ? ' aria-current="true"' : ''}>${t.name}</a>`).join('\n')}
   </div>
@@ -252,7 +269,7 @@ ${stats.map(([symbol, n, name]) => `<div><dt>${icon(symbol, 27)}${name}</dt><dd>
       <div class="topic">${icon(t.icon, 24)} ${t.name}</div>
       <h3>${safe(t.title)}</h3>
       <p>${safe(t.copy)}</p>
-      <p class="step"><strong>Try it</strong> ${safe(t.step)}</p>
+      <ul class="benefits">${t.features.map((text) => `<li>${icon(Check, 17)}${safe(text)}</li>`).join('')}</ul>
       <a class="textLink" href="${demo}#${safe(t.route)}">Open in demo ${link}</a>
     </div>
     <button class="preview" aria-label="Enlarge ${t.name} example" aria-haspopup="dialog">
@@ -264,7 +281,7 @@ ${stats.map(([symbol, n, name]) => `<div><dt>${icon(symbol, 27)}${name}</dt><dd>
     .join('\n')}
   </div>
   <div class="tourFoot">
-    <p>Example screens show fictional work in progress. Each new demo starts from the same sample data.</p>
+    <a class="textLink" href="${repo}/blob/main/docs/WORKFLOWS.md">Read the workflow guides ${link}</a>
     <div class="pager"><button aria-label="Previous example" id="prev">${icon(ChevronLeft, 20)}</button><output id="progress"></output><button aria-label="Next example" id="next">${icon(ChevronRight, 20)}</button></div>
   </div>
   <dialog aria-label="Example screen"><button aria-label="Close preview">${icon(X, 21)}</button><div></div></dialog>
@@ -272,23 +289,23 @@ ${stats.map(([symbol, n, name]) => `<div><dt>${icon(symbol, 27)}${name}</dt><dd>
 <section class="access" id="pricing">
   <div class="wrap section">
     <p class="eyebrow">Pricing &amp; access</p>
-    <h2>Free software. <em>Hosting at cost.</em></h2>
-    <p class="lead">Galactique Org’s nonprofit mission is to make enterprise software available to everyone. Run it yourself today or explore the free beta.</p>
+    <h2>Free software. <em>Your choice of host.</em></h2>
+    <p class="lead">Galactique Org’s nonprofit mission is to make enterprise software accessible. You can run it yourself today. We plan to offer hosting at cost.</p>
     <div class="plans">
-      <article>${icon(CodeXml, 26)}<h3>Self-host with MIT</h3>
+      <article>${icon(CodeXml, 26)}<h3>Self-host today</h3>
       <p>Use and modify the source without a license fee. You control your data and pay your own infrastructure and AI costs.</p>
       <a href="${repo}" class="textLink">View on GitHub ${link}</a></article>
-      <article>${icon(Layers, 26)}<h3>Hosted service</h3>
-      <p>We plan to charge only what hosting and AI usage cost. In the free demo, try the monthly cost estimator with fictional expenses.</p>
-      <a href="${demo}#specialists" class="textLink">Try Agent studio ${link}</a></article>
+      <article>${icon(Layers, 26)}<h3>At-cost hosting · Planned</h3>
+      <p>We plan to pass through hosting and AI costs without a markup. The cost estimator already lets you review usage, enter rates and check for missing data.</p>
+      <a href="${repo}/blob/main/docs/enterprise/CHECKS.md#estimate-an-installations-cost" class="textLink">How costs are estimated ${link}</a></article>
       <article>${icon(Sparkles, 26)}<h3>Live AI trial</h3>
-      <p>The public demo uses local commands. We personally review requests for a separate employee account with <strong>5 live AI turns in total</strong>.</p>
+      <p>We personally review requests for a shared beta workspace. Approved users receive a private key and <strong>5 live AI turns in total</strong>. The public demo uses local commands.</p>
       <a class="textLink" href="${demo}access">Request AI access ${link}</a></article>
     </div>
-    <div class="caps"><strong>Shared beta limits</strong><p>All accounts share <strong>25 AI turns</strong> and <strong>75 provider requests</strong> per UTC month. A turn can make up to three requests. Failed attempts can count. Local commands stay available.</p></div>
+    <details class="caps"><summary>How do the shared AI trial limits work?</summary><p>All accounts share <strong>25 AI turns</strong> and <strong>75 provider requests</strong> per UTC month. A turn can make up to three requests. Failed attempts can count. Local commands stay available.</p></details>
   </div>
 </section>
-<div class="wrap finish"><div><h2>Try it with your team’s workflow.</h2><p>Use fictional data only. Your demo lives in one browser tab.</p></div><a class="primary" href="${demo}">Open the demo ${link}</a></div>`)
+<div class="wrap finish"><div><h2>Run Galactique on your own infrastructure.</h2><p>Start with the source code and set up a workspace for your team.</p></div><a class="primary" href="${repo}/blob/main/docs/DEPLOYMENT.md">Self-host Galactique ${link}</a></div>`)
 }
 
 export function featureGuide() {
@@ -301,7 +318,7 @@ export function featureGuide() {
           .map(
             (f) => `<article data-edition="${f.edition}" data-ids="${f.outcomes.join(' ')}">
         <div><h3>${safe(f.name)}</h3><p>${safe(f.action)}</p>${prompts[f.name] ? `<p class="prompt">Ask Agent <q>${safe(prompts[f.name])}</q></p>` : ''}</div>
-        <a href="${safe(productUrl(f))}"><span>${f.route === '/access' ? 'Request form' : f.edition === 'managed' ? 'Sign in required' : 'Open in demo'}</span>${safe(f.start)} ${link}</a>
+        <a href="${safe(productUrl(f))}"><span>${f.route === '/access' ? 'Request form' : f.edition === 'managed' ? 'Workspace key required' : 'Open in demo'}</span>${safe(f.start)} ${link}</a>
         </article>`,
           )
           .join('\n')}
@@ -313,7 +330,7 @@ export function featureGuide() {
 <section class="directoryIntro"><div class="wrap">
 <p class="eyebrow">Feature guide</p>
 <h1>Explore all features</h1>
-<p class="lead">Find a task, then open it in Harbor. Use fictional data and switch roles in the same tab. Managed features require a signed-in workspace.</p>
+<p class="lead">Search by team or task. Public demo links open without a key and reset on reload. Use fictional data only. Managed tools require a separate workspace sign-in.</p>
 </div></section>
 <div class="wrap directory">
 <div class="tools">

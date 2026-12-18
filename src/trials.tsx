@@ -26,8 +26,9 @@ export function RequestAccess() {
           <>
             <h1>Request AI access</h1>
             <p>
-              Try five AI turns in the shared beta with an employee account. Everyone shares a limit of
-              25 turns per UTC month. Local commands in the public demo are always available.
+              We review requests personally. Approved users get a key to the shared workspace and five
+              live AI turns in total. All accounts share a limit of 25 turns and 75 provider requests per
+              UTC month.
             </p>
             <form
               className="stack"
@@ -74,10 +75,10 @@ export function RequestAccess() {
           </>
         )}
         <a href="/workspace#agent" className="link">
-          Already have a key? Sign in
+          Already have a key? Sign in to the shared workspace
         </a>
         <a href="/" className="row">
-          <ArrowLeft size={16} /> Back to the demo
+          <ArrowLeft size={16} /> Open public demo without a key
         </a>
       </section>
     </main>

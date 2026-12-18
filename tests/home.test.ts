@@ -14,6 +14,11 @@ test('Marketing pages reflect the current tour, product catalog and access paths
     'Regenerate the marketing pages with npm run docs',
   )
   assert.equal(new Set(tour.map((t) => t.id)).size, tour.length)
+  assert.doesNotMatch(
+    home,
+    /demo roles|Harbor|demo\.(sam|james|maya)|Impersonate user|INC1010173|Dock 4/i,
+  )
+  assert.match(home, /demo needs no key/i)
   assert.match(home, /5 live AI turns in total/)
   assert.match(home, /25 AI turns/)
   assert.match(home, /75 provider requests/)
@@ -29,6 +34,7 @@ test('Marketing pages reflect the current tour, product catalog and access paths
     sections.flatMap((s) => [...s.features, ...s.library].map(productUrl)),
   )
   for (const page of [home, guide]) {
+    assert.match(page, /Sign in with key/)
     const ids = Array.from(page.matchAll(/\sid="([^"]+)"/g), (m) => m[1])
     assert.equal(new Set(ids).size, ids.length)
     for (const [, anchor] of page.matchAll(/(?:href="#|aria-controls=")([\w-]+)"/g))

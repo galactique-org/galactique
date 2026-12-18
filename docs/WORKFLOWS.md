@@ -2,7 +2,7 @@
 
 [Feature guide](FEATURES.md) · [Start the demo](../README.md) · [Product participants](PARTICIPATION.md) · [Coverage ledger](COVERAGE.md) · [Verification](STATUS.md)
 
-Start in the [public demo](https://beta.galactique.org/) as admin with fictional data. Keep one tab open for each walkthrough. Switching roles preserves edits in that tab. Reloading resets them. The [signed-in workspace](BETA.md) saves changes.
+Choose [Try the live demo](https://beta.galactique.org/) to start as admin with fictional data. No sign-in or key is needed. Keep one tab open for each walkthrough. Switching roles preserves edits in that tab. Reloading resets them. **Sign in with key** opens a [separate shared workspace](BETA.md) that saves its own changes.
 
 The sample accounts below work in the local demo and portable HTML. Customer installations start empty. Use [directory provisioning](DEPLOYMENT.md#product-duties-and-external-participants) for real assignments. Each duty grants staff access to a set of record types. Specialized workflows check all required grants again on the server. A named agent specialist adds no permissions.
 

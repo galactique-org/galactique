@@ -34,6 +34,7 @@ function SignIn({ gateway, managed }: { gateway: boolean; managed: boolean }) {
   return <KeyForm managed={managed} />
 }
 function KeyForm({ managed }: { managed: boolean }) {
+  const hostedBeta = location.hostname === betaDomain
   const [recover, choose] = useState(false)
   const [key, change] = useState(''),
     [error, fail] = useState(''),
@@ -70,12 +71,22 @@ function KeyForm({ managed }: { managed: boolean }) {
           <BrandMark />
           {productName}
         </h1>
-        <p>An open-source platform for service requests, approvals and team workflows.</p>
-        {[betaDomain, productDomain].includes(location.hostname) && (
-          <p>
-            Independent beta. Use synthetic data and a {productName} key only. This site is unaffiliated
-            with ServiceNow.
-          </p>
+        {hostedBeta ? (
+          <>
+            <div className="demoChoice">
+              <a className="link" href="/">
+                Open public demo without a key
+              </a>
+              <p>Explore as admin. Reload to reset your changes.</p>
+            </div>
+            <h2>Shared workspace sign-in</h2>
+            <p>
+              Use the private key you received from the team. This workspace saves changes separately
+              from the demo.
+            </p>
+          </>
+        ) : (
+          <p>An open-source platform for service requests, approvals and team workflows.</p>
         )}
         <label>
           Workspace key
@@ -83,7 +94,7 @@ function KeyForm({ managed }: { managed: boolean }) {
             type="password"
             autoComplete="current-password"
             required
-            autoFocus
+            autoFocus={!hostedBeta}
             value={key}
             onChange={(e) => change(e.target.value)}
           />
@@ -92,7 +103,7 @@ function KeyForm({ managed }: { managed: boolean }) {
         <button className="btn primary" disabled={busy}>
           Sign in
         </button>
-        {location.hostname === betaDomain && (
+        {hostedBeta && (
           <a className="link" href="/access">
             Request AI access
           </a>
@@ -109,6 +120,12 @@ function KeyForm({ managed }: { managed: boolean }) {
           >
             Use a recovery code
           </button>
+        )}
+        {(hostedBeta || location.hostname === productDomain) && (
+          <p className="betaNotice">
+            Independent beta. Use synthetic data and a {productName} key only. This site is unaffiliated
+            with ServiceNow.
+          </p>
         )}
       </form>
     </main>

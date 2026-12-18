@@ -4,11 +4,11 @@ Galactique is an open-source, AI-native platform for enterprise workflows. Start
 
 [Galactique Org](https://github.com/galactique-org) has a nonprofit mission. We want companies to be able to run their everyday work on open-source software. Self-host Galactique under the [MIT license](LICENSE). For a future hosted service, we plan to charge only for hosting and AI usage.
 
-[Project homepage](https://galactique.org) · [Try the public demo](https://beta.galactique.org/) · [Request AI access](https://beta.galactique.org/access) · [Sign in](https://beta.galactique.org/workspace)
+[Project homepage](https://galactique.org) · [Try the public demo](https://beta.galactique.org/) · [Request AI access](https://beta.galactique.org/access) · [Sign in with key](https://beta.galactique.org/workspace)
 
-The public demo starts as admin in an isolated copy of Harbor, a fictional company. Choose **Impersonate user** to explore 31 roles. Try **demo.sam** to open a service request, then **Return to admin** and switch to **demo.james** to see it in the service desk. Changes stay in that tab until reload. No key is needed.
+The public demo opens immediately without a key. Start as admin, switch roles and try [workflows across teams](docs/WORKFLOWS.md) with local Agent commands. Reloading resets your tab.
 
-Local Agent commands work in the demo. The shared beta requires manual approval and a private workspace key. See [beta access and limits](docs/BETA.md). Use fictional data only.
+The shared workspace saves changes separately. Approved AI trial users receive a private key for this workspace. See [beta access and limits](docs/BETA.md). Use fictional data only.
 
 ## Try Team space
 
