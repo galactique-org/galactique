@@ -15,17 +15,24 @@ Start with a job someone needs to finish. For example, a dispatcher may need to 
 
 1. Describe the workflow, the expected result and an exception. Include the smallest example that demonstrates the change.
 2. Add a test for the normal path and a relevant failure. For changes to shared data, verify restricted access, stale edits and retries. For Agent actions, test the same authorization checks through the manual path.
-3. Update the [workflow register](docs/enterprise/WORKFLOWS.md) when scope changes. Include a stable ID and a relative link to local code or a test. Separate current behavior from proposed acceptance criteria. The [evidence guide](docs/REFERENCES.md) explains where to record each change.
+3. [Document the feature](#document-every-feature) in the same change.
 4. List the checks you ran and any gaps in the pull request. A local demonstration does not establish a customer's readiness to switch.
+
+## Document every feature
+
+Whenever you add, change or remove a feature, update the corresponding tasks and examples in the same pull request. For a removal, retire obsolete instructions and links. Mention the changed guide and how you verified it in the pull request.
+
+1. Start in the [workflow guide](docs/WORKFLOWS.md) or a linked walkthrough. Give the reader a role, starting screen, fictional input, steps, expected result and an exception to try. Explain any permissions, data loss on reset, external requests or costs. Distinguish the public demo, portable file and managed workspace.
+2. Update [the searchable catalog](docs/product/catalog.ts). Use the actual menu label and destination. Update the [demo tour](docs/BETA-DEMO.md), [API](docs/API.md), [roadmap](docs/enterprise/ROADMAP.md) and in-app help when affected.
+3. Check the [workflow register](docs/enterprise/WORKFLOWS.md). Update **Today** and the evidence link for an existing outcome, or create a stable ID for a new one and map it to a catalog entry. Keep proposed acceptance tests separate from shipped behavior. Update [open checks](docs/scope.ts) when a limitation changes. See the [evidence guide](docs/REFERENCES.md).
+4. Regenerate the guides, follow the new path with synthetic data and review the diff. Commit the generated Markdown and HTML with their inputs. If a change has no user-visible effect, explain that in the pull request.
 
 ## Local checks
 
-Use Node.js 24.12 or later. Install dependencies with `npm ci`. Run `npm run build` and `npm test`. For workflow documentation, regenerate both views before committing.
+Use Node.js 24.12 or later. Install dependencies with `npm ci`. Run `npm run build` and `npm test`. Regenerate and check the feature guide, workflow explorer and coverage ledger before committing.
 
 ```sh
-npm run enterprise
-npm run inventory
-node --test tests/enterprise-register.test.ts
+npm run docs
 ```
 
 For browser changes, follow the [Chrome and migration checks](docs/enterprise/CHECKS.md). Use a disposable installation for migration or restoration tests.

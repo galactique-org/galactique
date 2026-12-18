@@ -18,6 +18,10 @@ The public demo starts as Harbor’s admin. It runs entirely in the browser. Kee
 
 The illustration shows a sample sprint after creating eight tasks. A fresh demo starts with an empty board.
 
+## Check the same work as a guest
+
+In the same tab, open **Discussion** and check that “Delayed arrival” still appears. Choose **Impersonate user → demo.sam**, then open **Team space**. The guest sees “Dock 4 pickup hours” and its current text. The private thread, internal replies, Board, Budget and Reports stay hidden. Choose **Return to admin** to continue. Use **People** to review the grants on this space.
+
 ## Import an open backlog
 
 On **Dock rollout → Board**, expand **Import backlog** as the channel owner. Download the sample CSV. Choose it under **Review backlog CSV**. The preview shows two new tasks, one page and one dependency. Read both summaries before choosing **Import reviewed tasks**. Task readers outside this space can see the summaries. The normal rules for a newly created task run during import.
@@ -66,6 +70,8 @@ Mail, guest access and replies are internal to this installation. External deliv
 The two Office readers work locally and limit files to 1 MB with 2 MB of expanded XML across the parts read. They only load a draft. Review the result, especially dates, percentages and currencies that Excel stores as numbers. Unsupported layouts may require a simpler copy. Keep the source document.
 
 The budget supports up to 40 lines, with a shared 8,000-character limit on the saved JSON field. SUM and AVERAGE accept one contiguous column range. Arithmetic supports parentheses and cell references. Each numeric cell rounds to two decimals. This planning sheet uses USD. Use the ledger for accounting.
+
+For automatic reviews on a managed installation, the owner opens **Reports → Metric settings**, gives the metric a name, sets **Monthly snapshots** to **On** and chooses **Save settings**. The name labels the completion count. It does not change the calculation. Scheduled results appear under **Scheduled**. No email goes out.
 
 A snapshot counts visible linked tasks in Completed state with completion timestamps in the selected UTC month. A current-month sign-off is a result as of that time. Expand a result to compare its task IDs with the current completion list. The saved result stays unchanged. On a managed server the hourly worker handles one outstanding UTC month per space per run, oldest first. It uses the records visible at run time. A late snapshot cannot recover expired or deleted evidence. It resolves the owner’s current access and records the worker as the actor. Disabled accounts cannot generate new snapshots. The portable and public demos have no scheduled worker.
 

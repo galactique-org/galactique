@@ -42,7 +42,7 @@ export function workflowEntries() {
           return line.slice(prefix.length)
         }
         const link =
-          /^\*\*Local evidence\*\* \[((?:tests|shared|server|src)\/[a-z0-9-]+(?:\/[a-z0-9-]+)*(?:\.test)?\.tsx?)\]\(\.\.\/\.\.\/\1\)$/.exec(
+          /^\*\*Local evidence\*\* \[((?:tests|shared|server|src)\/[a-z0-9-]+(?:\/[a-z0-9-]+)*(?:\.test)?\.(?:tsx?|mjs))\]\(\.\.\/\.\.\/\1\)$/.exec(
             evidenceLine,
           )
         assert(link, 'Expected a local implementation or test link for ' + id)

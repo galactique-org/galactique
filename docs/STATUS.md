@@ -4,6 +4,10 @@
 
 [Try the new workflows](WORKFLOWS.md) · [Product responsibilities](PARTICIPATION.md) · [Coverage ledger](COVERAGE.md)
 
+## December 17 workflow documentation checks
+
+The [workflow guide](WORKFLOWS.md#choose-a-workflow) now connects the [Team space walkthrough](enterprise/TEAM.md), role switching, AI access and monthly estimates to the [searchable catalog](product/index.html) and [register](enterprise/WORKFLOWS.md). All 408 automated tests passed in the public checkout. Chrome checked the local evidence links, area filters, pilot CSV and feature searches on the generated pages. The sandbox walkthrough also verified that a guest could see the shared pickup hours while a new internal discussion and the task board stayed private. These checks used fictional data and no live AI.
+
 ## December 17 collaboration and operating checks
 
 The public checkout passed 405 automated tests. The [verification guide](enterprise/CHECKS.md) separates the 762 browser navigation checks from transaction walkthroughs, restore tests and known gaps. [Team space](enterprise/TEAM.md) adds open backlog import, linked pages and prerequisite checks, local Office and plain mail drafts, and monthly report catch-up. Agent studio includes an installation-level cost estimate. The service does not collect payments.

@@ -38,7 +38,96 @@ const core = feature('core'),
   preview = feature('preview')
 const company = (name: string, action: string, menu: string, key: string, ids: string) =>
   preview(name, action, 'Company workspace → ' + menu, 'company?kind=' + key, ids)
+const team = (
+  name: string,
+  action: string,
+  menu: string,
+  id: string,
+  kind: 'channels' | 'mail' = 'channels',
+) =>
+  preview(
+    name,
+    action,
+    'Team space → ' + (kind === 'mail' ? 'Mail & calendar → ' : '') + menu,
+    'team?kind=' + kind,
+    id,
+  )
+
 export const areas: Area[] = [
+  {
+    id: 'team',
+    name: 'Team space',
+    audience: 'Teammates, project leads and mailbox delegates',
+    intro:
+      'Follow a delivery problem from a private discussion to a service task, a shared decision and a monthly review. Start in Dock rollout or open Seattle operations inbox.',
+    scope:
+      'Use one demo tab for the whole exercise. A managed workspace supports multiple signed-in editors and scheduled reports. Task permissions apply separately. Guests see only the latest content shared with them. Mail stays internal and calendar files send no invitations.',
+    workflows: '',
+    features: [
+      team(
+        'Follow a thread and manage access',
+        'Post a team-only message, reply, search and mute a thread. Owners can use People to grant or revoke access. Check that a guest cannot read internal replies.',
+        'Discussion',
+        'T01',
+      ),
+      team(
+        'Turn a delay into a decision',
+        'Create a task with a title safe for the desk. The thread and files stay in the channel. Complete the task on the board, draft a decision and review it before publishing. Optional AI drafting uses a turn.',
+        'Discussion → Create task',
+        'X06',
+      ),
+      team(
+        'Import a backlog with dependencies',
+        'As owner, preview up to 25 open issues from CSV. Check linked pages and prerequisites, import, download the issue map and review again to see matches or conflicts.',
+        'Board → Import backlog',
+        'T02',
+      ),
+      team(
+        'Run a sprint',
+        'Start a sprint, add tasks and check progress against the committed scope. Close the sprint to review completed work. The next sprint picks up eligible unfinished tasks.',
+        'Board → Start sprint',
+        'G07',
+      ),
+      team(
+        'Edit a page and recover a revision',
+        'Load Word paragraphs into a draft or start with text. Review suggestions, compare conflicting edits and restore an older version as a new revision. Export a Word copy.',
+        'Pages',
+        'T03',
+      ),
+      team(
+        'Check a budget spreadsheet',
+        'Use formulas for up to 40 lines. Try a single-sheet Excel workbook or JSON to keep supported formulas. CSV carries values. Review the draft before saving.',
+        'Budget',
+        'T04',
+      ),
+      team(
+        'Acknowledge and file shared mail',
+        'Compose an internal message or load a plain text .eml draft. Confirm receipt, check acknowledgments, move mail to Archive and download a text copy.',
+        'Inbox',
+        'T05',
+        'mail',
+      ),
+      team(
+        'Change one weekly meeting',
+        'Respond to a series, move one date and cancel another. Download the calendar file and check the remaining all-day events.',
+        'Calendar',
+        'T06',
+        'mail',
+      ),
+      team(
+        'Review a month and present current work',
+        'As owner, sign off completed tasks for a UTC month. Compare the saved task list with current work and verify its JSON checksum. Export a separate PowerPoint of the current board and saved budget.',
+        'Reports',
+        'T07',
+      ),
+      team(
+        'Download a workspace ZIP',
+        'Review visible revisions, files, dates and saved budget together. The ZIP checks file contents and limits combined attachments to 25 MB. Keep a separate backup for restore.',
+        'Export',
+        'T08',
+      ),
+    ],
+  },
   {
     id: 'support',
     name: 'Help desk & employee services',
@@ -553,11 +642,10 @@ export const areas: Area[] = [
         'reviews',
       ),
       core(
-        'Plan a sprint',
+        'Estimate a story',
         'Give a story a point estimate and a sprint label. Record acceptance criteria for the people reviewing the work.',
         'Model library → Stories',
         'table/story',
-        'G07',
       ),
       core(
         'Review a release',
@@ -665,6 +753,33 @@ export const areas: Area[] = [
       'The public and portable demos use local commands. Approved accounts in the shared beta can try five OpenAI turns subject to monthly limits. OpenAI requests can include conversation and record context. Clear the OpenAI checkbox for local commands. An Agent specialist inherits the user’s access limits. Access rules and independent review apply to specific records and actions.',
     workflows: '',
     features: [
+      preview(
+        'Switch roles in the public demo',
+        'Start as admin, impersonate a requester, return to admin and try a service agent in the same tab. Reload to reset the fictional company. In the portable app use the profile menu.',
+        'All work → Impersonate user',
+        'work',
+        'P10',
+      ),
+      managed(
+        'Request an AI trial',
+        'Submit an email and a fictional use case for personal review. An approved employee account has five turns in total. The beta shares 25 turns and 75 provider requests per UTC month. Local commands remain available.',
+        'Request AI access',
+        '/access',
+        'P11',
+      ),
+      managed(
+        'Review AI access requests',
+        'As a signed-in beta administrator, verify a requester independently. Dismiss the request or create an employee account and deliver the key privately. No email is sent automatically.',
+        'Users → AI access requests',
+        'access-requests',
+      ),
+      preview(
+        'Estimate monthly installation costs',
+        'Choose a UTC month, enter hosting, storage and model rates and download the JSON estimate. Check missing usage before reconciling costs. Deleting a conversation leaves the monthly totals intact.',
+        'Agent studio → Monthly costs',
+        'specialists',
+        'P12',
+      ),
       core(
         'Find today’s work',
         'See assignments, decisions and requests waiting for your reply. Staff can also check team priorities.',
@@ -778,12 +893,12 @@ export const areas: Area[] = [
   },
   {
     id: 'migration',
-    name: 'Collaboration & migration',
+    name: 'Archives & migration',
     audience: 'Team leads, workspace owners and migration administrators',
     intro:
       'Bring a sample of existing work into an isolated workspace and verify who can still see it, what changed and what a retry would do.',
     scope:
-      'The collaboration examples use imported archives and internal accounts. They exclude live mail, messaging, external federation and enforceable retention. Incident rehearsal changes isolated copies only. Live synchronization and production cutover are unverified.',
+      'Review imported archives in Company workspace and continue the discussion in Team space. Mail stays internal. External federation and enforceable retention remain open. Incident rehearsal changes isolated copies only. Live synchronization and production cutover are unverified.',
     workflows: '',
     features: [
       company(
@@ -838,6 +953,7 @@ export const areas: Area[] = [
 
 // Also index the names teams are likely to search for.
 export const terms: Record<string, string> = {
+  team: 'collaboration channels messaging chat wiki project management documents office reports analytics',
   support: 'ITSM helpdesk ticket tickets IT service management SLA service level',
   operations: 'ITOM ITAM ITSM CMDB asset management hardware software licenses incident SLO',
   customer: 'CSM FSM customer service field service dispatch',
@@ -853,6 +969,16 @@ export const terms: Record<string, string> = {
   migration: 'data migration ETL collaboration email calendar documents import export',
 }
 export const examples = [
+  {
+    area: 'team',
+    edition: 'preview',
+    tab: 'Team delivery',
+    title: 'A late truck, a clear decision',
+    text: 'A coordinator reports a delay in Dock rollout. The service desk gets a task called “Confirm delivery date” while the private thread stays with the team. Once the task is complete, a lead publishes a decision and checks the monthly report.',
+    image: '../enterprise/team-board.png',
+    alt: 'Dock rollout board with two new tasks, two in progress and four completed.',
+    path: 'enterprise/TEAM.md#from-a-delivery-delay-to-a-monthly-report',
+  },
   {
     area: 'operations',
     edition: 'core',
@@ -887,14 +1013,14 @@ export const examples = [
 export const availability = {
   core: 'Features in the 0.5 release. The screens you see depend on your role, deployment and configuration.',
   managed:
-    'Requires a managed workspace and the relevant permissions. The portable demo allows role switching and self-approval on sample records.',
+    'Use a signed-in workspace with the appropriate permissions. Anyone can submit a beta AI access request. An administrator reviews it before issuing an account.',
   preview:
     'These workflows are on the hosted beta and in the portable build. In the public demo, choose Impersonate user to switch roles in the same tab. Reloading resets the demo. The portable demo includes one-click role switching.',
 }
 export const summary =
-  'Galactique is an open-source platform for managing service requests and approvals. Ask Agent what needs attention, review a proposed change and follow a request through to completion.'
+  'Galactique is an open-source platform for service requests, approvals and team workflows. Ask Agent what needs attention or turn a discussion into a task, a decision and a report.'
 export const limits =
-  'Use fictional data in the beta and portable demo. All 85 tracked enterprise outcomes have partial coverage. None has passed a customer review for retiring an existing system.'
+  'Use fictional data in the beta and portable demo. Each outcome has partial coverage. Customer acceptance requires a separate review.'
 
 // Prompts are examples for the general Agent. Record IDs, dates and book codes are illustrative.
 export const prompts: Record<string, string> = {

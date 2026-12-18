@@ -43,7 +43,7 @@ NAVY, INK, MUTED = "#10264a", "#102340", "#455977"
 BLUE, MINT, LINE, WHITE, TINT = "#2955dd", "#8ce6d7", "#d8e0ee", "#ffffff", "#f1f5fc"
 canvas = Canvas(str(OUTPUT), pagesize=(W, H), pageCompression=1, invariant=True)
 canvas.setTitle("Galactique | What your teams can do today")
-canvas.setSubject("Galactique 0.5 and hosted beta | December 16, 2026")
+canvas.setSubject("Galactique 0.5 and hosted beta | December 17, 2026")
 canvas.setAuthor("Galactique")
 
 
@@ -99,7 +99,7 @@ def page(n, title, label, dark=False):
     line(RIGHT, 42, label.upper(), BOLD, 9, MINT if dark else BLUE, True)
     box(LEFT, 61, 524, .7, "#354c6e" if dark else LINE)
     box(LEFT, 749, 524, .7, LINE)
-    line(LEFT, 769, "PRODUCT GUIDE     /     DECEMBER 16, 2026", MED, 8.5, MUTED)
+    line(LEFT, 769, "PRODUCT GUIDE     /     DECEMBER 17, 2026", MED, 8.5, MUTED)
     line(RIGHT, 769, f"{n:02}     /     05", BOLD, 9, BLUE, True)
 
 
@@ -145,13 +145,13 @@ assert bottom < 550
 line(LEFT, 589, "Where to start", BOLD, 19)
 for x, heading, text in [
     (LEFT, "0.5 release", "Request equipment, resolve incidents, publish a workflow or review a purchase. Access depends on your role and workspace."),
-    (320, "New in beta", "Open the Company workspace, People & leave, Sales pipeline or General ledger. Use separate accounts for independent decisions."),
+    (320, "New in beta", "In Team space, turn a message into a task, plan a sprint and publish a decision. Check the completed work in a monthly report."),
 ]:
     line(x, 615, heading, BOLD, 12, BLUE)
     para(x, 635, 246, text, 10.5, 14.2, until=682)
 box(LEFT, 699, 524, 35, TINT, 7)
 line(56, 721, "Try beta.galactique.org. Reload to start over. Use fictional records only.", MED, 10, INK)
-canvas.linkURL("https://galactique.org/", (LEFT, H-734, RIGHT, H-699), relative=0)
+canvas.linkURL("https://beta.galactique.org/", (LEFT, H-734, RIGHT, H-699), relative=0)
 canvas.showPage()
 
 example(2, "One outage, two customers", "0.5 release     /     Service response",
@@ -184,11 +184,11 @@ para(LEFT, 134, 519, "Choose one decision a team makes often. Follow it through 
 items = [
     ("0.5", "Employee and field service", "Order a laptop, transfer a task for approval or book a site visit. A technician can hold one unsent update while the tab stays open."),
     ("0.5", "Planning, risk and legal", "Compare funding options, open an issue after a failed control or route an agreement for review. Signing status is recorded manually."),
-    ("0.5", "Apps and Agent", "Draft a playbook, test the first steps and publish a version. Use local commands or request a live AI trial."),
+    ("0.5", "Apps and Agent", "Test a playbook and publish a version. Request a five-turn AI trial or use local commands. Administrators can estimate monthly costs."),
     ("MANAGED 0.5", "Identity and decisions", "Change a user’s duties, inspect access or route a supported approval to an independent reviewer. These checks depend on workspace configuration."),
     ("NEW IN BETA", "Hiring and pay", "Turn an accepted offer into an assignment and onboarding tasks. Review time corrections and compare fictional pay results. No statutory payroll or bank transfer runs."),
     ("NEW IN BETA", "Purchasing and billing", "Match partial receipts to supplier invoices. For customer billing, apply a $300 prepayment for three months. After month one, $100 is earned and $200 stays deferred."),
-    ("NEW IN BETA", "Programs and collaboration", "Review grant spending, promote a waiting applicant or change a coordinator with consent. Import mail and channel archives to check who can read them."),
+    ("NEW IN BETA", "Programs and collaboration", "Review grant spending, revise a team page, check a budget spreadsheet or confirm receipt in a shared mailbox."),
 ]
 for i, (mode, title, body) in enumerate(items):
     y = 177 + 61*i
@@ -200,7 +200,7 @@ for i, (mode, title, body) in enumerate(items):
 box(LEFT, 609, 524, 124, NAVY, 10)
 line(60, 634, "Before moving real work", BOLD, 15, WHITE)
 para(60, 656, 491, "In the hosted beta, rehearse an incident import or map a CSV of up to 100 starting records. Check a retry, a restricted view and a correction. Live synchronization and production cutover still need validation.", 10.4, 14.3, "#dae6fc", until=687)
-para(60, 708, 491, "All 85 tracked enterprise outcomes have partial coverage. None has passed a customer review to retire an existing system.", 10.2, 13, MINT, MED, until=724)
+para(60, 708, 491, "The workflow register records partial coverage. Each customer needs to verify its own process before switching.", 10.2, 13, MINT, MED, until=724)
 canvas.showPage()
 canvas.save()
 print(OUTPUT)

@@ -61,6 +61,17 @@ Wave 4 · Partial · Procurement lead
 
 **Local evidence** [tests/company-finance.test.ts](../../tests/company-finance.test.ts)
 
+### X06 · Turn a delivery delay into a published decision
+
+Wave 3 · Partial · Service desk lead
+
+- **Today** A coordinator creates an independent task from a message using a shareable title. The desk can complete it without reading the thread. A team editor with task access can draft a decision locally or use an enabled AI turn, edit the text and publish it to a page.
+- **Test** Check the task as a desk worker outside the channel. Publish the reviewed decision, remove access to the task and verify that the page does not grant access to the task or private attachments.
+- **Agent** Draft a concise decision from permitted task details and leave the wording and publication to the reviewer.
+- **Carry over** Source and task identifiers, audience, completion time, decision text and revision history.
+
+**Local evidence** [tests/team.test.ts](../../tests/team.test.ts)
+
 ## Platform, agents and migration
 
 ### P01 · Join, change duties, leave and return
@@ -144,7 +155,7 @@ Wave 0 · Partial · Integration owner
 
 Wave 0 · Partial · Report owner
 
-- **Today** Scoped aggregates and bounded record analysis exist.
+- **Today** Work insights groups visible records. Team space lets an owner sign off a UTC month, compare saved and current task lists and download the result with a checksum. Historical visibility depends on current task access.
 - **Test** Reproduce a signed source report at a historical cutoff. Match totals, exclusions, drill-through and export visibility for manager and worker.
 - **Agent** Explain a variance down to authorized source revisions.
 - **Carry over** Metric definitions, fiscal calendar, dimensions, snapshots and report grants.
@@ -161,6 +172,39 @@ Wave 1 · Partial · Service desk lead
 - **Carry over** Transcript visibility, presence, skills, pending claims and service clocks.
 
 **Local evidence** [tests/response.test.ts](../../tests/response.test.ts)
+
+### P10 · Explore a disposable company as different roles
+
+Wave 1 · Partial · Demo facilitator
+
+- **Today** The public demo opens as admin. Impersonation changes the active role in one tab. Local edits survive role switches and disappear on reload. The demo cannot call an external AI provider.
+- **Test** Open the same incident as a requester and an agent. Check role restrictions and replies, then reload and compare with a second tab.
+- **Agent** Answer local questions using only records available to the active role.
+- **Carry over** Fictional starting records, role assignments and expected screens. Leave session edits behind.
+
+**Local evidence** [tests/harbor.mjs](../../tests/harbor.mjs)
+
+### P11 · Request and review a limited AI trial
+
+Wave 1 · Partial · Beta administrator
+
+- **Today** A request enters a private queue. After personal verification an administrator can issue an employee account and share its one-time key privately. Each account gets five turns in total. The beta shares 25 turns and 75 provider requests per UTC month. Failed attempts can count.
+- **Test** With a simulated provider, dismiss one request, approve another and retry at the account and shared limits. Check rollover and make sure local commands still work.
+- **Agent** Explain a limit without revealing another account’s activity. Leave verification and approval to a person.
+- **Carry over** Review decisions, restricted account bindings and usage counters. Exclude sign-in keys.
+
+**Local evidence** [tests/trials.test.ts](../../tests/trials.test.ts)
+
+### P12 · Estimate monthly hosting and AI costs
+
+Wave 4 · Partial · Installation administrator
+
+- **Today** Agent studio groups attempts and reported tokens by UTC month and model. The administrator enters hosting, storage and rates and downloads a JSON estimate. Missing usage is visible. Aggregate totals survive conversation deletion.
+- **Test** Reconcile cached input, other input, output and unknown usage with an independent statement. Check rounding and retries before using estimates for cost recovery.
+- **Agent** Explain the inputs and unknowns without accessing prompt text or issuing a charge.
+- **Carry over** Metering period, model totals, missing counts, rates and expense assumptions.
+
+**Local evidence** [tests/costs.test.ts](../../tests/costs.test.ts)
 
 ## Service delivery and technology
 
@@ -858,12 +902,12 @@ Wave 3 · Partial · Legal operations
 
 Wave 3 · Partial · Delivery lead
 
-- **Today** Stories have points, sprint labels and acceptance text.
+- **Today** Stories carry points, labels and acceptance criteria. On a separate Team space board, a planner can start a sprint, add or remove linked tasks and close it with a review of completed and unfinished work. The next sprint picks up eligible open tasks. Empty sprints can be canceled.
 - **Test** Change scope mid-sprint, carry unfinished stories forward and reproduce committed versus completed scope at each close.
 - **Agent** Identify blocked stories and suggest a capacity-aware scope change.
 - **Carry over** Backlog order, dependencies, sprint membership, estimates and changes.
 
-**Local evidence** [shared/catalog.ts](../../shared/catalog.ts)
+**Local evidence** [tests/team.test.ts](../../tests/team.test.ts)
 
 ### G08 · Promote a release through protected environments
 
@@ -875,6 +919,96 @@ Wave 3 · Partial · Release manager
 - **Carry over** Repositories, artifacts, approvals, environments, deployment IDs and outcomes.
 
 **Local evidence** [shared/guides.ts](../../shared/guides.ts)
+
+## Team collaboration and reporting
+
+### T01 · Follow a discussion and control guest access
+
+Wave 3 · Partial · Channel owner
+
+- **Today** Members can post, reply, search, mark replies read and mute threads according to role. Owners manage internal accounts. Guests see only explicitly shared current items and files. Open tabs refresh periodically.
+- **Test** Post two replies concurrently and retry one. Check unread counts after a mute. Revoke a guest and compare the next search and file download.
+- **Agent** Offer a summary of visible messages and keep internal replies out of guest responses.
+- **Carry over** Channel codes, roles, audiences, replies, read positions and muted threads.
+
+**Local evidence** [tests/team.test.ts](../../tests/team.test.ts)
+
+### T02 · Bring an open backlog onto the board
+
+Wave 3 · Partial · Channel owner
+
+- **Today** An owner reviews up to 25 CSV rows before importing open tasks, prerequisite links and optional team pages. A repeated review distinguishes matches and conflicts. The issue map connects source keys to visible tasks.
+- **Test** Retry the same batch after editing a task. Change a source row and try a circular dependency. Verify there is no partial write and that the board waits for unfinished prerequisites.
+- **Agent** Explain row conflicts using the visible source keys and leave import confirmation to the owner.
+- **Carry over** Source keys, file order, row checksums, prerequisites, task numbers and linked page codes.
+
+**Local evidence** [tests/team.test.ts](../../tests/team.test.ts)
+
+### T03 · Revise a shared page and recover earlier text
+
+Wave 3 · Partial · Document owner
+
+- **Today** Editors can load Word paragraphs into a draft, publish revisions, review suggestions, compare concurrent edits and restore a version as a new revision. Word export preserves text and a byline. Drafts can be lost when the editor closes.
+- **Test** Edit from two sessions, disconnect one and publish from the other. Reconnect, compare, merge and restore. Check what a revoked reader can fetch.
+- **Agent** Show the changed paragraphs and ask the editor which wording to retain.
+- **Carry over** Page codes, authors, suggestions, attachments, revision order and audience.
+
+**Local evidence** [tests/team-shared.ts](../../tests/team-shared.ts)
+
+### T04 · Model a budget and check a workbook round trip
+
+Wave 4 · Partial · Budget owner
+
+- **Today** The team can calculate a USD budget with up to 40 lines. Editors can review a single-sheet Excel, JSON or CSV draft before saving. Excel and JSON preserve supported formulas. CSV contains values.
+- **Test** Calculate eight units at 12.25, compare the 98.00 result after export and reload, then test a cycle, an extra sheet and a stale save.
+- **Agent** Explain a total from the visible cells and highlight missing inputs before a reviewer saves.
+- **Carry over** Line labels, cell inputs, formulas, revision numbers and expected rounded values.
+
+**Local evidence** [tests/team-browser.mjs](../../tests/team-browser.mjs)
+
+### T05 · Receive and acknowledge internal mail
+
+Wave 3 · Partial · Mailbox delegate
+
+- **Today** Members can compose internal mail or review a plain UTF-8 email file as a draft. Readers can confirm receipt. Editors can review receipts and move mail between folders. Text export omits original delivery metadata.
+- **Test** Load the same subject and body with a different sender, then try multipart mail. Verify duplicate handling, acknowledgments and folder access without sending external mail.
+- **Agent** Suggest a response using the visible message and wait for the user to review it.
+- **Carry over** Mailbox, folder, subject, body, receipt history and access grants. Keep original messages separately.
+
+**Local evidence** [tests/team-mail.test.ts](../../tests/team-mail.test.ts)
+
+### T06 · Reschedule an occurrence and export the calendar
+
+Wave 3 · Partial · Meeting organizer
+
+- **Today** Editors can create a weekly series, move a date and cancel an occurrence. Members can respond. The calendar file contains the remaining all-day occurrences. No external invitations are sent.
+- **Test** Move one meeting, cancel another and compare the exported dates after a reload. Check responses from two accounts and repeat the import in an isolated calendar.
+- **Agent** List changed dates and ask the organizer to verify the remaining occurrences.
+- **Carry over** Series codes, dates, exceptions, attendee responses and permissions.
+
+**Local evidence** [tests/team.test.ts](../../tests/team.test.ts)
+
+### T07 · Sign off a monthly result and present the board
+
+Wave 4 · Partial · Report owner
+
+- **Today** The owner can save a result for a UTC month. Authorized viewers compare task IDs, verify the report checksum and export a separate PowerPoint summary of the current board and saved budget. On managed servers a scheduled worker catches up one missed month per space per run.
+- **Test** Miss two runs and verify catch-up order. Compare a signed result after another completion, then revoke access and recheck the report, drill-through and exports.
+- **Agent** Explain which currently visible tasks account for a difference without rewriting the saved result.
+- **Carry over** Metric, UTC month, reviewer, snapshot time, task IDs, checksum and scheduling preference.
+
+**Local evidence** [tests/customer.test.ts](../../tests/customer.test.ts)
+
+### T08 · Export an authorized copy of team work
+
+Wave 3 · Partial · Workspace owner
+
+- **Today** The workspace ZIP gathers the current authorized view, text, visible history, checked attachments, calendar dates and saved budget where available. Attachments have a combined 25 MB limit. A restore needs a separate database backup.
+- **Test** Compare downloads before and after a role change. Verify file checksums, inaccessible revisions and behavior at the size limit. Rehearse a separate backup restore.
+- **Agent** Describe omissions and distinguish a review copy from a restorable backup.
+- **Carry over** Authorized workspace data, file checksums, audience and export time.
+
+**Local evidence** [tests/team-browser.mjs](../../tests/team-browser.mjs)
 
 ## Other suites and industry workflows
 
@@ -893,7 +1027,7 @@ Wave 5 · Partial · Workspace administrator
 
 Wave 5 · Partial · Team lead
 
-- **Today** Channel archive imports preserve revisions and attachments. Internal guests only see current shared content. Visibility windows, holds and revocation gate search and downloads. External federation, live messaging and physical retention remain open.
+- **Today** Channel imports preserve revisions and attachments. Members can continue the conversation in Team space. Internal guests see only current shared content. Visibility windows, holds and revocation govern access. External federation and verified physical deletion remain open.
 - **Test** Move a channel with guests, message edits and files. Enforce different retention policies without leaking removed content to search or agents.
 - **Agent** Summarize authorized decisions and offer follow-up tasks.
 - **Carry over** Channels, guests, threads, files, edits and retention schedules.

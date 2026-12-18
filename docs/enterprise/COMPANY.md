@@ -2,7 +2,7 @@
 
 [Open the local app](../../Galactique.html#company) · [Practice walkthrough](PRACTICE.md) · [Workflow register](WORKFLOWS.md) · [API](../API.md)
 
-Open [Company workspace in the public demo](https://beta.galactique.org/#company) as admin without signing in. Changes reset on reload. Changes in the [signed-in workspace](https://beta.galactique.org/workspace#company) persist. The walkthrough below uses the separate portable practice company for fictional records and role switching. Use synthetic data in both environments. They cover parts of 85 tracked enterprise outcomes. The register includes the remaining work for each outcome. The examples provide no basis for retiring a system, issuing payroll, transmitting payments or storing regulated data.
+Open [Company workspace in the public demo](https://beta.galactique.org/#company) as admin without signing in. Changes reset on reload. Changes in the [signed-in workspace](https://beta.galactique.org/workspace#company) persist. The walkthrough below uses the separate portable practice company for fictional records and role switching. Use synthetic data in both environments. The [coverage ledger](../COVERAGE.md#business-scope) lists the tracked outcomes. The register includes the remaining work for each outcome. The examples provide no basis for retiring a system, issuing payroll, transmitting payments or storing regulated data.
 
 ## Follow one order across roles
 

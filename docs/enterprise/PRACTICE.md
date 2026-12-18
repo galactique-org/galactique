@@ -119,7 +119,7 @@ Choose **Receive missing clips** as Ada. Open Agent and ask “Company receive D
 
 ## Engineering checks
 
-Run `npm test`, `npm run portable`, then `npm run test:browser` with Chrome installed. The browser tests use isolated profiles and synthetic data. Run `npm run enterprise` after editing [the workflow register](WORKFLOWS.md).
+Run `npm test`, `npm run portable`, then `npm run test:browser` with Chrome installed. The browser tests use isolated profiles and synthetic data. Run `npm run docs` after editing [the workflow register](WORKFLOWS.md).
 
 See the [staging](../../tests/staging.test.ts), [disposable replay](../../tests/queue-rehearsal.test.ts), [service hours](../../tests/service-calendar.test.ts), [transfer and leave](../../tests/staffing.test.ts), [conversion and targets](../../tests/revenue.test.ts), [ledger](../../tests/ledger.test.ts), [local agent](../../tests/business-agent.test.ts) and [cross-role walkthrough](../../tests/practice-browser.ts) checks. Additional checks cover [writer handback](../../tests/handoff.test.ts), [hiring](../../tests/hiring.test.ts), [time](../../tests/timekeeping.test.ts), [expenses](../../tests/expenses.test.ts), [billing and renewals](../../tests/receivables.test.ts) and [the browser workflow](../../tests/operations-browser.ts). The [Company browser checks](../../tests/company-browser.ts) cover uploads, controlled downloads, admissions, handoffs and manufacturing. The new schema is `managed-5`. Review the [upgrade notes](../DEPLOYMENT.md) before testing a managed installation. The [hosted beta](../BETA.md) also runs the new workflows. Sign in with separate authorized accounts there. The practice records and role switcher stay in the portable file.
 

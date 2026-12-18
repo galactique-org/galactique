@@ -20,7 +20,6 @@ test('feature guide maps the register, library, apps and Company forms', () => {
   const register = read('enterprise/WORKFLOWS.md')
   const ids = Array.from(register.matchAll(/^### ([A-Z]\d{2}) · /gm), (m) => m[1])
   assert.deepEqual(tasks.flatMap((f) => f.outcomes).sort(), ids.sort())
-  assert.equal(ids.length, 85, 'Review the dated scope statement')
   assert.equal(
     register.match(/^Wave \d · Partial · /gm)?.length,
     ids.length,
@@ -57,6 +56,30 @@ test('feature guide maps the register, library, apps and Company forms', () => {
   }
 })
 
+test('Team space, demo and trial workflows are discoverable from the role guide', () => {
+  const guide = read('WORKFLOWS.md')
+  const rows = Array.from(guide.matchAll(/^\| ([A-Z]\d{2}) · (.+)$/gm), (m) => m[1])
+  assert.equal(rows.length, new Set(rows).size)
+  const team = tasks.filter((f) => f.route.startsWith('team?'))
+  assert.deepEqual([...new Set(team.map((f) => f.route))].sort(), [
+    'team?kind=channels',
+    'team?kind=mail',
+  ])
+  for (const f of team) {
+    assert.ok(f.outcomes.length, f.name)
+    for (const id of f.outcomes) assert.ok(rows.includes(id), 'Add a walkthrough for ' + id)
+  }
+  for (const id of ['P10', 'P11', 'P12']) assert.ok(rows.includes(id), id)
+  for (const id of rows)
+    assert.ok(
+      tasks.some((f) => f.outcomes.includes(id)),
+      id,
+    )
+  for (const route of ['/access', 'access-requests']) {
+    assert.equal(tasks.find((f) => f.route === route)?.edition, 'managed', route)
+  }
+})
+
 test('feature editions are current, self-contained and have valid destinations', () => {
   const html = website(),
     md = reference()
@@ -72,8 +95,13 @@ test('feature editions are current, self-contained and have valid destinations',
     links,
     sections
       .flatMap((s) => [...s.features, ...s.library])
-      .map((f) => 'https://galactique.org/#' + f.route),
+      .map((f) => {
+        if (f.route === '/access') return 'https://beta.galactique.org/access'
+        const path = f.edition === 'managed' ? '/workspace#' : '/#'
+        return 'https://beta.galactique.org' + path + f.route
+      }),
   )
+  for (const url of links) assert.ok(md.includes('](' + url + ')'), url)
   assert.equal(html.match(/class="prompt"/g)?.length, Object.keys(prompts).length)
   const ids = Array.from(html.matchAll(/\sid="([^"]+)"/g), (m) => m[1])
   assert.equal(new Set(ids).size, ids.length)

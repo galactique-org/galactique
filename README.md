@@ -32,7 +32,7 @@ With Node.js 24.12 or newer and npm, run `npm ci` and `npm run portable`. Open t
 
 Try [turning a channel message into a task](docs/enterprise/COMPANY.md#turn-a-conversation-into-a-task) or follow the [demo walkthrough](docs/BETA-DEMO.md) for other handoffs.
 
-Open [Company workspace](https://beta.galactique.org/#company) for the personal review queue, guided forms and CSV import preview. The [workflow guide](docs/enterprise/COMPANY.md) includes examples for equipment, payroll, partial receipts, programs and collaboration. The [workflow register](docs/enterprise/WORKFLOWS.md) tracks 85 partially implemented outcomes. None has passed a customer retirement review.
+Open [Company workspace](https://beta.galactique.org/#company) for the personal review queue, guided forms and CSV import preview. The [workflow guide](docs/enterprise/COMPANY.md) includes examples for equipment, payroll, partial receipts, programs and collaboration. The [workflow register](docs/enterprise/WORKFLOWS.md) links each outcome to current evidence and a proposed acceptance test. See the [coverage ledger](docs/COVERAGE.md#business-scope) for the current list. Customer sign-off remains open.
 
 Open the generated `Galactique.html` in Chrome or Edge as Alex Morgan. Choose **Practice company → Open practice company**. [Follow the walkthrough](docs/enterprise/PRACTICE.md) to try hiring and onboarding, transfers, time and expense approvals, lead conversion, forecast comparison, billing, renewals and journal review. In Platform studio → Staging, rehearse moving incident updates between two isolated copies and switching back. The practice company uses a separate local database. In the public demo, open [People & leave](https://beta.galactique.org/#staffing), [Sales pipeline](https://beta.galactique.org/#revenue/forecast) or [General ledger](https://beta.galactique.org/#ledger) and switch to a role with access. The authenticated workspace keeps its existing records. The public demo starts from a fresh copy on each reload.
 
@@ -155,7 +155,7 @@ The separate record Assist tab uses a templated handoff summary and term matches
 
 ## Keep the product guide current
 
-Edit [the task catalog](docs/product/catalog.ts) and run `npm run features` to refresh the Markdown and standalone HTML. The generator reads the built-in apps and guided workflows directly. The [coverage checks](tests/product-guide.test.ts) compare tasks with the enterprise register and Company forms. After changing the register, also run `npm run enterprise`. To refresh the illustrated PDF, edit [the overview](docs/product/brief.py) and run `python3 docs/product/brief.py` with ReportLab and the app dependencies installed.
+Update [workflow documentation](CONTRIBUTING.md#document-every-feature) with every feature change. Edit [the task catalog](docs/product/catalog.ts) and [workflow register](docs/enterprise/WORKFLOWS.md) as needed. Run `npm run docs` to regenerate and check the feature guide, workflow explorer and coverage ledger. The [coverage checks](tests/product-guide.test.ts) compare tasks with the register, built-in applications, guided forms, Team space and Company workflows. To refresh the illustrated PDF, edit [the overview](docs/product/brief.py) and run `python3 docs/product/brief.py` with ReportLab and the app dependencies installed.
 
 ## Verify and rebuild
 
@@ -165,8 +165,7 @@ npm run rehearse:company
 npm run portable
 npm run test:browser
 npm run scale
-npm run inventory
-npm run enterprise
+npm run docs
 ```
 
-The browser runner uses installed Chrome. Set BROWSER_CHANNEL to another installed Playwright channel if needed. [Platform](tests/scenarios.ts), [product](tests/product-browser.ts) and [response scenarios](tests/response-browser.ts) can use local route fulfillment where sockets are disabled. The scale script creates disposable in-memory data and writes [measurements](docs/measurements.json). The inventory script reads the built-in models, guides and workflow requirements. Run `npm run enterprise` to refresh the offline explorer after a workflow change. See [verification notes](docs/STATUS.md) for the environment and exclusions.
+The browser runner uses installed Chrome. Set BROWSER_CHANNEL to another installed Playwright channel if needed. [Platform](tests/scenarios.ts), [product](tests/product-browser.ts) and [response scenarios](tests/response-browser.ts) can use local route fulfillment where sockets are disabled. The scale script creates disposable in-memory data and writes [measurements](docs/measurements.json). The inventory script reads the built-in models, guides and workflow requirements. See [verification notes](docs/STATUS.md) for the environment and exclusions.
