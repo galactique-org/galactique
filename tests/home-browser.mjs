@@ -82,6 +82,10 @@ try {
     assert.ok(await page.locator('#tour-team').isVisible())
     await button('Previous example').click()
     assert.ok(await page.locator('#tour-agent').isVisible())
+    assert.equal(
+      await page.getByRole('link', { name: 'Watch recorded AI demos' }).getAttribute('href'),
+      'https://beta.galactique.org/#agent?replay=1',
+    )
     await page.locator('[data-open="budget"]').click()
     await button('Enlarge Sheets example').click()
     await checkImage('dialog[open] img')

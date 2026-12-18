@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowLeft, ChevronRight, Search, UsersRound } from 'lucide-react'
+import { ArrowLeft, ChevronRight, Play, Search, UsersRound } from 'lucide-react'
 import type { Person } from '../shared/model'
 import { actingTab, api, Avatar, Empty, Modal, useApp } from './common'
 import { useResource } from './data'
@@ -171,6 +171,11 @@ export function ImpersonationBanner() {
         <a href="/request" className="demoAccess">
           Request an instance
         </a>
+        {!!window.agentRecordings?.length && (
+          <button className="btn thin watchAI" onClick={() => open({ type: 'replay' })}>
+            <Play fill="currentColor" /> Watch AI demos
+          </button>
+        )}
         <button className="btn thin" disabled={busy} onClick={() => open({ type: 'impersonation' })}>
           Impersonate user
         </button>

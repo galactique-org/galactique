@@ -122,7 +122,7 @@ Wave 0 · Partial · Approver
 
 Wave 0 · Partial · Agent administrator
 
-- **Today** Private proposals recheck authority and versions at confirmation with local and simulated-provider tests.
+- **Today** Private proposals recheck authority and versions at confirmation with local and simulated-provider tests. Public demo admins can play four recorded examples with read-only previews and no provider traffic.
 - **Test** Replay the same intent by persona, including hostile attachment text and stale evidence. Verify action, parameters, refusal, receipts and provider-off fallback.
 - **Agent** Cite visible records, show the exact diff, request confirmation and offer a human handoff.
 - **Carry over** Tool grants, versioned instructions, approved examples and audit policy.

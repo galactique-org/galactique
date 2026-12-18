@@ -34,6 +34,7 @@ import {
 import { areas } from '../shared/catalog'
 import { priorities, day, hour, overdue } from '../shared/model'
 import type { Item, Schema, Snapshot, Draft, Settings } from '../shared/model'
+import type { Recording } from '../shared/agent-recordings'
 export type Panel = {
   type:
     | 'new'
@@ -42,6 +43,7 @@ export type Panel = {
     | 'create'
     | 'profile'
     | 'impersonation'
+    | 'replay'
     | 'alerts'
     | 'help'
     | 'order'
@@ -84,6 +86,7 @@ export const Context = createContext<Session>(null!)
 export const useApp = () => useContext(Context)
 declare global {
   interface Window {
+    agentRecordings?: Recording[]
     harbor?: (url: string, method: string, body: unknown) => Promise<any>
     portable?: (url: string, method: string, body: unknown, persona: string) => Promise<any>
   }

@@ -38,6 +38,8 @@ The [Team space walkthrough](enterprise/TEAM.md) covers two-editor conflicts, im
 
 ## Try AI and check monthly costs
 
+- **P05 · Watch a recorded example.** As public demo admin, open [Watch AI demos](https://beta.galactique.org/#agent?replay=1) → **Licenses** → **Show answer** or wait for playback. Check for 18 unassigned seats and a separate shortage of four. **Customer reply** shows a draft you cannot send. Use **Replay** to start over. Press **Escape** to return to local commands with your draft intact. If you switched roles, **Return to admin** first. [Playback](BETA-DEMO.md#watch-an-ai-example) uses a fixed fictional snapshot, makes no provider calls and appears only in the public demo. The portable app uses local commands.
+
 - The public demo and impersonated sessions use local commands. [Request an instance](https://beta.galactique.org/request) for a company address and separate database. After a private handoff, the company administrator opens **Users → Add user**. Follow [P11](HOSTING.md) for approval, retry and verification.
 - Hosted company instances start with local commands and can use a separate AI provider configuration. The [internal testing accounts](BETA.md#agent-on-the-beta) alone share **25 turns and 75 provider requests per UTC month**, with **five AI turns total** per account. Failed attempts can count.
 - As demo admin, open [Agent studio](https://beta.galactique.org/#specialists) → **Monthly costs**. Enter 7.50 for hosting and 0.03 for storage. Choose **Download estimate** and check for $7.53 with zero provider usage. On a managed installation, review [model rates and missing counts](enterprise/CHECKS.md#estimate-an-installations-cost) before comparing the estimate with an invoice.

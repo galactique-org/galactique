@@ -1,6 +1,7 @@
 // The public demo runs entirely in an opaque, sandboxed document. Its database,
 // directory and simulated session live only until this document is unloaded.
 import { PGlite } from '@electric-sql/pglite'
+import { recordings } from '../shared/agent-recordings.ts'
 import { agent } from '../server/agent.ts'
 import { dispatch } from '../server/router.ts'
 import { actingUser, impersonate } from '../server/impersonation.ts'
@@ -80,4 +81,4 @@ async function request(path: string, method: string, body: unknown) {
     }
   return result
 }
-Object.assign(window, { harbor: request })
+Object.assign(window, { harbor: request, agentRecordings: recordings })

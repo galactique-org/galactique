@@ -757,7 +757,7 @@ export const areas: Area[] = [
     intro:
       'Start with a question, inspect a proposed change and keep the decision with someone authorized to make it.',
     scope:
-      'The public and portable demos use local commands. Company installations start with local commands. Live AI uses a separate provider configuration. OpenAI requests can include conversation and record context. Clear the OpenAI checkbox for local commands. An Agent specialist inherits the user’s access limits. Access rules and independent review apply to specific records and actions.',
+      'The public and portable demos use local commands. Public demo admins can also watch four recorded AI examples without sending any data to a provider. Company installations start with local commands. Live AI uses a separate provider configuration. OpenAI requests can include conversation and record context. Clear the OpenAI checkbox for local commands. An Agent specialist inherits the user’s access limits. Access rules and independent review apply to specific records and actions.',
     workflows: '',
     features: [
       preview(
@@ -795,7 +795,7 @@ export const areas: Area[] = [
       ),
       core(
         'Check an Agent proposal',
-        'Review the proposed changes before confirming. Galactique rechecks permissions and record versions at confirmation. Required approvals stay with a person.',
+        'In the public demo, choose Watch AI demos to see a workflow proposal or an unsent reply. Playback changes nothing. For your own proposals, Galactique rechecks permissions and record versions at confirmation. Required approvals stay with a person.',
         'Agent',
         'agent',
         'P05',
