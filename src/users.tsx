@@ -206,8 +206,8 @@ export function UsersPage({ id, params }: { id?: string; params: URLSearchParams
           Account activity
         </button>
         {workspace === 'beta' && canImpersonate && !window.harbor && (
-          <a className="btn" href="#access-requests">
-            AI access requests
+          <a className="btn" href="https://admin.galactique.org/">
+            Hosting administration
           </a>
         )}
         {canImpersonate && (

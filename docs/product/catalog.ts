@@ -757,7 +757,7 @@ export const areas: Area[] = [
     intro:
       'Start with a question, inspect a proposed change and keep the decision with someone authorized to make it.',
     scope:
-      'The public and portable demos use local commands. Approved accounts in the shared beta can try five OpenAI turns subject to monthly limits. OpenAI requests can include conversation and record context. Clear the OpenAI checkbox for local commands. An Agent specialist inherits the user’s access limits. Access rules and independent review apply to specific records and actions.',
+      'The public and portable demos use local commands. Company installations start with local commands. Live AI uses a separate provider configuration. OpenAI requests can include conversation and record context. Clear the OpenAI checkbox for local commands. An Agent specialist inherits the user’s access limits. Access rules and independent review apply to specific records and actions.',
     workflows: '',
     features: [
       preview(
@@ -768,17 +768,17 @@ export const areas: Area[] = [
         'P10',
       ),
       managed(
-        'Request an AI trial',
-        'Submit an email and a fictional use case for personal review. An approved employee account has five turns in total. The beta shares 25 turns and 75 provider requests per UTC month. Local commands remain available.',
-        'Request AI access',
-        '/access',
+        'Request a company instance',
+        'Submit your company name, preferred address, work email and purpose for personal review. After approval and setup your administrator receives a private key and manages internal users.',
+        'Request an instance',
+        '/request',
         'P11',
       ),
       managed(
-        'Review AI access requests',
-        'As a signed-in beta administrator, verify a requester independently. Dismiss the request or create an employee account and deliver the key privately. No email is sent automatically.',
-        'Users → AI access requests',
-        'access-requests',
+        'Review company hosting requests',
+        'The hosting owner verifies the requester and costs, approves or declines, and tracks deployment, handoff, backups and monthly expenses. Customer administrators only manage their own installation.',
+        'Hosting guide',
+        'hosting',
       ),
       preview(
         'Estimate monthly installation costs',
@@ -1020,7 +1020,7 @@ export const examples = [
 export const availability = {
   core: 'Features in the 0.5 release. The screens you see depend on your role, deployment and configuration.',
   managed:
-    'Use a signed-in workspace with the appropriate permissions. Anyone can submit a beta AI access request. An administrator reviews it before issuing an account.',
+    'Use a signed-in workspace with the appropriate permissions. Anyone can request an instance. The hosting owner verifies the request before setup. Company administrators manage internal accounts.',
   preview:
     'These workflows are on the hosted beta and in the portable build. In the public demo, choose Impersonate user to switch roles in the same tab. Reloading resets the demo. The portable demo includes one-click role switching.',
 }

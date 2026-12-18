@@ -10,7 +10,7 @@ The long-term goal is one place to run the company. An employee can ask for help
 
 ## What we know
 
-The [register](WORKFLOWS.md) tracks business outcomes across the company, including [Team space](TEAM.md), [AI trials](../BETA.md#agent-on-the-beta) and [monthly costs](CHECKS.md#estimate-an-installations-cost). Each has a partial implementation and a proposed test. No outcome has customer approval for a production switch. The [coverage ledger](../COVERAGE.md) connects those outcomes to local tests and code. The [Company guide](COMPANY.md) explains how to try the current examples.
+The [register](WORKFLOWS.md) tracks business outcomes across the company, including [Team space](TEAM.md), [company hosting](../HOSTING.md) and [monthly costs](CHECKS.md#estimate-an-installations-cost). Each has a partial implementation and a proposed test. No outcome has customer approval for a production switch. The [coverage ledger](../COVERAGE.md) connects those outcomes to local tests and code. The [Company guide](COMPANY.md) explains how to try the current examples.
 
 | Evidence from 0.5 | What to reuse | What blocks replacement |
 | --- | --- | --- |

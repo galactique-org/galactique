@@ -1,10 +1,10 @@
 # Galactique beta
 
-[Open the demo](https://beta.galactique.org/) · [Request AI access](https://beta.galactique.org/access) · [Sign in to the shared workspace](https://beta.galactique.org/workspace)
+[Open the demo](https://beta.galactique.org/) · [Request an instance](https://beta.galactique.org/request) · [Company hosting](HOSTING.md)
 
 **Try the live demo** opens an isolated tab immediately, without an account or key. Reload to start over. If you landed on the sign-in page, choose **Open public demo without a key**.
 
-**Sign in with key** opens the shared workspace. It saves work separately and never imports demo edits. To try live AI, choose **Request AI access**. The team reviews requests and privately delivers a workspace key to approved users.
+**Request an instance** asks the hosting owner to review your company. After approval and setup, use the key privately delivered to your first administrator at your own company address. The demo never transfers records or users.
 
 ## Harbor demo accounts and data
 
@@ -16,7 +16,7 @@ Choose **Impersonate user** and search for a team, task or account. Select **Ret
 
 ## Agent on the beta
 
-Live AI requires a [request](https://beta.galactique.org/access) and personal review. Requests do not create users or send mail. Administrators can see pending email addresses and purposes. The app deletes requests after a decision or after 30 days. Database backups may retain earlier copies. Keep private data out of the request and use synthetic records.
+Existing beta accounts can still [sign in](https://beta.galactique.org/workspace). Shared trial enrollment has closed. Old request links open the company form. Unresolved trial requests expire after 30 days and never become hosting requests.
 
 In the shared workspace, each account has five live AI turns in total. The whole beta has 25 turns and 75 provider requests per UTC calendar month, including administrators. A turn can use up to three provider requests, each limited to 48,000 bytes of request JSON and 1,200 output tokens. Reservations are made before provider use and failed attempts can count. These limits bound usage, not the exact cost. Local commands remain available. Impersonation is local-command only.
 
@@ -24,7 +24,7 @@ An AI request can include the prompt, account context, recent conversation and a
 
 ## Review requests
 
-Open [AI access requests](https://admin.galactique.org) or **Users → AI access requests** as an administrator. Verify the requester independently. Choose **Review**, then dismiss the request or create an employee account. Give the account holder their one-time key privately and direct them to [sign in](https://beta.galactique.org/workspace#agent). Do not use an admin key. Use **Users** to suspend an account or replace a lost key. Approved employees share the persistent workspace with other authorized users and can perform normal employee actions. Exhausting the AI allowance does not revoke the account.
+Only the hosting owner can [review company requests](https://admin.galactique.org/). Verify the administrator independently and agree on costs before approval. See [company hosting](HOSTING.md) for setup, handoff and operations. The five-turn allowance applies only to existing beta accounts.
 
 ## Sign in
 

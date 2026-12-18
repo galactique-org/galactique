@@ -279,8 +279,8 @@ export function Agent({
       {window.harbor && (
         <small>
           Local commands run in this tab.{' '}
-          <a className="link" href="/access">
-            Request five live AI turns
+          <a className="link" href="/request">
+            Request a company instance
           </a>
         </small>
       )}
@@ -289,8 +289,8 @@ export function Agent({
           {meta.remaining.personal === 0 ? (
             <>
               Your five AI turns are used.{' '}
-              <a className="link" href="/access">
-                Contact the team about more access
+              <a className="link" href="/request">
+                Request your own instance
               </a>
               .
             </>

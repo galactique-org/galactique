@@ -44,4 +44,4 @@ Use the menu for each role. Opening a link in another tab starts a fresh demo.
 
 For more examples, open [Workflow library](https://beta.galactique.org/#guides) or the [Company workspace](https://beta.galactique.org/#company). Company also has compensation, calibration, benefits, pay, projects, equipment, grants, partial receipts, admissions, campaigns, mail and channels. As admin, [Incident staging](https://beta.galactique.org/#studio/staging) has a verified snapshot with a pending simulated change. These copies stay separate from the active queue.
 
-The Agent uses local commands in this demo. See [beta access](BETA.md) to request a live AI trial.
+The Agent uses local commands in this demo. See [company hosting](HOSTING.md) to request a separate installation.

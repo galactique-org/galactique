@@ -19,13 +19,11 @@ test('Marketing pages reflect the current tour, product catalog and access paths
     /demo roles|Harbor|demo\.(sam|james|maya)|Impersonate user|INC1010173|Dock 4/i,
   )
   assert.match(home, /demo needs no key/i)
-  assert.match(home, /5 live AI turns in total/)
-  assert.match(home, /25 AI turns/)
-  assert.match(home, /75 provider requests/)
-  assert.match(home, /per UTC month/)
+  assert.doesNotMatch(home, /AI trial|Sign in with key|\/workspace|provider requests/)
+  assert.match(home, /Dedicated hosting/)
+  assert.match(home, /no per-seat fee/)
   assert.match(home, /Independent beta\. Unaffiliated with ServiceNow/)
-  assert.match(home, /https:\/\/beta\.galactique\.org\/access/)
-  assert.match(home, /https:\/\/beta\.galactique\.org\/workspace/)
+  assert.ok(home.includes('https://beta.galactique.org/request'))
   const links = Array.from(guide.matchAll(/<article data-edition=[^]*?<a href="([^"]+)"/g), (m) =>
     m[1].replaceAll('&amp;', '&'),
   )
@@ -34,7 +32,7 @@ test('Marketing pages reflect the current tour, product catalog and access paths
     sections.flatMap((s) => [...s.features, ...s.library].map(productUrl)),
   )
   for (const page of [home, guide]) {
-    assert.match(page, /Sign in with key/)
+    assert.match(page, /Request an instance/)
     const ids = Array.from(page.matchAll(/\sid="([^"]+)"/g), (m) => m[1])
     assert.equal(new Set(ids).size, ids.length)
     for (const [, anchor] of page.matchAll(/(?:href="#|aria-controls=")([\w-]+)"/g))

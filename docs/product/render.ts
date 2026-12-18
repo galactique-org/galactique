@@ -77,8 +77,13 @@ const directory =
   ' include a playbook.'
 export const productUrl = (f: Feature) => {
   const beta = 'https://' + betaDomain
-  if (f.route === '/access') return beta + '/access'
-  return beta + (f.edition === 'managed' ? '/workspace#' : '/#') + f.route
+  if (f.route === '/request') return beta + '/request'
+  if (f.edition === 'managed')
+    return (
+      'https://github.com/galactique-org/galactique/blob/main/docs/' +
+      (f.route === 'hosting' ? 'HOSTING.md' : 'DEPLOYMENT.md#people-and-permissions')
+    )
+  return beta + '/#' + f.route
 }
 const rowMd = (f: Feature) => {
   const title =
@@ -122,7 +127,7 @@ export function reference() {
     '',
     ...releases.map((key) => '- **' + editions[key] + '** · ' + availability[key]),
     '',
-    'Menu links open the [public demo](BETA.md) on beta.galactique.org. Managed links open the access form or signed-in workspace. See the [beta role walkthrough](BETA-DEMO.md) for examples. For a separate local practice database with a role switcher, open [the portable demo](../Galactique.html) in Chrome or Edge and choose **Practice company**. Linked task names open that local file, with a separate practice database for new workflows.',
+    'Menu links open the [public demo](BETA.md) on beta.galactique.org. Managed links open the request form or setup guides. See the [beta role walkthrough](BETA-DEMO.md) for examples. For a separate local practice database with a role switcher, open [the portable demo](../Galactique.html) in Chrome or Edge and choose **Practice company**. Linked task names open that local file, with a separate practice database for new workflows.',
     '',
     '**Ask Agent** · Use the prompts below in a general conversation. Substitute dates, book codes and record numbers from your workspace. Agent can preview supported changes. People make approval and posting decisions. [More example prompts](enterprise/PRACTICE.md#9-ask-the-general-agent) · [Integrations and API](API.md#integration-protocol)',
     '',

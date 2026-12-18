@@ -278,7 +278,7 @@ P07 | Keep sources in sync through cutover and failback | Integration owner | Pa
 P08 | Reconcile metrics across roles and periods | Report owner | Partial | [tests/analysis.test.ts](../tests/analysis.test.ts)
 P09 | Hand an agent conversation to a person | Service desk lead | Partial | [tests/response.test.ts](../tests/response.test.ts)
 P10 | Explore a disposable company as different roles | Demo facilitator | Partial | [tests/harbor.mjs](../tests/harbor.mjs)
-P11 | Request and review a limited AI trial | Beta administrator | Partial | [tests/trials.test.ts](../tests/trials.test.ts)
+P11 | Request and operate an isolated company instance | Hosting owner | Partial | [tests/hosting.test.ts](../tests/hosting.test.ts)
 P12 | Estimate monthly hosting and AI costs | Installation administrator | Partial | [tests/costs.test.ts](../tests/costs.test.ts)
 
 ### Service delivery and technology

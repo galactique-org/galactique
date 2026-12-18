@@ -52,7 +52,7 @@ On a server with a configured provider, choose a UTC month. Enter the actual hos
 - Aggregate counts stay in the installation after thread deletion. The separate **Token costs** view uses retained conversations from the last 30 days. Do not add these two views together.
 - Check actual invoices for credits, tiered prices, taxes, storage, traffic and other fees. This calculator has no invoice feed, historical backfill, payment collection or per-customer allocation.
 
-[Metering tests](../../tests/costs.test.ts) cover rounding, incomplete responses and failed requests. [Trial tests](../../tests/trials.test.ts) exercise access review, aggregate retention, five lifetime turns per approved account, 25 turns and 75 provider requests per UTC month, including concurrent reservations.
+[Metering tests](../../tests/costs.test.ts) cover rounding, incomplete responses and failed requests. [Trial tests](../../tests/trials.test.ts) verify a sixth turn on a dedicated installation and the separate beta limits of five lifetime turns per account, 25 turns and 75 provider requests per UTC month, including concurrent reservations.
 
 ## What still needs independent evidence
 

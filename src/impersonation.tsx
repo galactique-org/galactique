@@ -168,8 +168,8 @@ export function ImpersonationBanner() {
           You’re admin. Use fictional data only. Reload to reset. Independent beta, unaffiliated with
           ServiceNow.
         </span>
-        <a href="/access" className="demoAccess">
-          AI access
+        <a href="/request" className="demoAccess">
+          Request an instance
         </a>
         <button className="btn thin" disabled={busy} onClick={() => open({ type: 'impersonation' })}>
           Impersonate user
