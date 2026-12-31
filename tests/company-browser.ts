@@ -136,7 +136,8 @@ export async function companyBrowser(page: Page) {
   await main.getByRole('combobox', { name: 'Decision', exact: true }).selectOption('Eligible')
   await main.getByLabel('Reason shared with applicant').fill('All materials received')
   await submit('Review application')
-  await see('Offered')
+  // The panel always has an Offered count, so wait for the application's own status.
+  await main.getByText('Offered', { exact: true }).and(main.locator('.badge')).first().waitFor()
   await go('Review Sam’s application')
   await main.getByRole('combobox', { name: 'Response', exact: true }).selectOption('Accepted')
   await submit('Reply to offer')
