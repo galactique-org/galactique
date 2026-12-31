@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import type { Page } from 'playwright'
+import { shown } from './shown.ts'
 
 export async function enterpriseBrowser(page: Page) {
   page.setDefaultTimeout(10000)
@@ -7,7 +8,7 @@ export async function enterpriseBrowser(page: Page) {
   page.on('pageerror', (e) => errors.push(e.message))
   const button = (name: string) => page.getByRole('button', { name, exact: true })
   const label = (name: string) => page.getByLabel(name, { exact: true })
-  const see = (text: string) => page.getByText(text, { exact: true }).first().waitFor()
+  const see = (text: string) => shown(page, text).waitFor()
   const route = (hash: string) =>
     page.evaluate((h) => {
       location.hash = h

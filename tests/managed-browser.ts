@@ -9,6 +9,7 @@ import { customer } from '../server/customer.ts'
 import { migrateManaged, provision } from '../server/directory.ts'
 import { digest } from '../server/access.ts'
 import { openAI } from '../server/openai.ts'
+import { shown } from './shown.ts'
 
 const origin = 'https://workspace.example.org'
 type Input = { method: string; url: string; headers: Record<string, string>; body?: string | null }
@@ -267,7 +268,7 @@ export async function managedScenario(page: Page) {
   await click('Activity')
   await dialog.getByPlaceholder('Add a comment…').fill('Ready for handoff')
   await click('Post')
-  await dialog.getByText('Ready for handoff').waitFor()
+  await shown(dialog, 'Ready for handoff').waitFor()
   await closeDialog()
   await page.getByText(/Records changed. Review/).waitFor()
   if (await target.count()) throw Error('Stale assignment is still available')

@@ -1,4 +1,5 @@
 import type { Page } from 'playwright'
+import { shown } from './shown.ts'
 export async function productScenarios(page: Page) {
   const issues: string[] = []
   page.on('pageerror', (error) => issues.push(error.message))
@@ -43,7 +44,7 @@ export async function productScenarios(page: Page) {
   await click('Send information')
   await dialog.getByPlaceholder('Add a message for the team…').fill('We use the example.org domain.')
   await click('Send reply')
-  await dialog.getByText('We use the example.org domain.').waitFor()
+  await shown(dialog, 'We use the example.org domain.').waitFor()
   await close()
   await page.locator('.productTabs button').filter({ hasText: 'Quotes' }).click()
   await page.getByText('Support plan renewal').click()

@@ -2,13 +2,14 @@ import { readFile } from 'node:fs/promises'
 import assert from 'node:assert/strict'
 import type { Page } from 'playwright'
 import { incidentExample } from '../shared/incident-example.ts'
+import { shown } from './shown.ts'
 
 export async function migrationBrowser(page: Page) {
   page.setDefaultTimeout(10000)
   const errors: string[] = []
   page.on('pageerror', (e) => errors.push(e.message))
   const button = (name: string) => page.getByRole('button', { name, exact: true })
-  const see = (text: string) => page.getByText(text, { exact: true }).first().waitFor()
+  const see = (text: string) => shown(page, text).waitFor()
   const file = (label: string, text: string) =>
     page.getByLabel(label, { exact: true }).setInputFiles({
       name: 'fixture.json',

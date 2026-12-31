@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict'
 import type { Page } from 'playwright'
+import { shown } from './shown.ts'
 export async function operationsBrowser(page: Page) {
   page.setDefaultTimeout(13000)
   const body = page.locator('main')
   const button = (name: string) => page.getByRole('button', { name, exact: true })
-  const see = (text: string) => body.getByText(text, { exact: true }).first().waitFor()
+  const see = (text: string) => shown(body, text).waitFor()
   const nav = () => page.getByRole('link', { name: 'Practice company', exact: true }).click()
   const go = async (name: string, title: string) => {
     await nav()

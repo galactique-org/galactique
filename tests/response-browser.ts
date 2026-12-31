@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises'
 import JSZip from 'jszip'
 import type { Page } from 'playwright'
+import { shown } from './shown.ts'
 export async function responseScenarios(page: Page) {
   const results: string[] = [],
     issues: string[] = []
@@ -10,7 +11,7 @@ export async function responseScenarios(page: Page) {
   const click = (name: string) => page.getByRole('button', { name, exact: true }).click()
   const link = (name: string) => page.getByRole('link', { name, exact: true }).click()
   const label = (name: string) => page.getByLabel(name, { exact: true })
-  const see = (value: string) => page.getByText(value, { exact: true }).first().waitFor()
+  const see = (value: string) => shown(page, value).waitFor()
   const switchTo = async (name: string) => {
     await page.getByTitle('Switch user').click()
     await dialog.getByRole('button', { name: new RegExp(name) }).click()
@@ -83,7 +84,7 @@ export async function responseScenarios(page: Page) {
   await see('Public update posted')
   await switchTo('Jules Rivera')
   await page.getByText('Device setup help', { exact: true }).click()
-  await dialog.getByText('The service team is reviewing the issue.').waitFor()
+  await shown(dialog, 'The service team is reviewing the issue.').waitFor()
   if ((await dialog.innerText()).includes('Private engineering')) throw Error('Private title exposed')
   await dialog.getByTitle('Close', { exact: true }).click()
   results.push('case linkage and customer-visible update without investigation details')

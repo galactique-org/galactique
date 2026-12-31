@@ -1,13 +1,14 @@
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import Zip from 'jszip'
+import { shown } from './shown.ts'
 
 export async function teamScenarios(page) {
   const main = page.locator('main')
   const btn = (name) => main.getByRole('button', { name, exact: typeof name === 'string' })
   const click = (name) => btn(name).click()
   const label = (name) => main.getByLabel(name, { exact: true })
-  const see = (text) => main.getByText(text, { exact: true }).first().waitFor()
+  const see = (text) => shown(main, text).waitFor()
   async function file(button) {
     const [dl] = await Promise.all([page.waitForEvent('download'), click(button)])
     assert.equal(await dl.failure(), null)
