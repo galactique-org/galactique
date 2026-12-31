@@ -47,6 +47,8 @@ dump=$(./galactique backup)
 ./galactique drill "$dump" | grep -E '^ci\|managed-5\|4\|[0-9]+$'
 echo 'Recovery drill passed.'
 # Exercise the operator-only enrollment handoff on this disposable DB.
+# Setup makes this file read-only. Only root can write to it regardless.
+chmod u+w "$GALACTIQUE_HOME/config.json"
 python3 - "$GALACTIQUE_HOME/config.json" <<'PY'
 import json,sys
 p=sys.argv[1]
@@ -54,6 +56,7 @@ settings=json.load(open(p))
 settings["passkeys"]=True
 with open(p,"w") as f: json.dump(settings,f)
 PY
+chmod 0444 "$GALACTIQUE_HOME/config.json"
 printf 'admin@example.org\n' | ./enroll admin
 test "$(stat -c %a "$GALACTIQUE_HOME/admin.invite")" = 600
 grep -Eq '^https://ci\.example\.org/#enroll=[A-Za-z0-9_-]{43}$' "$GALACTIQUE_HOME/admin.invite"
